@@ -1235,7 +1235,7 @@
 
     if (e.target === document.body || e.target === document.documentElement) {
       plantBranchAt(e.clientX, e.clientY);
-    } else if (!e.target.closest('button, a, input, textarea, summary, .dock, .cmd-modal, .note-card, .writing-row, .outline-popover')) {
+    } else if (!e.target.closest('button, a, input, textarea, summary, .dock, .cmd-modal, .note-card, .writing-row, .outline-popover, .discussion-section')) {
       triggerPaperClick(e.clientX, e.clientY);
     }
   });
@@ -1248,6 +1248,23 @@
   // ========================================
   // 4. THEME & SOUND SYNC
   // ========================================
+  function getGiscusTheme(t) {
+    const mode = t === 'dark' ? 'dark' : 'light';
+    if (window.location.hostname === 'gosleeper.github.io') {
+      return `https://gosleeper.github.io/assets/css/giscus-${mode}.css?v=1`;
+    }
+    return mode === 'dark' ? 'noborder_dark' : 'noborder_light';
+  }
+
+  function syncGiscusTheme(t) {
+    const iframe = document.querySelector('iframe.giscus-frame');
+    if (!iframe || !iframe.contentWindow) return;
+    iframe.contentWindow.postMessage(
+      { giscus: { setConfig: { theme: getGiscusTheme(t) } } },
+      'https://giscus.app'
+    );
+  }
+
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
     localStorage.setItem('craft_theme', t);
@@ -1261,6 +1278,7 @@
       }
     }
     syncSeasonUI(true);
+    syncGiscusTheme(t);
   }
 
   function applySound(on) {
@@ -1584,8 +1602,6 @@
   const proseFontBtn = document.getElementById('proseFontBtn');
   const outlineBtn = document.getElementById('outlineBtn');
   const outlinePopover = document.getElementById('outlinePopover');
-  const clapBtn = document.getElementById('clapBtn');
-  const clapNum = document.getElementById('clapNum');
 
   if (proseFontBtn) {
     proseFontBtn.textContent = savedProse === 'serif' ? '衬线' : '无衬线';
@@ -1639,27 +1655,59 @@
     });
   }
 
-  if (clapBtn && clapNum && postId) {
-    const clapKey = 'craft_clap_' + postId;
-    let clapCount = Number(localStorage.getItem(clapKey) || 0);
-    if (clapCount > 0) {
-      clapBtn.classList.add('clapped');
-      clapNum.textContent = String(clapCount);
-    }
-    clapBtn.addEventListener('click', () => {
-      playTick(1560, 0.065);
-      clapCount += 1;
-      localStorage.setItem(clapKey, String(clapCount));
-      clapBtn.classList.add('clapped');
-      clapNum.textContent = String(clapCount);
-      clapBtn.animate?.([
-        { transform: 'scale(1)' },
-        { transform: 'scale(0.92)' },
-        { transform: 'scale(1.06)' },
-        { transform: 'scale(1)' }
-      ], { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  function initGiscus() {
+    const mount = document.getElementById('giscusMount');
+    const statsEl = document.getElementById('giscusStats');
+    if (!mount) return;
+
+    const attrMap = {
+      repo: 'data-repo',
+      repoId: 'data-repo-id',
+      category: 'data-category',
+      categoryId: 'data-category-id',
+      mapping: 'data-mapping',
+      strict: 'data-strict',
+      reactionsEnabled: 'data-reactions-enabled',
+      emitMetadata: 'data-emit-metadata',
+      inputPosition: 'data-input-position',
+      lang: 'data-lang'
+    };
+
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    Object.entries(attrMap).forEach(([key, attr]) => {
+      if (mount.dataset[key] !== undefined) {
+        script.setAttribute(attr, mount.dataset[key]);
+      }
+    });
+    script.setAttribute('data-loading', 'lazy');
+    script.setAttribute('data-theme', getGiscusTheme(document.documentElement.dataset.theme || 'light'));
+    mount.appendChild(script);
+
+    let syncedOnce = false;
+    window.addEventListener('message', event => {
+      if (event.origin !== 'https://giscus.app') return;
+      if (typeof event.data !== 'object' || !event.data || !event.data.giscus) return;
+      if (!syncedOnce) {
+        syncedOnce = true;
+        syncGiscusTheme(document.documentElement.dataset.theme || 'light');
+      }
+      const d = event.data.giscus.discussion;
+      if (d && statsEl) {
+        const reactions = Number(d.reactionCount || 0);
+        const comments = Number(d.totalCommentCount || 0) + Number(d.totalReplyCount || 0);
+        if (reactions > 0 || comments > 0) {
+          statsEl.textContent = `${reactions} 赞 · ${comments} 评论`;
+          statsEl.hidden = false;
+        } else {
+          statsEl.hidden = true;
+        }
+      }
     });
   }
+  initGiscus();
 
   if (readerSticky || progressRing) {
     const circ = 2 * Math.PI * 8;
@@ -1732,6 +1780,7 @@
   function buildCmdItems(q, postsList) {
     const query = q.trim().toLowerCase();
     const actions = [
+      ...(pageType === 'post' && document.getElementById('comments') ? [{ group: '快捷操作', title: '跳到点赞与评论区', right: 'COMMENTS', icon: ICONS.doc, run: () => document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth' }) }] : []),
       { group: '快捷操作', title: '下一季 · 重画枝丫 (R)', right: 'SEASON', icon: ICONS.branch, run: () => advanceSeason(true) },
       { group: '快捷操作', title: '清空页边枝丫', right: 'CLEAR', icon: ICONS.spark, run: () => clearBranches() },
       { group: '快捷操作', title: state.seasonAuto ? '暂停四季自动流转' : '开启四季自动流转', right: 'FLOW', icon: ICONS.spark, run: () => toggleSeasonAuto() },
