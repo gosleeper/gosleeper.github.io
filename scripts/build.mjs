@@ -123,7 +123,7 @@ const ICONS = {
 const renderTopHeader = () => `<header>
   <div class="hero-head">
     <a class="identity" href="/">
-      <div class="avatar-ring"><img src="/assets/img/wang-yaozu-id.png" alt="王耀祖"></div>
+      <div class="avatar-ring"><img src="/assets/img/wang-yaozu-id.png?v=2" alt="王耀祖"></div>
       <div>
         <div class="name-line"><h1>王耀祖</h1><span class="handle">@gosleeper</span></div>
         <div class="live-pill"><span class="pulse-dot"></span><span id="liveStatusText">北京 · 仍在构建与写作</span></div>
@@ -184,7 +184,7 @@ const renderShell = ({ pageType, title, description, canonical = '/', postId = '
   <meta name="author" content="王耀祖">
   <meta name="blog-theme" content="craft-atelier-v1">
   <link rel="canonical" href="${siteUrl}${canonical}">
-  <link rel="icon" href="/assets/img/wang-yaozu-icon.png">
+  <link rel="icon" href="/assets/img/wang-yaozu-icon.png?v=2">
   <link rel="alternate" type="application/rss+xml" title="王耀祖 — gosleeper RSS" href="/rss.xml">
   <title>${esc(title)}</title>
   <link rel="stylesheet" href="/assets/css/atelier.css">
