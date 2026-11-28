@@ -1,35 +1,27 @@
 # gosleeper.github.io
 
-My personal website and long-term publishing space.
+王耀祖 (`gosleeper`) 的个人网站与长期输出空间。
 
 **Live site:** [https://gosleeper.github.io](https://gosleeper.github.io)
 
-## Purpose
+## Architecture
 
-This website brings together selected software projects, technical notes, project retrospectives, experiments, and a simple way to understand and contact me.
+本站使用原生 Node.js 静态构建脚本（`Craft Atelier` 四季手作主题）将 `_posts/` 中的 Markdown 文章编译为纯静态 HTML 页面，输出至 `docs/` 并通过 GitHub Pages 部署。
 
-The current site is based on Jekyll and is being redesigned from an older theme into a more personal, focused experience.
+- 文章源码：`_posts/*.md`
+- 主题资源：`assets/css/atelier.css`、`assets/js/atelier.js`
+- 构建脚本：`scripts/build.mjs`
+- 发布目录：`docs/`（Pages Source: `main` / `/docs`）
 
-## Local Preview
+## Local Build & Preview
 
-```bash
-gem install jekyll jekyll-paginate
-jekyll serve
+```powershell
+npm install
+npm run build
+npm run preview
 ```
 
-Blog posts live in `_posts`. Site identity, navigation, and author information are configured in `_config.yml`.
-
-## Roadmap
-
-- Replace legacy theme copy and sample content
-- Build a clear personal introduction and project showcase
-- Improve typography, accessibility, and mobile layout
-- Publish project notes and long-form writing
-- Add basic SEO and privacy-conscious analytics
-
-## Credits
-
-The existing implementation was originally based on the Jekyll H2O theme. Its code remains subject to the repository's MIT license and upstream attribution.
+构建产物包含首页、全部文章永久链接、归档页 `/tags.html`、`/404.html`、`/search.json` 与 `/rss.xml`。
 
 ## Contact
 

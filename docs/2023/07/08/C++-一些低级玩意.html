@@ -1,11 +1,54 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="C++语法 c++代码的基本形式： ​ 声明：.h 文件 引用方式用#include &amp;quot;comple.h&amp;quot;,这是一个声明， 头文件：也是.h文件，用尖括号 包围起来 延申在不同的平台有可能不同 #include #i"><meta name="author" content="王耀祖"><meta name="theme-color" content="#292929"><link rel="canonical" href="https://gosleeper.github.io/2023/07/08/C++-一些低级玩意.html"><link rel="icon" href="/assets/img/wang-yaozu-icon.png"><link rel="alternate" type="application/rss+xml" title="王耀祖的主页 RSS" href="/rss.xml"><title>c++语法基础 · 王耀祖的主页</title><link rel="stylesheet" href="/assets/css/web1.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"王耀祖","alternateName":"gosleeper","url":"https://gosleeper.github.io","email":"mailto:kekun4txzs@163.com","sameAs":["https://github.com/gosleeper"]}</script></head><body><a class="skip" href="#main">跳到正文</a><div class="page"><div class="ticker" role="status"><div class="ticker-track"><span>★★★★★ 欢迎来到王耀祖的主页 ★★★★★ 这里放技术笔记、项目复盘、生活碎片和偶尔想明白的事 ★★★★★ 页面很复古，内容尽量是真的 ★★★★★ 本站无广告、无追踪，访客计数只存在你的浏览器里 ★★★★★</span><span aria-hidden="true">★★★★★ 欢迎来到王耀祖的主页 ★★★★★ 这里放技术笔记、项目复盘、生活碎片和偶尔想明白的事 ★★★★★ 页面很复古，内容尽量是真的 ★★★★★ 本站无广告、无追踪，访客计数只存在你的浏览器里 ★★★★★</span></div></div><header class="masthead"><span class="sticker">NEW! v18.0</span><h1><span class="name">王耀祖</span><span class="home">的主页</span><span class="mark">◎</span></h1><p class="sub">gosleeper.github.io —— 写代码，也写代码之外的事。</p><p class="sig">站长：<b>王耀祖</b> / gosleeper ｜ 状态：<b>仍在构建</b> ｜ 本站无广告、无追踪、无 Cookie 弹窗</p></header><nav class="nav" aria-label="主导航"><a href="/" >首页</a><span class="sep">|</span><a href="/#log">日志</a><span class="sep">|</span><a href="/tags.html" >索引</a><span class="sep">|</span><a href="/#projects">项目</a><span class="sep">|</span><a href="/#guestbook">留言板</a><span class="sep">|</span><a href="https://github.com/gosleeper">GitHub ↗</a></nav><main id="main"><div class="layout"><aside class="sidebar" aria-label="站点侧栏"><section class="box pink"><h2 class="btitle">☞ 关于站长</h2><div class="bbody"><img class="avatar" src="/assets/img/wang-yaozu-id.png" alt="王耀祖的个人标识">王耀祖，网上叫 gosleeper。<br>做后端、AI 和交通数据相关项目，也维护一些自己想长期使用的小工具。<br><br>这个网站用来保存真实产出，不负责把人包装成完美履历。<br><br>座右铭：先跑起来，再把它讲明白。<span class="cursor"></span><div style="clear:both"></div></div></section><section class="box dark"><h2 class="btitle">VISITORS COUNTER</h2><div class="bbody"><p>你是本机记录的第 <span data-visitor-number>----</span> 次访问</p><div class="s7host" data-visitors aria-label="本地访问次数"></div><p class="visit-line">计数只保存在你的浏览器，不上传服务器。</p><p class="visit-joke">数字很大不代表人多，可能只是你很喜欢刷新。</p></div></section><section class="box blue"><h2 class="btitle">◎ 当前状态</h2><div class="bbody"><strong>正在维护：个人长期输出平台</strong><p class="small mono">MODE: BUILD / WRITE / REPEAT</p><p>旧文章会保留，新项目会逐步补上说明、截图和复盘。</p></div></section><section class="box yellow"><h2 class="btitle">▶ 公告栏</h2><div class="bbody"><ul class="notice"><li><time>2026-08-14</time> 主页切换为 Web 1.0 风格，拒绝千篇一律。</li><li><time>2026-08-13</time> 博客迁移为原生 HTML 构建。</li><li><time>2022-12-29</time> 最早一批公开笔记留下来了。</li></ul></div></section><section class="box green"><h2 class="btitle">☞ 站长的项目</h2><div class="bbody"><ul class="project-mini"><li><a href="https://gosleeper.github.io/song-psyche/"><strong>Song Psyche</strong></a><small>AI / SPRING / PRODUCT</small></li><li><a href="https://github.com/gosleeper/InfiniteChat-ai"><strong>InfiniteChat</strong></a><small>JAVA / DOCKER</small></li><li><a href="https://github.com/gosleeper"><strong>Traffic Forecast</strong></a><small>AI / TRAFFIC</small></li><li><a href="https://github.com/gosleeper"><strong>AI Tool Radar</strong></a><small>AI / DISCOVERY</small></li></ul></div></section><section class="box yellow"><h2 class="btitle">◎ 固定入口</h2><div class="bbody"><ul class="link-list"><li><a href="https://github.com/gosleeper">GitHub 主页</a></li><li><a href="/tags.html">文章索引</a></li><li><a href="/rss.xml">RSS 订阅</a></li><li><a href="mailto:kekun4txzs@163.com">给我发邮件</a></li></ul></div></section></aside><article class="content"><a class="article-back" href="/#log">← 返回日志列表</a><header class="article-head"><p class="article-meta">FILE / 2023-07-08 / c++</p><h1>《c++语法基础》</h1><p class="article-meta">记录者：王耀祖 ｜ 永久链接：/2023/07/08/C++-一些低级玩意.html</p></header><div class="prose"><h1>C++语法</h1>
-<h2>c++代码的基本形式：</h2>
-<p>​	声明：.h 文件  引用方式用#include &quot;comple.h&quot;,这是一个声明，</p>
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-prose="sans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="c++代码的基本形式： 头文件：也是.h文件，用尖括号 包围起来 延申在不同的平台有可能不同 #include #include 头文件的写法 头文件的布局 https://s1.locimg.com/2023/07/08/159422c29709a.pn">
+  <meta name="author" content="王耀祖">
+  <meta name="blog-theme" content="craft-atelier-v1">
+  <link rel="canonical" href="https://gosleeper.github.io/2023/07/08/C++-一些低级玩意.html">
+  <link rel="icon" href="/assets/img/wang-yaozu-icon.png">
+  <link rel="alternate" type="application/rss+xml" title="王耀祖 — gosleeper RSS" href="/rss.xml">
+  <title>c++语法基础 — 王耀祖</title>
+  <link rel="stylesheet" href="/assets/css/atelier.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"王耀祖","alternateName":"gosleeper","url":"https://gosleeper.github.io","email":"mailto:kekun4txzs@163.com","sameAs":["https://github.com/gosleeper"]}</script>
+</head>
+<body data-page="post" data-post-id="2023-07-08-C++-一些低级玩意">
+  <canvas id="plumCanvas" aria-hidden="true"></canvas>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+  <div class="container">
+    <main>
+    <div class="reader-sticky" id="readerSticky">
+      <a class="reader-back" href="/"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> 返回</a>
+      <span class="reader-crumb-title" id="readerCrumbTitle">c++语法基础</span>
+      <div class="reader-tools">
+        <button type="button" class="mini-tool" id="outlineBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg> 目录</button>
+        <button type="button" class="mini-tool" id="proseFontBtn">无衬线</button>
+        <div class="ring-wrap" title="阅读进度">
+          <svg class="ring-svg" width="20" height="20" viewBox="0 0 20 20">
+            <circle class="ring-track" cx="10" cy="10" r="8" stroke-width="2"/>
+            <circle class="ring-fill" id="progressRing" cx="10" cy="10" r="8" stroke-width="2" stroke-dasharray="50.27" stroke-dashoffset="50.27"/>
+          </svg>
+        </div>
+        <div class="outline-popover" id="outlinePopover" hidden><a href="#sec-1" class="outline-item lvl-2">c++代码的基本形式：</a><a href="#sec-2" class="outline-item lvl-2">头文件的写法</a><a href="#sec-3" class="outline-item lvl-3">头文件的布局</a><a href="#sec-4" class="outline-item lvl-1">这里是看书的一些想写上的记录，没有逻辑</a><a href="#sec-5" class="outline-item lvl-1">后来又看了黑马程序员的c++</a><a href="#sec-6" class="outline-item lvl-2">纯虚函数和抽象类</a><a href="#sec-7" class="outline-item lvl-2">虚析构和纯虚析构</a><a href="#sec-8" class="outline-item lvl-2">模板</a><a href="#sec-9" class="outline-item lvl-3">什么是模板，我们需要他来干嘛</a><a href="#sec-10" class="outline-item lvl-3">语法问题，怎么用</a><a href="#sec-11" class="outline-item lvl-3">模板的使用注意</a><a href="#sec-12" class="outline-item lvl-3">函数模板与函数的调用</a><a href="#sec-13" class="outline-item lvl-3">模板的局限性</a><a href="#sec-14" class="outline-item lvl-3">类模板</a><a href="#sec-15" class="outline-item lvl-3">类模板外定义函数</a><a href="#sec-16" class="outline-item lvl-3">函数模板与类模板的区别</a><a href="#sec-17" class="outline-item lvl-3">类模板成员函数的创建时机（存疑）</a><a href="#sec-18" class="outline-item lvl-3">类模板对象做函数参数。</a><a href="#sec-19" class="outline-item lvl-2">STL</a><a href="#sec-20" class="outline-item lvl-3">vector容器</a></div>
+      </div>
+    </div>
+    <article class="article-shell">
+      <header class="article-head">
+        <div class="article-kicker">
+          <span>2023-07-08</span><span>·</span><span>C / C++</span><span>·</span><span>5795 字 / 约 37 分钟</span>
+        </div>
+        <h1 class="article-h1" id="articleH1">c++语法基础</h1>
+      </header>
+      <div class="prose" id="readerProse">
+<h2 id="sec-1">c++代码的基本形式：</h2>
+<pre><code>声明：.h 文件  引用方式用#include &quot;comple.h&quot;,这是一个声明，
+</code></pre>
 <p>头文件：也是.h文件，用尖括号<iostream> 包围起来</p>
 <p>延申在不同的平台有可能不同</p>
 <p>#include<iostream></p>
 <p>#include<cstdio></p>
-<h2>头文件的写法</h2>
+<h2 id="sec-2">头文件的写法</h2>
 <pre><code class="language-c++">#ifndef __COMPLEX__
 #define __COMPLEX__  //防卫式的声明，防止重复的include动作
 
@@ -14,7 +57,7 @@
 
 #endif   //结束
 </code></pre>
-<h3>头文件的布局</h3>
+<h3 id="sec-3">头文件的布局</h3>
 <pre><code class="language-c++">#ifndef __COMPLEX__
 #define __COMPLEX__  //防卫式的声明，防止重复的include动作
 
@@ -39,14 +82,22 @@ complex::function ...
 </code></pre>
 <p><a href="https://s1.locimg.com/2023/07/08/159422c29709a.png">https://s1.locimg.com/2023/07/08/159422c29709a.png</a></p>
 <p>语法部分：</p>
-<p>​	class的定义</p>
-<p>​	class template(模板)：</p>
-<p>​		template<typename T></p>
-<p>​		complex<int>c1(2,6);</p>
-<p>​	inline函数：像宏一样，去替代，要是所有函数写成inline其实不错，当时复杂的inline编译器是不一定会认定为inline,其实你本身是在给编译器建议，，，，，，，，，，，，，inline修饰函数，是给编译器的一个建议，到底是否为inline由编译器来决定，inline修饰的函数在使用时是做简单的替换，这样就避免了一些函数栈空间的使用，从能提升效率。从另一种角度看，是替代宏的一种方法。</p>
-<p>​	access level（访问级别）：</p>
-<p>​		public（公开的，接口）：一般都是函数，让函数被访问</p>
-<p>​		private（私人的，实现）：一般所有的数据都应该放在这，</p>
+<pre><code>class的定义
+
+class template(模板)：
+
+	template&lt;typename T&gt;
+
+	complex&lt;int&gt;c1(2,6);
+
+inline函数：像宏一样，去替代，要是所有函数写成inline其实不错，当时复杂的inline编译器是不一定会认定为inline,其实你本身是在给编译器建议，，，，，，，，，，，，，inline修饰函数，是给编译器的一个建议，到底是否为inline由编译器来决定，inline修饰的函数在使用时是做简单的替换，这样就避免了一些函数栈空间的使用，从能提升效率。从另一种角度看，是替代宏的一种方法。
+
+access level（访问级别）：
+
+	public（公开的，接口）：一般都是函数，让函数被访问
+
+	private（私人的，实现）：一般所有的数据都应该放在这，
+</code></pre>
 <p>constructor(ctor，构造函数)：构造函数的名称要和类的名称一致，要确认默认值（在创建类的时候没有初始化的话一般就按照默认值），没有函数返回，，，初值列的特殊写法（大气的写法）  ，，，，，，你不可能在外面的程序里面调用构造函数，没有这种语法，你只是在创建对象。。。。。。。。。。构造函数为成员变量赋值，可以在初始列表赋值，也可以在函数体中赋值。但是，较为大气的写法是在初始列表中做，这样会大气！一些！懂不懂什么是大气？</p>
 <p>构造函数是用来创建对象的？：假如把构造函数放在了private了，那么就不可以被调用定义对象，但singleton有这种需求。</p>
 <p>构造函数可以有很多个（重载函数）：在编译器中，对于重名的函数，也就是重载的函数，做编译的时候，对给同名的函数加上不同的后缀，比如说，两个real函数，一个有参数，一个无参数，那么编译结果可能是：real@Complex@@XFNGHW，real@Complex@@XFGHERF </p>
@@ -57,7 +108,6 @@ complex::function ...
 <p>返回值传递：尽量（在可以的情况下）传引用</p>
 <p>友元：友元可以自由取得我的private数据。</p>
 <p>相同的class的各个objects互为friends</p>
-<p>​	</p>
 <p>设计一个类应该注意：</p>
 <ol>
 <li>数据在private里</li>
@@ -66,7 +116,7 @@ complex::function ...
 <li>在类的本体body中函数应该加const的一定要加</li>
 <li>构造函数，带冒号的那一行的初始化要尽量用。</li>
 </ol>
-<h1>这里是看书的一些想写上的记录，没有逻辑</h1>
+<h1 id="sec-4">这里是看书的一些想写上的记录，没有逻辑</h1>
 <ol>
 <li>类内定义的静态成员是有访问权限控制的，但是友元没有不受控制，在哪都一样。静态成员函 数只能调用静态成员变量，静态成员变量能像一个普通的变量一样出现在大多数的地方。</li>
 <li>友元函数，静态成员，析构函数（不重要），都不能被继承，在c++11过后，基类的构造函数会被继承。</li>
@@ -76,7 +126,7 @@ complex::function ...
 <li>当基类有构造函数，并且不是默认构造函数，那么在派生类必须定义一个构造函数，并且一定要在派生类构造函数的初始值初始化列表里面调用基类的构造函数，并且向该构造函数传入参数。（若是父类没有定义构造函数或者定义默认构造函数（有参无参都算），子类可以不定义构造函数）</li>
 <li>续6，其实不管怎么样我们都会调用父类的构造函数。构造函数在定义对象的那瞬间，子类父类都在调用了。</li>
 </ol>
-<h1>后来又看了黑马程序员的c++</h1>
+<h1 id="sec-5">后来又看了黑马程序员的c++</h1>
 <ol>
 <li><p>当引用做函数的返回值的时候，不要返回局部变量的引用，函数的调用可以作为左值 。</p>
 </li>
@@ -223,7 +273,7 @@ int main()
 <li><p>类的成员里边，成员是分开储存的，就只有类的非静态成员变量时真正属于对象的本身，其他像内的成员函数或者静态成员变量，静态成员函数，这些都不属于对象的，</p>
 </li>
 <li><p>一个类的类型的指针指向NULL为空指针时，依旧可以指向类的成员函数。这会导致在使用类成员变量的时候代码崩。</p>
-<pre><code class="language-C++">class 
+<pre><code class="language-C++">class
 {
   private:
     int a;
@@ -247,9 +297,9 @@ friend T class(类名)::f(...);成员函数作为友元。
 2.全局函数重载运算符。</p>
 <pre><code class="language-c++">#include&lt;bits/stdc++.h&gt;
 using namespace std;
-//加号运算符重载 
+//加号运算符重载
 //对于内置的数据类型，编译器知道如何加减。
-// 
+//
 //1.通过成员函数来重载加号
 class A
 {
@@ -328,7 +378,7 @@ ostream&amp; operator&lt;&lt;(ostream&amp; cout, A&amp; b)//这里的cout就是�
 int main()
 {
     A b(1,22);
-   
+
     cout &lt;&lt; b&lt;&lt;33333;//我们希望能直接cout
 }
 </code></pre>
@@ -440,9 +490,9 @@ public:
     {
         return a+age;
     }
-   Person a(&quot;wangyaoz&quot;,3); 
+   Person a(&quot;wangyaoz&quot;,3);
    cout&lt;&lt;endl&lt;&lt;a(&quot;dd&quot;,3);调用仿函数。
-       
+
  //匿名对象调用；
 class ADD
 {
@@ -479,7 +529,7 @@ using B::f1; //B是父类名字，f1是函数，不用带参数表，就可以�
 protect；
 using father::putout;        变量和函数都只用名字声明就行，不用参数表
 3.继承父类构造函数；
-using father::father;  
+using father::father;
 </code></pre>
 </li>
 <li><p>子类对象对继承到的父类成员进行重定义或者重载，会隐藏父类该同名成员，我们可以用基类限定名称作用域来限定，也可以在子类中用using语句来声明。</p>
@@ -530,14 +580,14 @@ int main()
         son B;
     A.M_a;
     B.father::M_a;这两访问的也是一个。
-       
+
 }
 </code></pre>
 </li>
 <li><p>多继承的语法</p>
 <pre><code class="language-c++">class son:public dad1,public dad2//多继承的语法，其实继承本身就是把代码复用，多继承容易碰到重复名字，想要访问被隐藏的就是加一个作用域，。
     父类中有同名的要加作用域访问。
-sizeof(son) 
+sizeof(son)
     大小是非静态成员变量的对齐后的和
 </code></pre>
 </li>
@@ -630,12 +680,12 @@ cat C;
 /一。动态多态满足条件：
     1.有继承关系
     2.子类重写（覆盖，函数完全相同）（此时子类重写的函数可加可不加virtual关键字）父类的虚函数。
-    
+
 二。动态多态的使用：
     1.父类的指针或引用绑定到执行子类对象。
 
 按照以上一和二，我们就可以用动态多态了。/
-    
+
 cout&lt;&lt;sizeof(Anima);
     /如果没有virtual，那么这几个类的大小都是1，但是加了virtual就是8，按照说法，是一个指针。指向一个虚函数表，在表内部
     有一个虚函数地址，就是Anima的speak函数地址。
@@ -667,11 +717,14 @@ my_const_obj.**non_const_func**(); // 无法被调用，因为它可能会修改
 </code></pre>
 <p> 在上面的代码中，<code>my_const_obj</code>是一个常量对象，因此只能调用常量成员函数。在调用<code>**const_func**()</code>时，编译器会检查它是否确实不会修改对象的状态。如果我们尝试调用<code>**non_const_func**()</code>，编译器将会报错，因为它可能会修改对象的状态。</p>
 <p> 总之，要访问常量对象的函数，我们应该使用常量成员函数，并确保这些函数不会修改对象的状态。这有助于提高代码的可读性、可维护性和安全性。</p>
-<h2>纯虚函数和抽象类</h2>
+<h2 id="sec-6">纯虚函数和抽象类</h2>
 <p>在多态中，父类的虚函数的实现是无意义的，主要都是调用子类重写的内容。因此可以将虚函数改为纯虚函数。当类中有了纯虚函数，这个类也称为抽象类；</p>
-<p>​    抽象类的特点：</p>
-<p>​                无法实例化对象（堆区无法申请地址，也无法定义对象。）</p>
-<p>​                子类必须重写抽象类中的纯虚函数，否则也属于抽象类。</p>
+<pre><code>抽象类的特点：
+
+            无法实例化对象（堆区无法申请地址，也无法定义对象。）
+
+            子类必须重写抽象类中的纯虚函数，否则也属于抽象类。
+</code></pre>
 <pre><code class="language-c++">class father
 {
 public:
@@ -696,9 +749,10 @@ int main()
 <p>什么是纯虚函数，在虚函数的基础上去掉大括号，加一个 =0 就是纯虚函数。</p>
 </li>
 </ol>
-<h2>虚析构和纯虚析构</h2>
+<h2 id="sec-7">虚析构和纯虚析构</h2>
 <p>为什么要用虚析构和纯虚析构：</p>
-<p>​		多态使用中，如果子类中有属性开辟到了堆区，那么父类指针在释放时无法调用到子类的析构代码，解决办法，就是将父类中的析构函数改为虚析构或纯虚析构:1.<code>virtual ~类名() {} </code> ;2.<code>virtual ~类名() = 0  </code>加<code> 类名::~类名(){}</code>;</p>
+<pre><code>	多态使用中，如果子类中有属性开辟到了堆区，那么父类指针在释放时无法调用到子类的析构代码，解决办法，就是将父类中的析构函数改为虚析构或纯虚析构:1.`virtual ~类名() {} ` ;2.`virtual ~类名() = 0  `加` 类名::~类名(){}`;
+</code></pre>
 <p>问题是：父类的指针在析构的时候不会走子类的析构函数。我们要怎样在父类析构时自动调用子类的析构函数。</p>
 <p>解决办法：虚函数和纯虚函数</p>
 <p>虚析构和纯虚析构的共性：</p>
@@ -767,12 +821,12 @@ int main()
 
 }
 </code></pre>
-<h2>模板</h2>
-<h3>什么是模板，我们需要他来干嘛</h3>
+<h2 id="sec-8">模板</h2>
+<h3 id="sec-9">什么是模板，我们需要他来干嘛</h3>
 <p>模板是一种提前定义好的框架，主要是对数据类型进行制定，到真正使用的时候我们只需要制定数据类型我们就可以把这个模板拿过来用了。</p>
 <p>我们需要它来解决因为数据类型的小小不同而导致的大量代码重复的问题。</p>
 <p>他分为函数模板和类模板。</p>
-<h3>语法问题，怎么用</h3>
+<h3 id="sec-10">语法问题，怎么用</h3>
 <p><strong>语法：</strong></p>
 <pre><code class="language-c++">template&lt;typename T&gt;
 函数模板声明或定义
@@ -800,7 +854,7 @@ template&lt;&gt; void bijiao(Base a1, Base b)
 int main()
 {
 
-   
+
     int a = 22,int c =99;
     bijiao(a,c);
     //这里就是隐形的自动推导，建议还是显式的声明
@@ -809,14 +863,14 @@ int main()
     return 0;
 }
 </code></pre>
-<h3>模板的使用注意</h3>
+<h3 id="sec-11">模板的使用注意</h3>
 <ol>
 <li>自动类型推导（隐式的调用模板不声明通用模板是数据的类型），必须能推导出一致的数据类型T才可以使用</li>
 <li>模板必须确定数据类型才可以使用。</li>
 <li>普通函数调用能隐式类型参数转换，同时模板函数如果显式声明类型，也会有发生类型转换的可能，但是如果模板没有显式而是隐式的话就没有这样的待遇。</li>
 </ol>
 <p>**综上所述：**我们一般最好就显式声明。</p>
-<h3>函数模板与函数的调用</h3>
+<h3 id="sec-12">函数模板与函数的调用</h3>
 <p><strong>什么意思：</strong></p>
 <p>函数模板的名字和普通函数的名字可以是一样的，同时函数模板自己可以进行重载。</p>
 <p><strong>怎么用：</strong></p>
@@ -839,7 +893,7 @@ ceshi(a,b);
 </code></pre>
 </li>
 </ul>
-<h3>模板的局限性</h3>
+<h3 id="sec-13">模板的局限性</h3>
 <p>自然模板是不万能的。</p>
 <p><strong>我们遇到了什么局限：</strong></p>
 <pre><code class="language-c++">void (T a,T b)
@@ -867,12 +921,12 @@ template&lt;&gt; void (Person a,Person b)//声明这是一个模板的重载（�
 //我们其实还可以使用类重载运算符。
 </code></pre>
 <p><strong>实用的目的：</strong> 在stl中知道怎么用模板。</p>
-<h3>类模板</h3>
+<h3 id="sec-14">类模板</h3>
 <p>目的，建立一个通用的类，类中的成员，数据类型可以不具体自当，用一个虚拟的通用类型来替代。</p>
 <p>提一下我们怎么需要声明多个通用数据类型</p>
 <pre><code>template&lt;class T,class B,class F&gt;
 </code></pre>
-<h3>类模板外定义函数</h3>
+<h3 id="sec-15">类模板外定义函数</h3>
 <pre><code class="language-c++">1    #include &lt;iostream&gt;
  2    using namespace std;
  3    template&lt;typename T&gt;  //类模板
@@ -907,7 +961,7 @@ template&lt;&gt; void (Person a,Person b)//声明这是一个模板的重载（�
  32        char cArr[] = { &#39;a&#39;, &#39;b&#39;, &#39;c&#39;, &#39;d&#39;, &#39;e&#39; };
  33        Array&lt;char&gt; a1(cArr, 5);  //创建类模板的对象
  34        a1.show();
- 35    
+ 35
  36        int iArr[10] = { 1, 2, 3, 4, 5, 6 };
  37        Array&lt;int&gt; a2(iArr, 10);
  38        a2.show();
@@ -915,7 +969,7 @@ template&lt;&gt; void (Person a,Person b)//声明这是一个模板的重载（�
  40        return 0;
  41    }
 </code></pre>
-<h3>函数模板与类模板的区别</h3>
+<h3 id="sec-16">函数模板与类模板的区别</h3>
 <p>声明创建一个模板，后面跟类就是类模板，跟函数就是函数模板。</p>
 <p>函数模板与类模板的区别：</p>
 <ol>
@@ -945,7 +999,7 @@ int main()
 </code></pre>
 </li>
 </ol>
-<h3>类模板成员函数的创建时机（存疑）</h3>
+<h3 id="sec-17">类模板成员函数的创建时机（存疑）</h3>
 <p>**先说明：**类模板的成员函数在调用模板的时候才创建</p>
 <p>我们可以做到什么</p>
 <p>假设我们的通用数据类型是一个类，如果我们在类模板里面而非函数内部调用类的函数会错误，但是如果我们创建一个函数，在函数内部调用的话，就不会编译不过，而且形成一种有效的包装。</p>
@@ -969,7 +1023,7 @@ public:
     }
 };
 </code></pre>
-<h3>类模板对象做函数参数。</h3>
+<h3 id="sec-18">类模板对象做函数参数。</h3>
 <p>将类模板实例化出的对象向函数传参。</p>
 <p><strong>传参方式：</strong></p>
 <ol>
@@ -1018,8 +1072,8 @@ int main()
     pp2(p1);
 }
 </code></pre>
-<h2>STL</h2>
-<h3>vector容器</h3>
+<h2 id="sec-19">STL</h2>
+<h3 id="sec-20">vector容器</h3>
 <pre><code class="language-c++">#include&lt;iostream&gt;
 #include&lt;vector&gt;
 #include&lt;algorithm&gt;//标准算法有头文件
@@ -1066,4 +1120,71 @@ void test()//vector存放非自定义数据类型。
 <p>vector存放自定义数据类型</p>
 <pre><code>
 </code></pre>
-</div><nav class="post-nav" aria-label="相邻文章"><a href="/2023/04/02/python-珍惜当下python学习笔记.html">← 珍惜当下(python学习笔记)</a><span></span></nav></article></div></main></div><footer class="footer"><p class="sign">© 2022—2026 王耀祖 / gosleeper</p><p>本站无 bug，只有待更新栏目；文章写得慢，项目尽量真的跑。</p><p class="tiny">版本 v18.0-web1 ｜ 原生 HTML / CSS / JavaScript ｜ <a href="mailto:kekun4txzs@163.com">kekun4txzs@163.com</a> ｜ <a href="#">回到顶部</a></p></footer></div><script src="/assets/js/web1.js"></script></body></html>
+</div>
+      <div class="clap-zone">
+        <button type="button" class="clap-btn" id="clapBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>读完了 · 拍拍手</span><span id="clapNum" style="font-family:var(--mono);font-variant-numeric:tabular-nums"></span></button>
+        <span class="clap-note">本机记录 · 不上传任何统计</span>
+      </div>
+      <nav class="post-neighbors" aria-label="相邻文章">
+        <a class="nb-card" href="/2023/04/02/python-珍惜当下python学习笔记.html"><small>← 更早 · 2023-04-02</small><strong>珍惜当下(python学习笔记)</strong></a>
+        <div></div>
+      </nav>
+    </article>
+  </main>
+    <footer class="quiet-footer">
+      <span>© 2022–2026 王耀祖 · gosleeper</span>
+      <span style="display:inline-flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <button type="button" id="seasonFlowBtn">岁时：流转中</button>
+        <button type="button" id="regrowBtn">重画枝丫</button>
+        <a href="/tags.html">归档索引</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="https://github.com/gosleeper" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:kekun4txzs@163.com">邮件</a>
+      </span>
+    </footer>
+  </div>
+  <div class="dock-wrap"><nav class="dock" id="dock" aria-label="站点导航">
+  <a class="dock-item " href="/" aria-label="首页">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"/></svg>
+    <span class="dock-tooltip">首页</span>
+  </a>
+  <a class="dock-item is-current" href="/#writing" aria-label="文章">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <span class="dock-tooltip">文章</span>
+  </a>
+  <a class="dock-item" href="/#projects" aria-label="项目">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span class="dock-tooltip">项目</span>
+  </a>
+  <a class="dock-item " href="/tags.html" aria-label="归档索引">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3 8 21"/><path d="M16 3l-2 18"/></svg>
+    <span class="dock-tooltip">归档索引</span>
+  </a>
+  <div class="dock-sep" aria-hidden="true"></div>
+  <button type="button" class="dock-item" id="dockCmd" aria-label="命令盘">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+    <span class="dock-tooltip">命令盘 ⌘K</span>
+  </button>
+  <button type="button" class="dock-item sound-on" id="dockSound" aria-label="交互音效">
+    <svg id="soundIconSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+    <span class="dock-tooltip" id="soundTip">音效：开</span>
+  </button>
+  <button type="button" class="dock-item" id="dockTheme" aria-label="切换明暗">
+    <svg id="themeIconSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <span class="dock-tooltip" id="themeTip">深色模式</span>
+  </button>
+</nav></div>
+  <div class="cmd-backdrop" id="cmdBackdrop" aria-hidden="true">
+    <div class="cmd-modal" role="dialog" aria-modal="true" aria-label="命令面板">
+      <div class="cmd-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" style="color:var(--ink-3)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="cmd-input" id="cmdInput" type="text" placeholder="搜索文章、项目，或执行操作…">
+        <button type="button" class="cmd-esc" id="cmdCloseBtn">ESC</button>
+      </div>
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/assets/js/atelier.js" defer></script>
+</body>
+</html>

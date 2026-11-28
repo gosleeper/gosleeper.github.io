@@ -8,79 +8,429 @@ const out = path.join(root, 'docs');
 const siteUrl = 'https://gosleeper.github.io';
 const email = 'kekun4txzs@163.com';
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const xml = value => String(value ?? '').replace(/[<>&"']/g, char => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[char]));
-const write = (relative, content) => {
-  const file = path.join(out, relative);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, content, 'utf8');
+const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+const xml = value => String(value ?? '').replace(/[<>&"']/g, char => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[char]));
+
+const writeBoth = (relative, content) => {
+  const normalized = relative.endsWith('.html')
+    ? content.replace(/[ \t]+$/gm, '')
+    : content;
+  const docFile = path.join(out, relative);
+  fs.mkdirSync(path.dirname(docFile), { recursive: true });
+  fs.writeFileSync(docFile, normalized, 'utf8');
+  if (!relative.includes('/')) {
+    fs.writeFileSync(path.join(root, relative), normalized, 'utf8');
+  }
 };
+
 const frontmatter = source => {
   const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
   const data = {};
-  if (match) for (const line of match[1].split(/\r?\n/)) {
-    const field = line.match(/^([\w-]+):\s*(.*)$/);
-    if (field) data[field[1]] = field[2].trim().replace(/^['"]|['"]$/g, '');
+  if (match) {
+    for (const line of match[1].split(/\r?\n/)) {
+      const field = line.match(/^([\w-]+):\s*(.*)$/);
+      if (field) data[field[1]] = field[2].trim().replace(/^['"]|['"]$/g, '');
+    }
   }
   return { data, body: match ? source.slice(match[0].length) : source };
 };
 
-const posts = fs.readdirSync('_posts').filter(file => file.endsWith('.md')).map(file => {
+const posts = fs.readdirSync(path.join(root, '_posts')).filter(file => file.endsWith('.md')).map(file => {
   const filename = file.match(/^(\d{4})-(\d+)-(\d+)-(.+)\.md$/);
-  const { data, body } = frontmatter(fs.readFileSync(path.join('_posts', file), 'utf8'));
-  const date = `${filename[1]}-${filename[2].padStart(2,'0')}-${filename[3].padStart(2,'0')}`;
+  const { data, body } = frontmatter(fs.readFileSync(path.join(root, '_posts', file), 'utf8').replace(/^\uFEFF/, ''));
+  const year = filename[1];
+  const month = filename[2].padStart(2, '0');
+  const day = filename[3].padStart(2, '0');
+  const date = `${year}-${month}-${day}`;
   const slug = filename[4];
-  const html = marked.parse(body);
-  const text = html.replace(/<pre[\s\S]*?<\/pre>/g,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+
+  const cleanBody = body
+    .replace(/\u200b/g, '')
+    .replace(/^\\--javascripttypescript.*$/gm, '');
+
+  let html = marked.parse(cleanBody);
+
+  const toc = [];
+  let hIdx = 0;
+  let firstH1Removed = false;
+  html = html.replace(/<h([1-3])>([\s\S]*?)<\/h\1>/g, (_, level, inner) => {
+    const plain = inner.replace(/<[^>]+>/g, '').trim();
+    if (!firstH1Removed && level === '1') {
+      firstH1Removed = true;
+      return '';
+    }
+    const id = `sec-${++hIdx}`;
+    if (plain) toc.push({ level: Number(level), text: plain, id });
+    return `<h${level} id="${id}">${inner}</h${level}>`;
+  });
+
+  html = html.replace(/<p>(https?:\/\/[^\s<]+\.(?:png|jpg|jpeg|gif|webp))<\/p>/gi, (_, url) => {
+    return `<p class="ext-media"><a href="${esc(url)}" target="_blank" rel="noopener">查看原文配图 ↗</a></p>`;
+  });
+
+  const plainText = html.replace(/<pre[\s\S]*?<\/pre>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const allText = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const codeBlocks = (html.match(/<pre>/g) || []).length;
+  const charCount = plainText.length || allText.length;
+  const readMin = Math.max(1, Math.round((plainText.length + codeBlocks * 140) / 320));
+  const rawTag = (data.tags || '随笔').trim();
+  const category = /c\+\+|c语言/i.test(rawTag)
+    ? 'C / C++'
+    : /python/i.test(rawTag)
+      ? 'Python'
+      : /影视/.test(rawTag)
+        ? '影视记录'
+        : '生活杂记';
+  const isShort = plainText.length > 0 && plainText.length < 150 && codeBlocks === 0;
+  const excerptSource = plainText || `代码示例笔记（含 ${codeBlocks} 段完整源码）：${allText}`;
+
   return {
-    title: data.title || slug, author: data.author || '王耀祖', tag: data.tags || '随笔',
-    date, slug, url: `/${date.replaceAll('-','/')}/${slug}.html`, html, excerpt: text.slice(0, 118)
+    id: `${date}-${slug}`,
+    title: data.title || slug,
+    author: data.author === 'Jekyll' ? '王耀祖' : (data.author || '王耀祖'),
+    rawTag,
+    category,
+    date,
+    year,
+    slug,
+    url: `/${year}/${month}/${day}/${slug}.html`,
+    charCount,
+    readMin,
+    isShort,
+    plainText: plainText || allText,
+    excerpt: excerptSource.slice(0, 128),
+    toc,
+    html
   };
-}).sort((a,b) => b.date.localeCompare(a.date));
+}).sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'zh-CN'));
 
 const projects = [
-  { name:'Song Psyche', tech:'AI / SPRING / PRODUCT', desc:'歌曲情绪分析项目，把自然语言处理做成可以真实体验的产品。', url:'https://gosleeper.github.io/song-psyche/' },
-  { name:'InfiniteChat', tech:'JAVA / DOCKER', desc:'围绕消息、联系人、动态与实时通信拆分的系统实验。', url:'https://github.com/gosleeper/InfiniteChat-ai' },
-  { name:'Traffic Forecast', tech:'AI / TRAFFIC', desc:'交通流预测与事故影响分析，强调可验证的数据流程和工程落地。', url:'https://github.com/gosleeper' },
-  { name:'AI Tool Radar', tech:'AI / DISCOVERY', desc:'筛选、评估和收藏 AI 工具的个人发现系统。', url:'https://github.com/gosleeper' }
+  { name: 'Song Psyche · 曲解', tech: 'AI · NLP · Web 体验', year: '2025', desc: '从歌单与歌词情绪切入的听歌品味分析小产品，把自然语言处理做成普通人打开就能玩的网页体验。', url: 'https://gosleeper.github.io/song-psyche/' },
+  { name: 'InfiniteChat', tech: 'Java · Docker · 实时通信', year: '2025', desc: '围绕消息投递、联系人关系、动态流与实时会话拆分的后端通信系统实验。', url: 'https://github.com/gosleeper/InfiniteChat-ai' },
+  { name: 'Traffic Forecast', tech: '数据工程 · 时空预测', year: '2026', desc: '面向干线高速公路的交通流与事故影响范围、时长预测系统，专注可验证的特征链路与工程落地。', url: 'https://github.com/gosleeper' },
+  { name: 'AI Tool Radar', tech: 'Next.js · SQLite · 个人工具', year: '2026', desc: '根据个人偏好检索、打分并归档 GitHub 新兴 AI 工具的每日发现雷达。', url: 'https://github.com/gosleeper' }
 ];
 
-const tickerText = '★★★★★ 欢迎来到王耀祖的主页 ★★★★★ 这里放技术笔记、项目复盘、生活碎片和偶尔想明白的事 ★★★★★ 页面很复古，内容尽量是真的 ★★★★★ 本站无广告、无追踪，访客计数只存在你的浏览器里 ★★★★★';
-const head = (title, description, canonicalPath='/') => `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(description)}"><meta name="author" content="王耀祖"><meta name="theme-color" content="#292929"><link rel="canonical" href="${siteUrl}${canonicalPath}"><link rel="icon" href="/assets/img/wang-yaozu-icon.png"><link rel="alternate" type="application/rss+xml" title="王耀祖的主页 RSS" href="/rss.xml"><title>${esc(title)}</title><link rel="stylesheet" href="/assets/css/web1.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"王耀祖","alternateName":"gosleeper","url":"${siteUrl}","email":"mailto:${email}","sameAs":["https://github.com/gosleeper"]}</script></head><body><a class="skip" href="#main">跳到正文</a><div class="page">`;
-const header = current => `<div class="ticker" role="status"><div class="ticker-track"><span>${tickerText}</span><span aria-hidden="true">${tickerText}</span></div></div><header class="masthead"><span class="sticker">NEW! v18.0</span><h1><span class="name">王耀祖</span><span class="home">的主页</span><span class="mark">◎</span></h1><p class="sub">gosleeper.github.io —— 写代码，也写代码之外的事。</p><p class="sig">站长：<b>王耀祖</b> / gosleeper ｜ 状态：<b>仍在构建</b> ｜ 本站无广告、无追踪、无 Cookie 弹窗</p></header><nav class="nav" aria-label="主导航"><a href="/" ${current==='home'?'aria-current="page"':''}>首页</a><span class="sep">|</span><a href="/#log">日志</a><span class="sep">|</span><a href="/tags.html" ${current==='tags'?'aria-current="page"':''}>索引</a><span class="sep">|</span><a href="/#projects">项目</a><span class="sep">|</span><a href="/#guestbook">留言板</a><span class="sep">|</span><a href="https://github.com/gosleeper">GitHub ↗</a></nav>`;
-const sidebar = `<aside class="sidebar" aria-label="站点侧栏"><section class="box pink"><h2 class="btitle">☞ 关于站长</h2><div class="bbody"><img class="avatar" src="/assets/img/wang-yaozu-id.png" alt="王耀祖的个人标识">王耀祖，网上叫 gosleeper。<br>做后端、AI 和交通数据相关项目，也维护一些自己想长期使用的小工具。<br><br>这个网站用来保存真实产出，不负责把人包装成完美履历。<br><br>座右铭：先跑起来，再把它讲明白。<span class="cursor"></span><div style="clear:both"></div></div></section><section class="box dark"><h2 class="btitle">VISITORS COUNTER</h2><div class="bbody"><p>你是本机记录的第 <span data-visitor-number>----</span> 次访问</p><div class="s7host" data-visitors aria-label="本地访问次数"></div><p class="visit-line">计数只保存在你的浏览器，不上传服务器。</p><p class="visit-joke">数字很大不代表人多，可能只是你很喜欢刷新。</p></div></section><section class="box blue"><h2 class="btitle">◎ 当前状态</h2><div class="bbody"><strong>正在维护：个人长期输出平台</strong><p class="small mono">MODE: BUILD / WRITE / REPEAT</p><p>旧文章会保留，新项目会逐步补上说明、截图和复盘。</p></div></section><section class="box yellow"><h2 class="btitle">▶ 公告栏</h2><div class="bbody"><ul class="notice"><li><time>2026-08-14</time> 主页切换为 Web 1.0 风格，拒绝千篇一律。</li><li><time>2026-08-13</time> 博客迁移为原生 HTML 构建。</li><li><time>2022-12-29</time> 最早一批公开笔记留下来了。</li></ul></div></section><section class="box green"><h2 class="btitle">☞ 站长的项目</h2><div class="bbody"><ul class="project-mini">${projects.map(p=>`<li><a href="${p.url}"><strong>${p.name}</strong></a><small>${p.tech}</small></li>`).join('')}</ul></div></section><section class="box yellow"><h2 class="btitle">◎ 固定入口</h2><div class="bbody"><ul class="link-list"><li><a href="https://github.com/gosleeper">GitHub 主页</a></li><li><a href="/tags.html">文章索引</a></li><li><a href="/rss.xml">RSS 订阅</a></li><li><a href="mailto:${email}">给我发邮件</a></li></ul></div></section></aside>`;
-const footer = `</div><footer class="footer"><p class="sign">© 2022—2026 王耀祖 / gosleeper</p><p>本站无 bug，只有待更新栏目；文章写得慢，项目尽量真的跑。</p><p class="tiny">版本 v18.0-web1 ｜ 原生 HTML / CSS / JavaScript ｜ <a href="mailto:${email}">${email}</a> ｜ <a href="#">回到顶部</a></p></footer></div><script src="/assets/js/web1.js"></script></body></html>`;
-const page = ({ title='王耀祖的主页 · gosleeper', description='王耀祖的个人博客、技术笔记与项目记录', canonical='/', current='home', body }) => head(title,description,canonical)+header(current)+body+footer;
+const ICONS = {
+  arrowUpRight: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>',
+  arrowLeft: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>',
+  list: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>',
+  spark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>',
+  clap: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
+  layers: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 4.5-9 4.5-9-4.5L12 2z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 17.5 9 4.5 9-4.5"/></svg>'
+};
 
-const postList = posts.map((post,index) => `<article class="post"><h2><a href="${post.url}">《${esc(post.title)}》</a>${index<2?'<span class="tag new">NEW</span>':''}<span class="tag">${esc(post.tag)}</span></h2><p class="post-meta">${post.date} ｜ 标签：${esc(post.tag)} ｜ 记录者：${esc(post.author)}</p><p class="excerpt">${esc(post.excerpt)}…… <a class="read-more" href="${post.url}">阅读全文 →</a></p></article>`).join('');
-const projectGrid = projects.map(project => `<article class="feature"><h3><a href="${project.url}">${project.name} ↗</a></h3><p>${project.desc}</p><code>${project.tech}</code></article>`).join('');
-const guestbook = `<section class="guestbook" id="guestbook"><h2 class="gbhead">留 言 板 ｜ 本机共有 <span data-guestbook-count>0</span> 条留言</h2><div class="gbbody"><form class="gb-form" data-guestbook-form><label>昵称：<input name="name" maxlength="20" placeholder="匿名也可以"></label><label>留言：<textarea name="message" maxlength="500" required placeholder="留言只保存在当前浏览器，不会公开发送。"></textarea></label><button type="submit">保存留言</button><span class="gb-note" data-guestbook-note hidden>已保存在本机。</span></form><p class="small mono">LOCAL GUESTBOOK / 数据不会上传服务器。</p><div data-guestbook-list></div></div></section>`;
-const homeBody = `<main id="main"><div class="layout">${sidebar}<div class="content"><div class="ascii" id="log">┌────────────────────────────┐<br>│<span class="hot"> 本 站 日 志 · 全 部 ${String(posts.length).padStart(2,'0')} 篇 </span>│<br>└────────────────────────────┘</div>${postList}<h2 class="section-banner" id="projects">精选项目 / SELECTED BUILDS</h2><div class="feature-projects">${projectGrid}</div><div class="doggerel"><strong>站长乱记 · 开发三句半</strong><br>需求昨天刚确定，<br>今天上线不能等，<br>明天用户来一看——<br>按钮还没反应。</div><p class="under">本页保留了复古网页的粗糙外表，但文章、项目、邮箱和链接都是真的。</p></div></div>${guestbook}</main>`;
-const homeHtml = page({ body:homeBody });
-write('index.html',homeHtml);
-fs.writeFileSync('index.html',homeHtml,'utf8');
+const renderTopHeader = () => `<header>
+  <div class="hero-head">
+    <a class="identity" href="/">
+      <div class="avatar-ring"><img src="/assets/img/wang-yaozu-id.png" alt="王耀祖"></div>
+      <div>
+        <div class="name-line"><h1>王耀祖</h1><span class="handle">@gosleeper</span></div>
+        <div class="live-pill"><span class="pulse-dot"></span><span id="liveStatusText">北京 · 仍在构建与写作</span></div>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button type="button" class="season-pill" id="seasonPill" title="点击切到下一季并重画枝丫 (R)" aria-label="切换季节">
+        <svg class="season-ring" viewBox="0 0 18 18" aria-hidden="true">
+          <circle cx="9" cy="9" r="6.5" fill="none" stroke="var(--ring-strong)" stroke-width="1.6"/>
+          <circle id="seasonRingFill" cx="9" cy="9" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="40.84" stroke-dashoffset="36"/>
+        </svg>
+        <span id="seasonLabel">春 · 早樱</span>
+      </button>
+      <button type="button" class="cmd-trigger" id="openCmdTop"><span>搜索 / 指令</span><kbd>⌘K</kbd></button>
+    </div>
+  </div>
+  <p class="hero-bio">写<strong>后端、AI 与交通数据工程</strong>，也随手做一些自己想长期用的小工具。这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。</p>
+</header>`;
 
-posts.forEach((post,index) => {
-  const previous=posts[index+1], next=posts[index-1];
-  const body=`<main id="main"><div class="layout">${sidebar}<article class="content"><a class="article-back" href="/#log">← 返回日志列表</a><header class="article-head"><p class="article-meta">FILE / ${post.date} / ${esc(post.tag)}</p><h1>《${esc(post.title)}》</h1><p class="article-meta">记录者：${esc(post.author)} ｜ 永久链接：${esc(post.url)}</p></header><div class="prose">${post.html}</div><nav class="post-nav" aria-label="相邻文章">${previous?`<a href="${previous.url}">← ${esc(previous.title)}</a>`:'<span></span>'}${next?`<a href="${next.url}">${esc(next.title)} →</a>`:'<span></span>'}</nav></article></div></main>`;
-  write(post.url.slice(1),page({title:`${post.title} · 王耀祖的主页`,description:post.excerpt,canonical:post.url,current:'post',body}));
+const renderDock = active => `<div class="dock-wrap"><nav class="dock" id="dock" aria-label="站点导航">
+  <a class="dock-item ${active === 'home' ? 'is-current' : ''}" href="/" aria-label="首页">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"/></svg>
+    <span class="dock-tooltip">首页</span>
+  </a>
+  <a class="dock-item ${active === 'post' ? 'is-current' : ''}" href="/#writing" aria-label="文章">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <span class="dock-tooltip">文章</span>
+  </a>
+  <a class="dock-item" href="/#projects" aria-label="项目">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span class="dock-tooltip">项目</span>
+  </a>
+  <a class="dock-item ${active === 'tags' ? 'is-current' : ''}" href="/tags.html" aria-label="归档索引">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3 8 21"/><path d="M16 3l-2 18"/></svg>
+    <span class="dock-tooltip">归档索引</span>
+  </a>
+  <div class="dock-sep" aria-hidden="true"></div>
+  <button type="button" class="dock-item" id="dockCmd" aria-label="命令盘">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+    <span class="dock-tooltip">命令盘 ⌘K</span>
+  </button>
+  <button type="button" class="dock-item sound-on" id="dockSound" aria-label="交互音效">
+    <svg id="soundIconSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+    <span class="dock-tooltip" id="soundTip">音效：开</span>
+  </button>
+  <button type="button" class="dock-item" id="dockTheme" aria-label="切换明暗">
+    <svg id="themeIconSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <span class="dock-tooltip" id="themeTip">深色模式</span>
+  </button>
+</nav></div>`;
+
+const renderShell = ({ pageType, title, description, canonical = '/', postId = '', body, extraHead = '' }) => `<!doctype html>
+<html lang="zh-CN" data-theme="light" data-prose="sans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="${esc(description)}">
+  <meta name="author" content="王耀祖">
+  <meta name="blog-theme" content="craft-atelier-v1">
+  <link rel="canonical" href="${siteUrl}${canonical}">
+  <link rel="icon" href="/assets/img/wang-yaozu-icon.png">
+  <link rel="alternate" type="application/rss+xml" title="王耀祖 — gosleeper RSS" href="/rss.xml">
+  <title>${esc(title)}</title>
+  <link rel="stylesheet" href="/assets/css/atelier.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"王耀祖","alternateName":"gosleeper","url":"${siteUrl}","email":"mailto:${email}","sameAs":["https://github.com/gosleeper"]}</script>${extraHead}
+</head>
+<body data-page="${esc(pageType)}"${postId ? ` data-post-id="${esc(postId)}"` : ''}>
+  <canvas id="plumCanvas" aria-hidden="true"></canvas>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+  <div class="container">
+    <main>${body}</main>
+    <footer class="quiet-footer">
+      <span>© 2022–2026 王耀祖 · gosleeper</span>
+      <span style="display:inline-flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <button type="button" id="seasonFlowBtn">岁时：流转中</button>
+        <button type="button" id="regrowBtn">重画枝丫</button>
+        <a href="/tags.html">归档索引</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="https://github.com/gosleeper" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:${email}">邮件</a>
+      </span>
+    </footer>
+  </div>
+  ${renderDock(pageType)}
+  <div class="cmd-backdrop" id="cmdBackdrop" aria-hidden="true">
+    <div class="cmd-modal" role="dialog" aria-modal="true" aria-label="命令面板">
+      <div class="cmd-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" style="color:var(--ink-3)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="cmd-input" id="cmdInput" type="text" placeholder="搜索文章、项目，或执行操作…">
+        <button type="button" class="cmd-esc" id="cmdCloseBtn">ESC</button>
+      </div>
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/assets/js/atelier.js" defer></script>
+</body>
+</html>`;
+
+// Clean stale theme assets
+for (const legacy of [
+  path.join(root, 'assets/css/web1.css'),
+  path.join(root, 'assets/js/web1.js'),
+  path.join(root, 'assets/css/nightlog.css'),
+  path.join(root, 'assets/js/nightlog.js'),
+  path.join(out, 'assets/css/web1.css'),
+  path.join(out, 'assets/js/web1.js'),
+  path.join(out, 'assets/css/nightlog.css'),
+  path.join(out, 'assets/js/nightlog.js')
+]) {
+  if (fs.existsSync(legacy)) fs.unlinkSync(legacy);
+}
+
+// 1. Home page
+const shortNotesData = posts.filter(p => p.isShort).map(({ id, title, rawTag, date, plainText, url }) => ({ id, title, rawTag, date, plainText, url }));
+const safeShortJson = JSON.stringify(shortNotesData).replace(/</g, '\\u003c');
+const categories = ['全部', '生活杂记', 'C / C++', 'Python', '影视记录'];
+
+const homeBody = `
+  ${renderTopHeader()}
+  <section class="bento" aria-label="交互工作台">
+    <div class="tile">
+      <div class="tile-head">
+        <span class="tile-label">${ICONS.layers} 随手记</span>
+        <span class="tile-hint" id="stackCounter">1 / ${shortNotesData.length}</span>
+      </div>
+      <div class="stack-stage" id="stackStage"></div>
+    </div>
+    <div class="tile">
+      <div class="tile-head">
+        <span class="tile-label">${ICONS.spark} 正在折腾</span>
+        <span class="tile-hint">${projects.length} 个项目</span>
+      </div>
+      <div class="mini-proj-list">
+        ${projects.map(p => `<a class="mini-proj-item" href="${esc(p.url)}" target="_blank" rel="noopener"><span class="mini-proj-name">${esc(p.name)}</span><span class="mini-proj-right"><span>${esc(p.year)}</span><span class="mini-proj-arrow">${ICONS.arrowUpRight}</span></span></a>`).join('')}
+      </div>
+    </div>
+    <div class="tile tactile-tile">
+      <div class="tile-head">
+        <span class="tile-label">手感</span>
+        <span class="tile-hint">LOCAL</span>
+      </div>
+      <div class="keycap-well">
+        <div class="spark-layer" id="sparkLayer"></div>
+        <button type="button" class="keycap" id="keycapBtn" aria-label="按一下解压开关">
+          <span class="keycap-count" id="keycapCount">0</span>
+          <span class="keycap-sub">按一下</span>
+        </button>
+      </div>
+      <span class="tactile-foot">纯属手痒</span>
+    </div>
+  </section>
+
+  <section id="writing" aria-label="写作与笔记">
+    <div class="section-top">
+      <h2 class="section-title">写作与笔记 <span class="section-count" id="writingCount">${posts.length}</span></h2>
+      <div class="cat-tabs" id="catTabs">
+        <div class="cat-glider" id="catGlider"></div>
+        ${categories.map(c => `<button type="button" class="cat-tab ${c === '全部' ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}
+      </div>
+    </div>
+    <div class="writing-list" id="writingList">
+      <div class="writing-highlight" id="writingHighlight"></div>
+      ${posts.map(post => `<a class="writing-row" href="${post.url}" data-category="${esc(post.category)}">
+        <div class="row-main">
+          <span class="row-title">${esc(post.title)}</span>
+          <span class="row-tag ${post.isShort ? 'short-dot' : ''}">${post.isShort ? '短记' : esc(post.category)}</span>
+        </div>
+        <div class="row-meta">
+          <span class="row-min">${post.isShort ? `${post.charCount} 字` : `${post.readMin} min`}</span>
+          <time datetime="${post.date}">${post.date}</time>
+        </div>
+      </a>`).join('')}
+    </div>
+  </section>
+
+  <section class="projects-section" id="projects" aria-label="独立项目">
+    <div class="section-top">
+      <h2 class="section-title">独立项目与折腾 <span class="section-count">${projects.length}</span></h2>
+    </div>
+    <div class="proj-cards">
+      ${projects.map(p => `<a class="proj-card" href="${esc(p.url)}" target="_blank" rel="noopener">
+        <div class="proj-card-top"><h3>${esc(p.name)}</h3><span class="proj-card-year">${esc(p.year)} ${ICONS.arrowUpRight}</span></div>
+        <p>${esc(p.desc)}</p>
+        <code>${esc(p.tech)}</code>
+      </a>`).join('')}
+    </div>
+  </section>
+`;
+
+writeBoth('index.html', renderShell({
+  pageType: 'home',
+  title: '王耀祖 — gosleeper',
+  description: '王耀祖 (gosleeper) 的个人空间：技术笔记、独立工具与真实日常。',
+  canonical: '/',
+  body: homeBody,
+  extraHead: `\n  <script>window.ATELIER_SHORT_NOTES=${safeShortJson};</script>`
+}));
+
+// 2. Individual Post Pages
+posts.forEach((post, index) => {
+  const prev = posts[index + 1];
+  const next = posts[index - 1];
+  const circ = (2 * Math.PI * 8).toFixed(2);
+  const postBody = `
+    <div class="reader-sticky" id="readerSticky">
+      <a class="reader-back" href="/">${ICONS.arrowLeft} 返回</a>
+      <span class="reader-crumb-title" id="readerCrumbTitle">${esc(post.title)}</span>
+      <div class="reader-tools">
+        ${post.toc.length >= 2 ? `<button type="button" class="mini-tool" id="outlineBtn">${ICONS.list} 目录</button>` : ''}
+        <button type="button" class="mini-tool" id="proseFontBtn">无衬线</button>
+        <div class="ring-wrap" title="阅读进度">
+          <svg class="ring-svg" width="20" height="20" viewBox="0 0 20 20">
+            <circle class="ring-track" cx="10" cy="10" r="8" stroke-width="2"/>
+            <circle class="ring-fill" id="progressRing" cx="10" cy="10" r="8" stroke-width="2" stroke-dasharray="${circ}" stroke-dashoffset="${circ}"/>
+          </svg>
+        </div>
+        ${post.toc.length >= 2 ? `<div class="outline-popover" id="outlinePopover" hidden>${post.toc.map(t => `<a href="#${esc(t.id)}" class="outline-item lvl-${t.level}">${esc(t.text)}</a>`).join('')}</div>` : ''}
+      </div>
+    </div>
+    <article class="article-shell">
+      <header class="article-head">
+        <div class="article-kicker">
+          <span>${post.date}</span><span>·</span><span>${esc(post.category)}</span><span>·</span><span>${post.charCount} 字 / 约 ${post.readMin} 分钟</span>
+        </div>
+        <h1 class="article-h1" id="articleH1">${esc(post.title)}</h1>
+      </header>
+      <div class="prose" id="readerProse">${post.html}</div>
+      <div class="clap-zone">
+        <button type="button" class="clap-btn" id="clapBtn">${ICONS.clap}<span>读完了 · 拍拍手</span><span id="clapNum" style="font-family:var(--mono);font-variant-numeric:tabular-nums"></span></button>
+        <span class="clap-note">本机记录 · 不上传任何统计</span>
+      </div>
+      <nav class="post-neighbors" aria-label="相邻文章">
+        ${prev ? `<a class="nb-card" href="${prev.url}"><small>← 更早 · ${prev.date}</small><strong>${esc(prev.title)}</strong></a>` : '<div></div>'}
+        ${next ? `<a class="nb-card next" href="${next.url}"><small>更新 · ${next.date} →</small><strong>${esc(next.title)}</strong></a>` : '<div></div>'}
+      </nav>
+    </article>
+  `;
+  const postFile = path.join(out, post.url.slice(1));
+  fs.mkdirSync(path.dirname(postFile), { recursive: true });
+  fs.writeFileSync(postFile, renderShell({
+    pageType: 'post',
+    title: `${post.title} — 王耀祖`,
+    description: post.excerpt,
+    canonical: post.url,
+    postId: post.id,
+    body: postBody
+  }).replace(/[ \t]+$/gm, ''), 'utf8');
 });
 
-const groups=posts.reduce((result,post)=>{(result[post.tag]??=[]).push(post);return result;},{});
-const tagBody=`<main id="main"><div class="layout">${sidebar}<section class="content"><div class="ascii">┌────────────────────────────┐<br>│<span class="hot"> 文 章 索 引 · 按 标 签 </span>│<br>└────────────────────────────┘</div>${Object.entries(groups).map(([tag,list])=>`<section class="archive-group"><h2>${esc(tag)}（${list.length}）</h2>${list.map(post=>`<a href="${post.url}"><time>${post.date}</time><strong>${esc(post.title)}</strong><span>→</span></a>`).join('')}</section>`).join('')}</section></div></main>`;
-const tagsHtml=page({title:'文章索引 · 王耀祖的主页',description:'按标签浏览王耀祖的技术笔记和生活记录',canonical:'/tags.html',current:'tags',body:tagBody});
-write('tags.html',tagsHtml); fs.writeFileSync('tags.html',tagsHtml,'utf8');
+// 3. Tags / Archive Page
+const groups = posts.reduce((acc, post) => { (acc[post.rawTag] ??= []).push(post); return acc; }, {});
+const tagsBody = `
+  ${renderTopHeader()}
+  <div class="page-header">
+    <h2>文章归档与索引</h2>
+    <p>自 2022 年底以来留存的全部 ${posts.length} 篇笔记、代码片段与生活随想。</p>
+  </div>
+  ${Object.entries(groups).map(([tag, list]) => `
+    <section class="archive-group">
+      <h3 class="archive-group-title">${esc(tag)} <span class="section-count">${list.length}</span></h3>
+      <div class="archive-list">
+        ${list.map(post => `<a class="archive-row" href="${post.url}"><strong>${esc(post.title)}</strong><time datetime="${post.date}">${post.date}</time></a>`).join('')}
+      </div>
+    </section>
+  `).join('')}
+`;
+writeBoth('tags.html', renderShell({
+  pageType: 'tags',
+  title: '文章归档 — 王耀祖',
+  description: '按标签浏览王耀祖的技术笔记和生活记录',
+  canonical: '/tags.html',
+  body: tagsBody
+}));
 
-const lostBody=`<main id="main" class="lost"><strong>404</strong><h1>这个链接已经走丢了。</h1><p>可能是旧文章改了地址，也可能是站长又忘了检查。</p><p><a href="/">返回王耀祖的主页 →</a></p></main>`;
-const lostHtml=page({title:'404 · 页面走丢了',description:'请求的页面不存在',canonical:'/404.html',body:lostBody});
-write('404.html',lostHtml); fs.writeFileSync('404.html',lostHtml,'utf8');
+// 4. 404 Page
+const lostBody = `
+  ${renderTopHeader()}
+  <section class="lost-card">
+    <span class="lost-code">404 / NOT FOUND</span>
+    <h1>这页纸好像被风吹走了</h1>
+    <p>可能是旧文章换了地方，或者输入了一个不存在的地址。你可以回到首页，或按 ⌘K 搜一搜。</p>
+    <a class="pill-btn" href="/">← 回到首页</a>
+  </section>
+`;
+writeBoth('404.html', renderShell({
+  pageType: '404',
+  title: '404 — 页面走丢了',
+  description: '请求的页面不存在',
+  canonical: '/404.html',
+  body: lostBody
+}));
 
-for (const asset of ['assets/css/web1.css','assets/js/web1.js','assets/img/wang-yaozu-icon.png','assets/img/wang-yaozu-id.png','favicon.ico']) {
-  const destination=path.join(out,asset); fs.mkdirSync(path.dirname(destination),{recursive:true}); fs.copyFileSync(asset,destination);
+// 5. Copy static assets, search.json, rss.xml, .nojekyll
+for (const asset of ['assets/css/atelier.css', 'assets/js/atelier.js', 'assets/img/wang-yaozu-icon.png', 'assets/img/wang-yaozu-id.png', 'favicon.ico']) {
+  const dest = path.join(out, asset);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.copyFileSync(path.join(root, asset), dest);
 }
-write('.nojekyll','');
-const search=JSON.stringify(posts.map(({title,url,date,tag,excerpt})=>({title,url,date,tag,excerpt})),null,2);
-write('search.json',search); fs.writeFileSync('search.json',search,'utf8');
-const rss=`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>王耀祖的主页</title><link>${siteUrl}</link><description>技术笔记、项目记录与生活碎片</description><language>zh-CN</language>${posts.map(post=>`<item><title>${xml(post.title)}</title><link>${siteUrl}${post.url}</link><guid>${siteUrl}${post.url}</guid><pubDate>${new Date(`${post.date}T00:00:00+08:00`).toUTCString()}</pubDate><description>${xml(post.excerpt)}</description></item>`).join('')}</channel></rss>`;
-write('rss.xml',rss); fs.writeFileSync('rss.xml',rss,'utf8');
-console.log(`Built Web 1.0 personal site with ${posts.length} posts.`);
+fs.writeFileSync(path.join(out, '.nojekyll'), '', 'utf8');
+
+const searchJson = JSON.stringify(posts.map(({ title, url, date, rawTag, category, excerpt, charCount, readMin, isShort }) => ({
+  title, url, date, tag: rawTag, category, excerpt, charCount, readMin, isShort
+})), null, 2);
+writeBoth('search.json', searchJson);
+
+const rssXml = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>王耀祖 — gosleeper</title><link>${siteUrl}</link><description>王耀祖的个人空间：技术笔记、独立工具与真实日常</description><language>zh-CN</language>${posts.map(post => `<item><title>${xml(post.title)}</title><link>${siteUrl}${post.url}</link><guid>${siteUrl}${post.url}</guid><pubDate>${new Date(`${post.date}T00:00:00+08:00`).toUTCString()}</pubDate><description>${xml(post.excerpt)}</description></item>`).join('')}</channel></rss>`;
+writeBoth('rss.xml', rssXml);
+
+console.log(`Built Craft Atelier site with ${posts.length} posts.`);
