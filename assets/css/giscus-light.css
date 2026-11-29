@@ -107,3 +107,8 @@ main .gsc-loading-image {
 .gsc-comment:not(.gsc-reply-box) .gsc-replies {
   border-radius: unset;
 }
+
+.gsc-left-header > em,
+.gsc-comment-box-markdown-hint {
+  display: none !important;
+}

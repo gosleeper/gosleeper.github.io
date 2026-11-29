@@ -1176,12 +1176,6 @@ html[data-prose="serif"] .prose {
   flex-wrap: wrap;
   margin-bottom: 14px;
 }
-.discussion-title-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
 .discussion-title {
   margin: 0;
   font-size: 14px;
@@ -1195,22 +1189,6 @@ html[data-prose="serif"] .prose {
 .discussion-title svg {
   color: var(--accent);
   flex-shrink: 0;
-}
-.discussion-stats {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--ink-3);
-  background: var(--surface-2);
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-variant-numeric: tabular-nums;
-}
-.discussion-stats[hidden] {
-  display: none;
-}
-.discussion-note {
-  font-size: 12px;
-  color: var(--ink-3);
 }
 .giscus-mount {
   background: var(--surface);
@@ -1226,6 +1204,33 @@ html[data-prose="serif"] .prose {
   width: 100%;
   border: 0;
   color-scheme: normal;
+}
+.giscus-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 2px;
+}
+.giscus-loading span {
+  display: block;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  animation: giscusPulse 1.6s ease-in-out infinite;
+}
+.giscus-loading span:first-child {
+  width: 38%;
+}
+.giscus-loading span:last-child {
+  width: 72%;
+  animation-delay: 0.2s;
+}
+.giscus-mount.is-loaded .giscus-loading {
+  display: none;
+}
+@keyframes giscusPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
 }
 .discussion-fallback {
   margin: 0;

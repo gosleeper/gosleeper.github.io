@@ -15,7 +15,7 @@ const GISCUS_CONFIG = {
   mapping: 'pathname',
   strict: '1',
   reactionsEnabled: '1',
-  emitMetadata: '1',
+  emitMetadata: '0',
   inputPosition: 'top',
   lang: 'zh-CN'
 };
@@ -276,7 +276,6 @@ const homeBody = `
     <div class="tile tactile-tile">
       <div class="tile-head">
         <span class="tile-label">手感</span>
-        <span class="tile-hint">LOCAL</span>
       </div>
       <div class="keycap-well">
         <div class="spark-layer" id="sparkLayer"></div>
@@ -366,11 +365,7 @@ posts.forEach((post, index) => {
       <div class="prose" id="readerProse">${post.html}</div>
       <section class="discussion-section" id="comments" aria-label="点赞与评论">
         <div class="discussion-head">
-          <div class="discussion-title-group">
-            <h2 class="discussion-title">${ICONS.message}<span>点赞与评论</span></h2>
-            <span class="discussion-stats" id="giscusStats" hidden></span>
-          </div>
-          <span class="discussion-note">通过 GitHub Discussions 同步 · 支持表情点赞与回复</span>
+          <h2 class="discussion-title">${ICONS.message}<span>点赞与评论</span></h2>
         </div>
         <div
           class="giscus-mount"
@@ -385,6 +380,7 @@ posts.forEach((post, index) => {
           data-emit-metadata="${esc(GISCUS_CONFIG.emitMetadata)}"
           data-input-position="${esc(GISCUS_CONFIG.inputPosition)}"
           data-lang="${esc(GISCUS_CONFIG.lang)}">
+          <div class="giscus-loading" aria-hidden="true"><span></span><span></span></div>
           <noscript><p class="discussion-fallback">需要启用 JavaScript 才能加载评论与表情点赞，也可以前往 <a href="https://github.com/gosleeper/gosleeper.github.io/discussions" target="_blank" rel="noopener">GitHub Discussions</a> 参与讨论。</p></noscript>
         </div>
       </section>
@@ -402,7 +398,8 @@ posts.forEach((post, index) => {
     description: post.excerpt,
     canonical: post.url,
     postId: post.id,
-    body: postBody
+    body: postBody,
+    extraHead: '\n  <link rel="preconnect" href="https://giscus.app" crossorigin>\n  <link rel="dns-prefetch" href="https://api.github.com">'
   }).replace(/[ \t]+$/gm, ''), 'utf8');
 });
 
