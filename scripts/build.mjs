@@ -175,7 +175,7 @@ const renderDock = active => `<div class="dock-wrap"><nav class="dock" id="dock"
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"/></svg>
     <span class="dock-tooltip">首页</span>
   </a>
-  <a class="dock-item ${active === 'post' ? 'is-current' : ''}" href="/#writing" aria-label="文章">
+  <a class="dock-item ${active === 'writing' || active === 'post' ? 'is-current' : ''}" href="/writing.html" aria-label="文章">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
     <span class="dock-tooltip">文章</span>
   </a>
@@ -227,6 +227,7 @@ const renderShell = ({ pageType, title, description, canonical = '/', postId = '
       <span style="display:inline-flex;gap:14px;align-items:center;flex-wrap:wrap">
         <button type="button" id="seasonFlowBtn">岁时：流转中</button>
         <button type="button" id="regrowBtn">重画枝丫</button>
+        <a href="/writing.html">文章</a>
         <a href="/tags.html">归档索引</a>
         <a href="/rss.xml">RSS</a>
         <a href="https://github.com/gosleeper" target="_blank" rel="noopener">GitHub</a>
@@ -353,6 +354,48 @@ writeBoth('index.html', renderShell({
   canonical: '/',
   body: homeBody,
   extraHead: `\n  <script>window.ATELIER_SHORT_NOTES=${safeShortJson};</script>`
+}));
+
+// 1B. Standalone Writing Page
+const totalChars = posts.reduce((sum, p) => sum + p.charCount, 0);
+const writingBody = `
+  ${renderTopHeader()}
+  <div class="page-header">
+    <h2>全部文章与笔记</h2>
+    <p>共 ${posts.length} 篇、累计 ${totalChars.toLocaleString('zh-CN')} 字。按时间倒序排列，支持分类筛选与磁吸浏览。</p>
+  </div>
+  <section id="writing" aria-label="全部文章列表">
+    <div class="section-top">
+      <h3 class="section-title">时间线 <span class="section-count" id="writingCount">${posts.length}</span></h3>
+      <div class="cat-tabs" id="catTabs">
+        <div class="cat-glider" id="catGlider"></div>
+        ${categories.map(c => `<button type="button" class="cat-tab ${c === '全部' ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}
+      </div>
+    </div>
+    <div class="writing-list" id="writingList">
+      <div class="writing-highlight" id="writingHighlight"></div>
+      ${posts.map(post => `<a class="writing-row writing-row-rich" href="${post.url}" data-category="${esc(post.category)}">
+        <div class="row-col">
+          <div class="row-main">
+            <span class="row-title">${esc(post.title)}</span>
+            <span class="row-tag ${post.isShort ? 'short-dot' : ''}">${post.isShort ? '短记' : esc(post.category)}</span>
+          </div>
+          <p class="row-excerpt">${esc(post.excerpt)}</p>
+        </div>
+        <div class="row-meta">
+          <span class="row-min">${post.isShort ? `${post.charCount} 字` : `${post.readMin} min`}</span>
+          <time datetime="${post.date}">${post.date}</time>
+        </div>
+      </a>`).join('')}
+    </div>
+  </section>
+`;
+writeBoth('writing.html', renderShell({
+  pageType: 'writing',
+  title: '全部文章 — 王耀祖',
+  description: '王耀祖的全部技术笔记、代码片段与生活随想',
+  canonical: '/writing.html',
+  body: writingBody
 }));
 
 // 2. Individual Post Pages

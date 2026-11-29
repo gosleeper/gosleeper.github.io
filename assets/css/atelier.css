@@ -905,6 +905,26 @@ button, input { font-family: inherit; }
   color: var(--ink-4);
   font-size: 11px;
 }
+.writing-row-rich {
+  align-items: start;
+  padding: 15px 14px;
+}
+.row-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.row-excerpt {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
 /* ========================================
    PROJECTS, ARCHIVE & 404 VIEWS
