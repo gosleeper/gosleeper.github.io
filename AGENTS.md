@@ -24,7 +24,7 @@
 ## 2. 文章双格式与「不止纯文字」准则
 
 - **原生支持 `.md` 与 `.html` 双格式文章**：`_posts/` 下支持 `YYYY-MM-DD-标签-slug.md` 和 `YYYY-MM-DD-标签-slug.html`。写纯随笔/代码笔记用 `.md`；写界面演变、交互机制、效果对比或可视化演示时，**主动使用图片（`assets/img/`）或 `.html` 文章内嵌 `.post-demo` 交互演示台**，不要只用大段纯文字空谈效果。
-- **HTML 文章的摘要与目录洁净**：写 `.html` 文章时建议填写 Frontmatter `excerpt:`；嵌入式 `.post-demo` 内部样式与脚本需加前缀与 IIFE 隔离，兼容浅/深色双主题，并避免使用 `<h2>` / `<h3>` 污染文章阅读目录。
+- **HTML 文章与双语约定**：站点支持全站中/英切换（`craft_lang`）；写 `.html` 文章建议填写 Frontmatter `excerpt:`（双语文章可补 `titleEn:`、`excerptEn:` 与 `data-i18n-block="zh"|"en"`）。嵌入式 `.post-demo` 样式与脚本需加前缀与 IIFE 隔离，兼容浅/深色及中/英文模式，并避免在 Demo 内部放未标记的 `<h2>` / `<h3>` 污染阅读目录；更新 `_data/projects.json` 或 `_data/quotes.json` 时建议同步维护对应的英文条目/字段。
 
 ---
 

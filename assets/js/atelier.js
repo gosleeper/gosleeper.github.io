@@ -20,8 +20,6 @@
   const shortcutLabel = isApplePlatform ? '⌘K' : 'Ctrl K';
   const cmdKbdHint = document.getElementById('cmdKbdHint');
   if (cmdKbdHint) cmdKbdHint.textContent = shortcutLabel;
-  const dockCmdTip = document.querySelector('#dockCmd .dock-tooltip');
-  if (dockCmdTip) dockCmdTip.textContent = `命令盘 ${shortcutLabel}`;
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -48,6 +46,7 @@
   const shortNotes = Array.isArray(window.ATELIER_SHORT_NOTES) ? window.ATELIER_SHORT_NOTES : [];
 
   const state = {
+    lang: document.documentElement.dataset.lang === 'en' ? 'en' : 'zh',
     sound: localStorage.getItem('craft_sound') !== 'off',
     clicks: Number(localStorage.getItem('craft_clicks') || 0),
     stackOrder: shortNotes.map(p => p.id),
@@ -56,6 +55,9 @@
     cmdOpen: false,
     cmdIdx: 0
   };
+  const isEn = () => state.lang === 'en';
+  const dockCmdTip = document.querySelector('#dockCmd .dock-tooltip');
+  if (dockCmdTip) dockCmdTip.textContent = isEn() ? `Command ${shortcutLabel}` : `命令盘 ${shortcutLabel}`;
 
   function persistSeasonState() {
     try {
@@ -180,6 +182,7 @@
   const SEASONS = [
     {
       name: '春 · 早樱',
+      nameEn: 'Spring · Sakura',
       shape: 'plum',
       weather: 'petal',
       bgLight: [252, 251, 249],
@@ -194,6 +197,7 @@
     },
     {
       name: '夏 · 青竹',
+      nameEn: 'Summer · Bamboo',
       shape: 'bamboo',
       weather: 'firefly',
       bgLight: [248, 251, 249],
@@ -208,6 +212,7 @@
     },
     {
       name: '秋 · 银杏',
+      nameEn: 'Autumn · Ginkgo',
       shape: 'ginkgo',
       weather: 'leaf',
       bgLight: [252, 249, 244],
@@ -222,6 +227,7 @@
     },
     {
       name: '冬 · 细雪',
+      nameEn: 'Winter · Snow',
       shape: 'snow',
       weather: 'snow',
       bgLight: [248, 250, 252],
@@ -314,8 +320,9 @@
     rootStyle.setProperty('--season-wash', washCol);
 
     const labelEl = document.getElementById('seasonLabel');
-    if (labelEl && labelEl.textContent !== cur.name) {
-      labelEl.textContent = cur.name;
+    const seasonTitle = isEn() ? cur.nameEn : cur.name;
+    if (labelEl && labelEl.textContent !== seasonTitle) {
+      labelEl.textContent = seasonTitle;
       labelEl.animate?.([
         { transform: 'scale(0.9)', opacity: 0.5 },
         { transform: 'scale(1.06)', opacity: 1 },
@@ -1053,7 +1060,8 @@
     playChime(true);
     syncSeasonUI(true);
     const season = SEASONS[targetIdx];
-    showToast(`岁时流转 · ${season.name}（点正文落英 · 点页边种枝 · 按 R 切季）`);
+    const seasonTitle = isEn() ? season.nameEn : season.name;
+    showToast(isEn() ? `Season · ${seasonTitle}` : `岁时流转 · ${seasonTitle}（点正文落英 · 点页边种枝 · 按 R 切季）`);
 
     if (withRegrow) trees = buildCornerTrees();
     else trees.forEach(entry => rebirthBlooms(entry.node, season, targetIdx));
@@ -1071,12 +1079,16 @@
     localStorage.setItem('craft_season_auto', state.seasonAuto ? 'on' : 'off');
     persistSeasonState();
     syncFlowBtn();
-    showToast(state.seasonAuto ? '岁时流转已开启：四季随时间自然更替' : '岁时流转已暂停：定格在当前季节');
+    showToast(isEn()
+      ? (state.seasonAuto ? 'Seasonal flow enabled' : 'Seasonal flow paused')
+      : (state.seasonAuto ? '岁时流转已开启：四季随时间自然更替' : '岁时流转已暂停：定格在当前季节'));
   }
 
   function syncFlowBtn() {
     const btn = document.getElementById('seasonFlowBtn');
-    if (btn) btn.textContent = state.seasonAuto ? '岁时：流转中' : '岁时：已暂停';
+    if (btn) btn.textContent = isEn()
+      ? (state.seasonAuto ? 'Seasons: Flowing' : 'Seasons: Paused')
+      : (state.seasonAuto ? '岁时：流转中' : '岁时：已暂停');
   }
 
   function clearBranches() {
@@ -1087,7 +1099,7 @@
     }
     if (petals.length > 110) petals.splice(0, petals.length - 110);
     playChime(false);
-    showToast('已清空页边枝丫（点空白页边可再种，按 R 重新生长）');
+    showToast(isEn() ? 'Cleared margin branches (press R to regrow)' : '已清空页边枝丫（点空白页边可再种，按 R 重新生长）');
     ensureBotanicalLoop();
   }
 
@@ -1287,6 +1299,15 @@
     );
   }
 
+  function syncGiscusLang(lang) {
+    const iframe = document.querySelector('iframe.giscus-frame');
+    if (!iframe || !iframe.contentWindow) return;
+    iframe.contentWindow.postMessage(
+      { giscus: { setConfig: { lang: lang === 'en' ? 'en' : 'zh-CN' } } },
+      'https://giscus.app'
+    );
+  }
+
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
     localStorage.setItem('craft_theme', t);
@@ -1296,7 +1317,11 @@
     if (themeIconSvg) themeIconSvg.innerHTML = themeSvg;
     const lockThemeIcon = document.getElementById('lockThemeIcon');
     if (lockThemeIcon) lockThemeIcon.innerHTML = themeSvg;
-    if (themeTip) themeTip.textContent = t === 'dark' ? '浅色纸感' : '深色模式';
+    if (themeTip) {
+      themeTip.textContent = t === 'dark'
+        ? (isEn() ? 'Light Paper' : '浅色纸感')
+        : (isEn() ? 'Dark Room' : '深色模式');
+    }
     syncSeasonUI(true);
     syncGiscusTheme(t);
   }
@@ -1305,7 +1330,11 @@
     state.sound = on;
     localStorage.setItem('craft_sound', on ? 'on' : 'off');
     if (dockSound) dockSound.classList.toggle('sound-on', on);
-    if (soundTip) soundTip.textContent = on ? '音效：开' : '音效：关';
+    if (soundTip) {
+      soundTip.textContent = on
+        ? (isEn() ? 'Sound: On' : '音效：开')
+        : (isEn() ? 'Sound: Off' : '音效：关');
+    }
     if (soundIconSvg) {
       soundIconSvg.innerHTML = on
         ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>'
@@ -1351,6 +1380,16 @@
     const hh = bj.getHours();
     const mm = String(bj.getMinutes()).padStart(2, '0');
     const hhStr = String(hh).padStart(2, '0');
+    if (isEn()) {
+      let mood = 'still writing or daydreaming';
+      if (hh >= 0 && hh < 6) mood = 'late night, probably just closed the editor';
+      else if (hh < 9) mood = 'just woke up, hunting for coffee';
+      else if (hh < 12) mood = 'morning, keys clicking smoothly';
+      else if (hh < 14) mood = 'lunch break and a quiet pause';
+      else if (hh < 18) mood = 'afternoon, building tools or writing notes';
+      else if (hh < 22) mood = 'evening walk, films, or tinkering';
+      return `Beijing ${hhStr}:${mm} · ${mood}`;
+    }
     let mood = '还在写代码或发呆';
     if (hh >= 0 && hh < 6) mood = '夜深了，可能刚关掉编辑器';
     else if (hh < 9) mood = '刚醒，在找咖啡或醒神';
@@ -1365,6 +1404,10 @@
     const bj = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Shanghai' }));
     const hhStr = String(bj.getHours()).padStart(2, '0');
     const mmStr = String(bj.getMinutes()).padStart(2, '0');
+    if (isEn()) {
+      const weekdaysEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      return `${hhStr}:${mmStr} · ${weekdaysEn[bj.getDay()]} · Beijing`;
+    }
     const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
     return `${hhStr}:${mmStr} · ${weekdays[bj.getDay()]} · 北京`;
   }
@@ -1609,6 +1652,7 @@
   // ========================================
   // 6. HOME BENTO & MAGNETIC WRITING LIST
   // ========================================
+  let rerenderStack = null;
   const stackStage = document.getElementById('stackStage');
   const stackCounter = document.getElementById('stackCounter');
   if (stackStage && stackCounter && shortNotes.length) {
@@ -1620,25 +1664,30 @@
       const curNum = Math.max(1, initialOrder.indexOf(state.stackOrder[0]) + 1);
       stackCounter.textContent = `${curNum} / ${total}`;
       const ordered = [...state.stackOrder].reverse();
+      const en = isEn();
       stackStage.innerHTML = ordered.map((id, revIdx) => {
         const pos = ordered.length - 1 - revIdx;
         const p = shortMap[id];
         const rot = pos === 0 ? 0 : (pos === 1 ? 2.6 : -2.4);
         const ty = pos * 5;
         const sc = 1 - pos * 0.045;
+        const tagText = en ? (p.categoryEn || p.rawTag) : p.rawTag;
+        const cardTitle = en ? (p.titleEn || p.title) : p.title;
+        const cardExcerpt = en ? (p.excerptEn || p.plainText) : p.plainText;
+        const readLabel = en ? 'Read' : '看全文';
         return `
           <div class="note-card" data-pos="${pos}" data-card-id="${esc(p.id)}"
                style="z-index:${10 - pos};transform:translateY(${ty}px) scale(${sc}) rotate(${rot}deg);opacity:${pos > 2 ? 0 : 1}">
             <div>
               <div class="note-card-top">
-                <span>${esc(p.rawTag)}</span>
+                <span>${esc(tagText)}</span>
                 <span>${esc(p.date)}</span>
               </div>
-              <div class="note-card-title">${esc(p.title)}</div>
-              <p class="note-card-text">${esc(p.plainText)}</p>
+              <div class="note-card-title">${esc(cardTitle)}</div>
+              <p class="note-card-text">${esc(cardExcerpt)}</p>
             </div>
             <div class="note-card-foot">
-              <a class="note-open-btn" href="${esc(p.url)}" data-read-card="${esc(p.id)}">看全文 ${ICONS.arrowUpRight}</a>
+              <a class="note-open-btn" href="${esc(p.url)}" data-read-card="${esc(p.id)}">${readLabel} ${ICONS.arrowUpRight}</a>
             </div>
           </div>
         `;
@@ -1712,6 +1761,7 @@
       topCard.addEventListener('pointerup', finishDrag);
       topCard.addEventListener('pointercancel', finishDrag);
     }
+    rerenderStack = renderStack;
     renderStack();
   }
 
@@ -1730,7 +1780,21 @@
   const MILESTONE_QUOTES = Array.isArray(quoteBundle.milestones) && quoteBundle.milestones.length
     ? quoteBundle.milestones
     : [{ type: 'milestone', text: '第 {n} 下了，手指头还好吗？', source: '@gosleeper' }];
+
+  const QUOTES_EN = Array.isArray(quoteBundle.quotesEn) && quoteBundle.quotesEn.length
+    ? quoteBundle.quotesEn
+    : [{ type: 'lit', text: 'Every encounter in this world is a reunion after a long parting.', source: 'The Grandmaster' }];
+
+  const HIDDEN_QUOTES_EN = Array.isArray(quoteBundle.hiddenEn) && quoteBundle.hiddenEn.length
+    ? quoteBundle.hiddenEn
+    : [{ type: 'hidden', text: 'Keep this quiet half-second for the window outside and yourself.', source: 'Keepsake' }];
+
+  const MILESTONE_QUOTES_EN = Array.isArray(quoteBundle.milestonesEn) && quoteBundle.milestonesEn.length
+    ? quoteBundle.milestonesEn
+    : [{ type: 'milestone', text: 'Tap #{n} already — how is that finger holding up?', source: '@gosleeper' }];
+
   const nextMilestoneDeck = createQuoteDeck(MILESTONE_QUOTES);
+  const nextMilestoneDeckEn = createQuoteDeck(MILESTONE_QUOTES_EN);
 
   function createQuoteDeck(pool) {
     let bag = [];
@@ -1874,6 +1938,12 @@
   if (hitokotoBuf) hitokotoBuf.warmup();
 
   function stampFor(q) {
+    if (isEn()) {
+      if (q.stampEn) return q.stampEn;
+      if (q.type === 'hidden') return 'H';
+      if (q.type === 'milestone') return 'X';
+      return q.type === 'self' ? 'N' : 'L';
+    }
     if (q.stamp) return q.stamp;
     if (q.type === 'hidden') return '藏';
     if (q.type === 'milestone') return '拾';
@@ -2128,20 +2198,20 @@
       mascotCtrl.somersault();
       playChime(true);
       pulseMarginBranches(anchorEl, true);
-      showToast(`第 ${cnt} 下 · 给你翻了个跟头`);
-      return { ...nextMain(), stamp: '拾', highlightSeal: true };
+      showToast(isEn() ? `Tap #${cnt} · Did a flip for you` : `第 ${cnt} 下 · 给你翻了个跟头`);
+      return { ...nextMain(), stamp: '拾', stampEn: 'X', highlightSeal: true };
     }
     if (mode === 1) {
       if (allowPageFx) {
         mascotCtrl.headTilt();
         advanceSeason(true);
-        showToast(`第 ${cnt} 下 · 吹来下一季的风`);
+        showToast(isEn() ? `Tap #${cnt} · Breeze from the next season` : `第 ${cnt} 下 · 吹来下一季的风`);
       } else {
         mascotCtrl.somersault();
         playChime(true);
         pulseMarginBranches(anchorEl, true);
       }
-      return { ...nextMain(), stamp: '季', highlightSeal: true };
+      return { ...nextMain(), stamp: '季', stampEn: 'S', highlightSeal: true };
     }
     if (mode === 2) {
       mascotCtrl.react({ milestone: true });
@@ -2155,15 +2225,15 @@
         }, d);
       });
       playChime(true);
-      showToast(`第 ${cnt} 下 · 掉出一张珍藏签`);
+      showToast(isEn() ? `Tap #${cnt} · Found a keepsake line` : `第 ${cnt} 下 · 掉出一张珍藏签`);
       return nextHidden();
     }
     if (mode === 3) {
       mascotCtrl.headTilt();
       playMascotBoing(true);
       pulseMarginBranches(anchorEl, false);
-      const raw = nextMilestoneDeck();
-      return { ...raw, text: raw.text.replace(/\{n\}/g, String(cnt)), stamp: '拾', highlightSeal: true };
+      const raw = isEn() ? nextMilestoneDeckEn() : nextMilestoneDeck();
+      return { ...raw, text: raw.text.replace(/\{n\}/g, String(cnt)), stamp: '拾', stampEn: 'X', highlightSeal: true };
     }
 
     if (allowPageFx && viewW >= 900) {
@@ -2173,13 +2243,13 @@
       const tx = onLeft ? Math.max(24, bounds.left * 0.45) : Math.min(viewW - 24, bounds.right + (viewW - bounds.right) * 0.55);
       const ty = viewH * (0.25 + Math.random() * 0.45);
       plantBranchAt(tx, ty);
-      showToast(`第 ${cnt} 下 · 页边悄悄长了一枝`);
+      showToast(isEn() ? `Tap #${cnt} · Grew a twig in the margin` : `第 ${cnt} 下 · 页边悄悄长了一枝`);
     } else {
       mascotCtrl.somersault();
       playChime(true);
       pulseMarginBranches(anchorEl, true);
     }
-    return { ...nextMain(), stamp: '枝', highlightSeal: true };
+    return { ...nextMain(), stamp: '枝', stampEn: 'B', highlightSeal: true };
   }
 
   function wirePressAndHold(targetEl, { onShortTap, onHoldStart, onLongRelease, onCancel }) {
@@ -2234,16 +2304,25 @@
   }
 
   // Home Tile 3 (Scheme 2 Pro)
+  let refreshHomeSlipLang = null;
   const mascotTile = document.getElementById('mascotTile');
   const mascotSlip = document.getElementById('mascotSlip');
   const mascotBtn = document.getElementById('mascotBtn');
   const mascotCount = document.getElementById('mascotCount');
   if (mascotTile && mascotSlip && mascotBtn && mascotCount) {
-    const nextMain = createBlendedDeck(QUOTES, hitokotoBuf);
-    const nextHidden = createQuoteDeck(HIDDEN_QUOTES);
-    let currentQuote = nextMain();
+    const nextMainZh = createBlendedDeck(QUOTES, hitokotoBuf);
+    const nextHiddenZh = createQuoteDeck(HIDDEN_QUOTES);
+    const nextMainEn = createQuoteDeck(QUOTES_EN);
+    const nextHiddenEn = createQuoteDeck(HIDDEN_QUOTES_EN);
+    const pickMain = () => (isEn() ? nextMainEn() : nextMainZh());
+    const pickHidden = () => (isEn() ? nextHiddenEn() : nextHiddenZh());
+    let currentQuote = pickMain();
     pushSlipQuote(mascotSlip, currentQuote);
     mascotCount.textContent = String(state.clicks);
+    refreshHomeSlipLang = () => {
+      currentQuote = pickMain();
+      pushSlipQuote(mascotSlip, currentQuote);
+    };
 
     const homeMascot = createLivingMascot(mascotBtn.querySelector('.mascot-svg'));
 
@@ -2251,14 +2330,16 @@
       playTick(1350);
       navigator.clipboard?.writeText(`${currentQuote.text} —— ${currentQuote.source}`);
       homeMascot.flashStar();
-      showToast('已复制这句话');
+      showToast(isEn() ? 'Copied to clipboard' : '已复制这句话');
     });
 
     function triggerHome(isLong) {
       const cnt = bumpGlobalClicks();
       if (homeMascot.isSleeping() && !isLong) {
         homeMascot.wakeUp();
-        currentQuote = { type: 'self', text: '嗯？这么晚还没睡呀，我刚打个盹…', source: '@gosleeper' };
+        currentQuote = isEn()
+          ? { type: 'self', text: 'Huh? Still awake so late — I was just dozing off…', source: '@gosleeper' }
+          : { type: 'self', text: '嗯？这么晚还没睡呀，我刚打个盹…', source: '@gosleeper' };
         pushSlipQuote(mascotSlip, currentQuote);
         playMascotBoing(false);
         pulseMarginBranches(mascotBtn, false);
@@ -2272,16 +2353,19 @@
           anchorEl: mascotBtn,
           tileEl: mascotTile,
           allowPageFx: true,
-          nextMain,
-          nextHidden
+          nextMain: pickMain,
+          nextHidden: pickHidden
         });
         pushSlipQuote(mascotSlip, currentQuote);
         return;
       }
       const dizzy = homeMascot.react({ milestone: false, hiddenEgg: isLong });
-      if (isLong) currentQuote = nextHidden();
-      else if (dizzy) currentQuote = { type: 'self', text: '别连戳啦，头顶天线都要打结了…', source: '@gosleeper' };
-      else currentQuote = nextMain();
+      if (isLong) currentQuote = pickHidden();
+      else if (dizzy) {
+        currentQuote = isEn()
+          ? { type: 'self', text: 'Easy on the pokes — my antenna is getting tangled…', source: '@gosleeper' }
+          : { type: 'self', text: '别连戳啦，头顶天线都要打结了…', source: '@gosleeper' };
+      } else currentQuote = pickMain();
 
       pushSlipQuote(mascotSlip, currentQuote);
       emitTileRipple(mascotTile, '50%', '72%');
@@ -2302,13 +2386,17 @@
   const postMascotBtn = document.getElementById('postMascotBtn');
   const postMascotBubble = document.getElementById('postMascotBubble');
   if (postMascot && postMascotBtn && postMascotBubble) {
-    const nextPostMain = createBlendedDeck(QUOTES, hitokotoBuf);
-    const nextPostHidden = createQuoteDeck(HIDDEN_QUOTES);
+    const nextPostMainZh = createBlendedDeck(QUOTES, hitokotoBuf);
+    const nextPostHiddenZh = createQuoteDeck(HIDDEN_QUOTES);
+    const nextPostMainEn = createQuoteDeck(QUOTES_EN);
+    const nextPostHiddenEn = createQuoteDeck(HIDDEN_QUOTES_EN);
+    const pickPostMain = () => (isEn() ? nextPostMainEn() : nextPostMainZh());
+    const pickPostHidden = () => (isEn() ? nextPostHiddenEn() : nextPostHiddenZh());
     const pmText = document.getElementById('postMascotText');
     const pmSrc = document.getElementById('postMascotSrc');
     const pmSeal = document.getElementById('postMascotSeal');
     const postMascotCtrl = createLivingMascot(postMascotBtn.querySelector('.mascot-svg'));
-    let curPostQuote = nextPostMain();
+    let curPostQuote = pickPostMain();
     let hideBubbleTimer = null;
 
     function showPostBubble(q) {
@@ -2335,14 +2423,16 @@
       playTick(1350);
       navigator.clipboard?.writeText(`${curPostQuote.text} —— ${curPostQuote.source}`);
       postMascotCtrl.flashStar();
-      showToast('已复制这句话');
+      showToast(isEn() ? 'Copied to clipboard' : '已复制这句话');
     });
 
     function triggerPost(isLong) {
       const cnt = bumpGlobalClicks();
       if (postMascotCtrl.isSleeping() && !isLong) {
         postMascotCtrl.wakeUp();
-        showPostBubble({ type: 'self', text: '嗯？这么晚还没睡呀，我陪你继续看…', source: '@gosleeper' });
+        showPostBubble(isEn()
+          ? { type: 'self', text: 'Still reading late at night? I will keep you company…', source: '@gosleeper' }
+          : { type: 'self', text: '嗯？这么晚还没睡呀，我陪你继续看…', source: '@gosleeper' });
         playMascotBoing(false);
         pulseMarginBranches(postMascotBtn, false);
         return;
@@ -2355,18 +2445,20 @@
           anchorEl: postMascotBtn,
           tileEl: null,
           allowPageFx: false,
-          nextMain: nextPostMain,
-          nextHidden: nextPostHidden
+          nextMain: pickPostMain,
+          nextHidden: pickPostHidden
         });
         showPostBubble(q);
         return;
       }
       const dizzy = postMascotCtrl.react({ milestone: false, hiddenEgg: isLong });
       const q = isLong
-        ? nextPostHidden()
+        ? pickPostHidden()
         : dizzy
-          ? { type: 'self', text: '别连戳啦，先专心看文章吧…', source: '@gosleeper' }
-          : nextPostMain();
+          ? (isEn()
+              ? { type: 'self', text: 'Whoa, easy — back to the article for a bit…', source: '@gosleeper' }
+              : { type: 'self', text: '别连戳啦，先专心看文章吧…', source: '@gosleeper' })
+          : pickPostMain();
       showPostBubble(q);
       pulseMarginBranches(postMascotBtn, isLong);
       playMascotBoing(isLong);
@@ -2381,6 +2473,7 @@
   }
 
   // Category Tabs & Magnetic Writing Highlight
+  let resyncCatGlider = null;
   const catTabs = document.getElementById('catTabs');
   const catGlider = document.getElementById('catGlider');
   const writingList = document.getElementById('writingList');
@@ -2430,7 +2523,8 @@
         catGlider.style.width = btn.offsetWidth + 'px';
         catGlider.style.transform = `translateX(${btn.offsetLeft}px)`;
       };
-      syncGlider(catTabs.querySelector('.cat-tab.active'));
+      resyncCatGlider = () => syncGlider(catTabs.querySelector('.cat-tab.active'));
+      resyncCatGlider();
       catTabs.querySelectorAll('.cat-tab').forEach(btn => {
         btn.addEventListener('click', () => {
           playTick(1350);
@@ -2465,16 +2559,21 @@
   const outlineBtn = document.getElementById('outlineBtn');
   const outlinePopover = document.getElementById('outlinePopover');
 
+  function syncProseBtnLabel() {
+    if (!proseFontBtn) return;
+    const isSerif = document.documentElement.dataset.prose === 'serif';
+    proseFontBtn.textContent = isSerif ? (isEn() ? 'Serif' : '衬线') : (isEn() ? 'Sans' : '无衬线');
+    proseFontBtn.classList.toggle('active', isSerif);
+  }
+
   if (proseFontBtn) {
-    proseFontBtn.textContent = savedProse === 'serif' ? '衬线' : '无衬线';
-    proseFontBtn.classList.toggle('active', savedProse === 'serif');
+    syncProseBtnLabel();
     proseFontBtn.addEventListener('click', () => {
       playTick(1280);
       const nextFont = document.documentElement.dataset.prose === 'serif' ? 'sans' : 'serif';
       document.documentElement.dataset.prose = nextFont;
       localStorage.setItem('craft_prose', nextFont);
-      proseFontBtn.textContent = nextFont === 'serif' ? '衬线' : '无衬线';
-      proseFontBtn.classList.toggle('active', nextFont === 'serif');
+      syncProseBtnLabel();
     });
   }
 
@@ -2482,15 +2581,15 @@
     readerProse.querySelectorAll('pre').forEach(pre => {
       const frame = document.createElement('div');
       frame.className = 'code-frame';
-      frame.innerHTML = `<div class="code-bar"><div class="code-dots"><span></span><span></span><span></span></div><button type="button" class="copy-code">${ICONS.copy}<span>复制</span></button></div>`;
+      frame.innerHTML = `<div class="code-bar"><div class="code-dots"><span></span><span></span><span></span></div><button type="button" class="copy-code">${ICONS.copy}<span data-zh="复制" data-en="Copy">${isEn() ? 'Copy' : '复制'}</span></button></div>`;
       pre.parentNode.insertBefore(frame, pre);
       frame.appendChild(pre);
       const btn = frame.querySelector('.copy-code');
       btn.addEventListener('click', () => {
         playTick(1480);
         navigator.clipboard?.writeText(pre.innerText);
-        btn.innerHTML = `${ICONS.check}<span>已复制</span>`;
-        setTimeout(() => { btn.innerHTML = `${ICONS.copy}<span>复制</span>`; }, 1400);
+        btn.innerHTML = `${ICONS.check}<span>${isEn() ? 'Copied' : '已复制'}</span>`;
+        setTimeout(() => { btn.innerHTML = `${ICONS.copy}<span data-zh="复制" data-en="Copy">${isEn() ? 'Copy' : '复制'}</span>`; }, 1400);
       });
     });
   }
@@ -2535,6 +2634,7 @@
     };
 
     const initialTheme = document.documentElement.dataset.theme || 'light';
+    const initialLang = isEn() ? 'en' : 'zh-CN';
     const script = document.createElement('script');
     script.src = 'https://giscus.app/client.js';
     script.async = true;
@@ -2545,6 +2645,7 @@
       }
     });
     script.setAttribute('data-theme', getGiscusTheme(initialTheme));
+    script.setAttribute('data-lang', initialLang);
     script.addEventListener('error', () => {
       mount.classList.add('is-loaded');
     });
@@ -2558,9 +2659,9 @@
         loaded = true;
         mount.classList.add('is-loaded');
         const curTheme = document.documentElement.dataset.theme || 'light';
-        if (curTheme !== initialTheme) {
-          syncGiscusTheme(curTheme);
-        }
+        if (curTheme !== initialTheme) syncGiscusTheme(curTheme);
+        const curLang = isEn() ? 'en' : 'zh-CN';
+        if (curLang !== initialLang) syncGiscusLang(state.lang);
       }
     });
   }
@@ -2645,17 +2746,23 @@
 
   function buildCmdItems(q, postsList) {
     const query = q.trim().toLowerCase();
+    const en = isEn();
+    const gAct = en ? 'Quick Actions' : '快捷操作';
+    const gSea = en ? 'Seasons' : '岁时跳跃';
+    const gPost = en ? 'Posts' : '文章';
+    const gProj = en ? 'Projects' : '项目';
     const actions = [
-      { group: '快捷操作', title: '回到锁屏封面', right: 'LOCK', icon: ICONS.spark, run: () => engageLockScreen() },
-      ...(pageType === 'post' && document.getElementById('comments') ? [{ group: '快捷操作', title: '跳到点赞与评论区', right: 'COMMENTS', icon: ICONS.doc, run: () => document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth' }) }] : []),
-      { group: '快捷操作', title: '下一季 · 重画枝丫 (R)', right: 'SEASON', icon: ICONS.branch, run: () => advanceSeason(true) },
-      { group: '快捷操作', title: '清空页边枝丫', right: 'CLEAR', icon: ICONS.spark, run: () => clearBranches() },
-      { group: '快捷操作', title: state.seasonAuto ? '暂停四季自动流转' : '开启四季自动流转', right: 'FLOW', icon: ICONS.spark, run: () => toggleSeasonAuto() },
-      { group: '快捷操作', title: document.documentElement.dataset.theme === 'dark' ? '切换为浅色纸感模式' : '切换为深色暗房模式', right: 'THEME', icon: ICONS.spark, run: () => dockTheme?.click() },
-      { group: '快捷操作', title: state.sound ? '关闭微交互音效' : '开启微交互音效', right: 'AUDIO', icon: ICONS.spark, run: () => dockSound?.click() },
+      { group: gAct, title: en ? 'Switch to Chinese (中文)' : 'Switch to English (英文)', search: 'lang language english chinese 语言 英文 中文', right: 'LANG', icon: ICONS.spark, run: () => toggleLang() },
+      { group: gAct, title: en ? 'Back to Lock Screen' : '回到锁屏封面', right: 'LOCK', icon: ICONS.spark, run: () => engageLockScreen() },
+      ...(pageType === 'post' && document.getElementById('comments') ? [{ group: gAct, title: en ? 'Jump to Likes & Comments' : '跳到点赞与评论区', right: 'COMMENTS', icon: ICONS.doc, run: () => document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth' }) }] : []),
+      { group: gAct, title: en ? 'Next Season · Regrow (R)' : '下一季 · 重画枝丫 (R)', right: 'SEASON', icon: ICONS.branch, run: () => advanceSeason(true) },
+      { group: gAct, title: en ? 'Clear Margin Branches' : '清空页边枝丫', right: 'CLEAR', icon: ICONS.spark, run: () => clearBranches() },
+      { group: gAct, title: state.seasonAuto ? (en ? 'Pause Seasonal Flow' : '暂停四季自动流转') : (en ? 'Resume Seasonal Flow' : '开启四季自动流转'), right: 'FLOW', icon: ICONS.spark, run: () => toggleSeasonAuto() },
+      { group: gAct, title: document.documentElement.dataset.theme === 'dark' ? (en ? 'Switch to Light Paper' : '切换为浅色纸感模式') : (en ? 'Switch to Dark Room' : '切换为深色暗房模式'), right: 'THEME', icon: ICONS.spark, run: () => dockTheme?.click() },
+      { group: gAct, title: state.sound ? (en ? 'Mute Interaction Sounds' : '关闭微交互音效') : (en ? 'Enable Interaction Sounds' : '开启微交互音效'), right: 'AUDIO', icon: ICONS.spark, run: () => dockSound?.click() },
       {
-        group: '快捷操作',
-        title: '随机读一篇文章',
+        group: gAct,
+        title: en ? 'Read a Random Post' : '随机读一篇文章',
         right: 'RANDOM',
         icon: ICONS.doc,
         run: () => {
@@ -2665,28 +2772,28 @@
           }
         }
       },
-      { group: '快捷操作', title: `复制邮箱地址 (${EMAIL})`, right: 'COPY', icon: ICONS.copy, run: () => { navigator.clipboard?.writeText(EMAIL); showToast('已复制邮箱：' + EMAIL); } },
+      { group: gAct, title: en ? `Copy Email (${EMAIL})` : `复制邮箱地址 (${EMAIL})`, right: 'COPY', icon: ICONS.copy, run: () => { navigator.clipboard?.writeText(EMAIL); showToast((en ? 'Copied email: ' : '已复制邮箱：') + EMAIL); } },
       ...SEASONS.map((s, idx) => ({
-        group: '岁时跳跃',
-        title: `切到 ${s.name}`,
-        search: `${s.name} 春 夏 秋 冬 季节`.toLowerCase(),
+        group: gSea,
+        title: en ? `Jump to ${s.nameEn}` : `切到 ${s.name}`,
+        search: `${s.name} ${s.nameEn} 春 夏 秋 冬 季节 spring summer autumn winter season`.toLowerCase(),
         right: `0${idx + 1}`,
         icon: ICONS.branch,
         run: () => jumpToSeason(idx, true)
       }))
     ];
     const postItems = postsList.map(p => ({
-      group: '文章',
-      title: p.title,
-      search: `${p.title} ${p.category || p.tag || p.rawTag || ''} ${p.excerpt || p.plainText || ''}`.toLowerCase(),
+      group: gPost,
+      title: en ? (p.titleEn || p.title) : p.title,
+      search: `${p.title} ${p.titleEn || ''} ${p.category || ''} ${p.categoryEn || ''} ${p.tag || p.rawTag || ''} ${p.excerpt || p.plainText || ''} ${p.excerptEn || ''}`.toLowerCase(),
       right: p.date,
       icon: ICONS.doc,
       run: () => { window.location.href = p.url; }
     }));
     const projItems = PROJECTS.map(p => ({
-      group: '项目',
-      title: `${p.name} — ${p.tech}`,
-      search: `${p.name} ${p.tech} ${p.desc}`.toLowerCase(),
+      group: gProj,
+      title: `${en ? (p.nameEn || p.name) : p.name} — ${en ? (p.techEn || p.tech) : p.tech}`,
+      search: `${p.name} ${p.nameEn || ''} ${p.tech} ${p.techEn || ''} ${p.desc} ${p.descEn || ''}`.toLowerCase(),
       right: p.year + ' ↗',
       icon: ICONS.arrowUpRight,
       run: () => window.open(p.url, '_blank', 'noopener')
@@ -2702,7 +2809,7 @@
     currentCmdItems = buildCmdItems(cmdInput.value, postsList || []);
     if (state.cmdIdx >= currentCmdItems.length) state.cmdIdx = 0;
     if (!currentCmdItems.length) {
-      cmdList.innerHTML = '<div class="cmd-group-label" style="padding:18px 12px;text-align:center">没有找到匹配的文章或指令</div>';
+      cmdList.innerHTML = `<div class="cmd-group-label" style="padding:18px 12px;text-align:center">${isEn() ? 'No matching posts or commands' : '没有找到匹配的文章或指令'}</div>`;
       return;
     }
     let html = '';
@@ -2829,6 +2936,65 @@
       syncSeasonUI(true);
     }, 240);
   });
+
+  // ========================================
+  // 10. BILINGUAL SWITCH (ZH <-> EN)
+  // ========================================
+  function applyLang(lang, announce = false) {
+    state.lang = lang === 'en' ? 'en' : 'zh';
+    const en = isEn();
+    document.documentElement.dataset.lang = state.lang;
+    document.documentElement.lang = en ? 'en' : 'zh-CN';
+    try {
+      localStorage.setItem('craft_lang', state.lang);
+    } catch (_) {}
+
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => {
+      el.textContent = en ? el.dataset.en : el.dataset.zh;
+    });
+    document.querySelectorAll('[data-zh-html][data-en-html]').forEach(el => {
+      el.innerHTML = en ? el.dataset.enHtml : el.dataset.zhHtml;
+    });
+    document.querySelectorAll('[data-zh-placeholder][data-en-placeholder]').forEach(el => {
+      el.setAttribute('placeholder', en ? el.dataset.enPlaceholder : el.dataset.zhPlaceholder);
+    });
+    document.querySelectorAll('[data-lang-toggle]').forEach(btn => {
+      btn.textContent = en ? '中文' : 'EN';
+      btn.setAttribute('aria-label', en ? '切换到中文' : 'Switch to English');
+    });
+
+    if (dockCmdTip) dockCmdTip.textContent = en ? `Command ${shortcutLabel}` : `命令盘 ${shortcutLabel}`;
+    syncFlowBtn();
+    syncSeasonUI(true);
+    syncBeijingStatus();
+    if (themeTip) {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      themeTip.textContent = dark ? (en ? 'Light Paper' : '浅色纸感') : (en ? 'Dark Room' : '深色模式');
+    }
+    if (soundTip) soundTip.textContent = state.sound ? (en ? 'Sound: On' : '音效：开') : (en ? 'Sound: Off' : '音效：关');
+    if (typeof rerenderStack === 'function') rerenderStack();
+    if (typeof refreshHomeSlipLang === 'function' && announce) refreshHomeSlipLang();
+    if (typeof resyncCatGlider === 'function') requestAnimationFrame(resyncCatGlider);
+    syncProseBtnLabel();
+    syncGiscusLang(state.lang);
+    if (state.cmdOpen) renderCmdList(cachedPosts || shortNotes);
+    window.dispatchEvent(new CustomEvent('atelier:langchange', { detail: { lang: state.lang } }));
+    if (announce) showToast(en ? 'Switched to English' : '已切换为中文');
+  }
+
+  function toggleLang() {
+    playTick(1320);
+    applyLang(isEn() ? 'zh' : 'en', true);
+  }
+
+  document.querySelectorAll('[data-lang-toggle]').forEach(btn => {
+    btn.addEventListener('click', toggleLang);
+  });
+
+  if (state.lang === 'en') {
+    applyLang('en', false);
+    if (typeof refreshHomeSlipLang === 'function') refreshHomeSlipLang();
+  }
 
   syncReadingQuiet();
   regrowBranches(false);

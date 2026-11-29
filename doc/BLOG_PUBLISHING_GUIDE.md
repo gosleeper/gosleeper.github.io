@@ -43,14 +43,20 @@ YYYY-MM-DD-标签-标题slug.html
 ---
 layout: post
 title: '文章标题'
+titleEn: 'Optional English Title'
 date: 2026-11-29
 author: 王耀祖
 tags: 折腾记录
 excerpt: '可选：自定义摘要（HTML 文章强烈建议填写，确保首页卡片、RSS 与搜索摘要干净可读）'
+excerptEn: 'Optional English excerpt for cards and command palette'
 ---
 ```
 
 - 必须包含 `title`、`date`、`tags`；可读正文长度需在 20 字符以上。
+- 站点支持全站一键切换 **中 / 英文（`zh` ↔ `en`）**：
+  - 全站 UI 文案、锁屏封面、四季状态、句读语录、项目卡片、命令盘与 Giscus 评论区均已接入双语；
+  - 若需为新文章提供完整英文阅读体验，可在 Frontmatter 增加 `titleEn` / `excerptEn`，并在正文中对中英段落及 `<h2>` / `<h3>` 添加 `data-i18n-block="zh"` 与 `data-i18n-block="en"`；嵌入式交互脚本可监听 `window.addEventListener('atelier:langchange', ...)` 同步切换；
+  - 若文章仅写了中文，英文模式下会自动显示一句克制的提示 `This post is written in Chinese.`。
 - `.html` 文章默认使用 `layout: post`（自动套用 Craft Atelier 阅读框、顶栏目录、伴读「句读」小人与 Giscus 评论区）；若需要极特殊全屏独立实验页，可设置 `layout: raw` 或 `standalone: true` 跳过外壳直接输出。
 - **不要再写旧版七牛云/失效外链 `cover:` 字段**。
 - 文章默认按 `date` 倒序排列；同一天的文章按标题字符顺序排列。

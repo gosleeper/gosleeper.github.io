@@ -69,5 +69,43 @@
     { "type": "milestone", "text": "第 {n} 下：再按小人就要申请涨工资了。", "source": "@gosleeper" },
     { "type": "milestone", "text": "第 {n} 下：这一秒专属于手痒的你。", "source": "@gosleeper" },
     { "type": "milestone", "text": "第 {n} 下：连戳这么久，一定很无聊吧。", "source": "@gosleeper" }
+  ],
+  "quotesEn": [
+    { "type": "lit", "text": "Every encounter in this world is a reunion after a long parting.", "source": "The Grandmaster" },
+    { "type": "lit", "text": "Hope is a good thing, maybe the best of things.", "source": "The Shawshank Redemption" },
+    { "type": "lit", "text": "What's past is prologue.", "source": "Shakespeare" },
+    { "type": "lit", "text": "There is a crack in everything, that's how the light gets in.", "source": "Leonard Cohen" },
+    { "type": "lit", "text": "In the depth of winter, I finally learned there was in me an invincible summer.", "source": "Albert Camus" },
+    { "type": "lit", "text": "All grown-ups were once children, though few of them remember it.", "source": "The Little Prince" },
+    { "type": "lit", "text": "Do not go gentle into that good night.", "source": "Interstellar" },
+    { "type": "lit", "text": "In case I don't see ya, good afternoon, good evening, and good night!", "source": "The Truman Show" },
+    { "type": "lit", "text": "A man can be destroyed but not defeated.", "source": "The Old Man and the Sea" },
+    { "type": "lit", "text": "What is essential is invisible to the eye.", "source": "The Little Prince" },
+    { "type": "lit", "text": "Better to be different than merely better.", "source": "Notes" },
+    { "type": "self", "text": "If the code runs cleanly, resist the urge to refactor it on a whim.", "source": "Dry Humor" },
+    { "type": "self", "text": "Make it work first, then make it graceful. Still broken? Go grab water.", "source": "Dry Humor" },
+    { "type": "self", "text": "Rebooting solves 80% of problems; sleeping on it handles the rest.", "source": "Dry Humor" },
+    { "type": "self", "text": "It worked on my machine — definitely an environment problem.", "source": "Dry Humor" },
+    { "type": "self", "text": "Before adding a log line, every state is Schrodinger's cat.", "source": "Dry Humor" },
+    { "type": "self", "text": "Too afraid to trust silent wrong answers over loud crashes.", "source": "Dry Humor" },
+    { "type": "self", "text": "Sleep on half of your feature ideas; by morning you won't need them.", "source": "Dry Humor" },
+    { "type": "self", "text": "If twenty lines solve it cleanly, don't pull in three frameworks.", "source": "Dry Humor" },
+    { "type": "self", "text": "If ergonomics can save your spine, buy the chair early.", "source": "Post Notes" },
+    { "type": "self", "text": "An occasional daydream clears room for better ideas.", "source": "Musings" }
+  ],
+  "hiddenEn": [
+    { "type": "hidden", "text": "Half a second held — here is an evening breeze passing by.", "source": "Hidden Note" },
+    { "type": "hidden", "text": "Charged up: may your build pass cleanly on the first run.", "source": "Hidden Note" },
+    { "type": "hidden", "text": "Keep this quiet half-second for the window outside and yourself.", "source": "Keepsake" },
+    { "type": "hidden", "text": "Close the laptop a little earlier tonight.", "source": "Hidden Note" },
+    { "type": "hidden", "text": "Patience of half a second usually brings good luck.", "source": "Keepsake" },
+    { "type": "hidden", "text": "Everything moves at its own pace; not all of it needs finishing today.", "source": "Keepsake" }
+  ],
+  "milestonesEn": [
+    { "type": "milestone", "text": "Tap #{n} already — how is that finger holding up?", "source": "@gosleeper" },
+    { "type": "milestone", "text": "Tap #{n}: daily stress-relief quota officially met.", "source": "@gosleeper" },
+    { "type": "milestone", "text": "Tap #{n}: keep poking and the mascot will ask for a raise.", "source": "@gosleeper" },
+    { "type": "milestone", "text": "Tap #{n}: this tiny second belongs to restless hands.", "source": "@gosleeper" },
+    { "type": "milestone", "text": "Tap #{n}: poking this long, must be a slow afternoon.", "source": "@gosleeper" }
   ]
 }

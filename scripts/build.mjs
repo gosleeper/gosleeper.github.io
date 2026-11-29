@@ -25,6 +25,7 @@ const GISCUS_CONFIG = {
 };
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+const unesc = value => String(value ?? '').replace(/&(?:amp|lt|gt|quot|#39|#x27);/gi, m => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&#x27;': "'" }[m.toLowerCase()] || m));
 const xml = value => String(value ?? '').replace(/[<>&"']/g, char => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[char]));
 
 const writeBoth = (relative, content) => {
@@ -72,7 +73,7 @@ const posts = fs.readdirSync(path.join(root, '_posts')).filter(file => /\.(md|ht
   let hIdx = 0;
   let firstH1Removed = false;
   html = html.replace(/<h([1-3])(\s[^>]*)?>([\s\S]*?)<\/h\1>/gi, (full, level, attrs = '', inner) => {
-    const plain = inner.replace(/<[^>]+>/g, '').trim();
+    const plain = unesc(inner.replace(/<[^>]+>/g, '')).trim();
     if (!firstH1Removed && level === '1' && !isRawLayout) {
       firstH1Removed = true;
       return '';
@@ -80,7 +81,9 @@ const posts = fs.readdirSync(path.join(root, '_posts')).filter(file => /\.(md|ht
     if (/data-toc\s*=\s*["']false["']/i.test(attrs)) return full;
     const idMatch = attrs.match(/\sid\s*=\s*["']([^"']+)["']/i);
     const id = idMatch ? idMatch[1] : `sec-${++hIdx}`;
-    if (plain) toc.push({ level: Number(level), text: plain, id });
+    const langMatch = attrs.match(/data-i18n-block\s*=\s*["'](zh|en)["']/i);
+    const lang = langMatch ? langMatch[1].toLowerCase() : '';
+    if (plain) toc.push({ level: Number(level), text: plain, id, lang });
     return idMatch ? full : `<h${level}${attrs} id="${id}">${inner}</h${level}>`;
   });
 
@@ -106,27 +109,41 @@ const posts = fs.readdirSync(path.join(root, '_posts')).filter(file => /\.(md|ht
       : /影视/.test(rawTag)
         ? '影视记录'
         : '生活杂记';
+  const categoryEn = category === 'C / C++'
+    ? 'C / C++'
+    : category === 'Python'
+      ? 'Python'
+      : category === '影视记录'
+        ? 'Film Notes'
+        : 'Life & Notes';
   const isShort = plainText.length > 0 && plainText.length < 150 && codeBlocks === 0 && format === 'md';
   const customExcerpt = (data.excerpt || data.summary || '').trim();
   const excerptSource = customExcerpt || plainText || `代码示例笔记（含 ${codeBlocks} 段完整源码）：${allText}`;
+  const titleEn = (data.titleEn || '').trim();
+  const excerptEn = (data.excerptEn || data.summaryEn || '').trim();
+  const isBilingual = /data-i18n-block\s*=\s*["']en["']/i.test(html);
 
   return {
     id: `${date}-${slug}`,
     title: data.title || slug,
+    titleEn,
     author: data.author === 'Jekyll' ? '王耀祖' : (data.author || '王耀祖'),
     rawTag,
     category,
+    categoryEn,
     date,
     year,
     slug,
     format,
     isRawLayout,
+    isBilingual,
     url: `/${year}/${month}/${day}/${slug}.html`,
     charCount,
     readMin,
     isShort,
     plainText: plainText || allText,
     excerpt: excerptSource.slice(0, 128),
+    excerptEn: excerptEn.slice(0, 160),
     toc,
     html
   };
@@ -136,7 +153,9 @@ const projects = JSON.parse(fs.readFileSync(path.join(root, '_data/projects.json
 const safeProjectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
 const quotesData = JSON.parse(fs.readFileSync(path.join(root, '_data/quotes.json'), 'utf8'));
 const safeQuotesJson = JSON.stringify(quotesData).replace(/</g, '\\u003c');
-const shortNotesData = posts.map(({ id, title, rawTag, category, date, excerpt, url }) => ({ id, title, rawTag, category, date, plainText: excerpt, url }));
+const shortNotesData = posts.map(({ id, title, titleEn, rawTag, category, categoryEn, date, excerpt, excerptEn, url }) => ({
+  id, title, titleEn, rawTag, category, categoryEn, date, plainText: excerpt, excerptEn, url
+}));
 const safeShortJson = JSON.stringify(shortNotesData).replace(/</g, '\\u003c');
 
 const ICONS = {
@@ -168,7 +187,7 @@ const renderTopHeader = () => `<header>
     <a class="identity" href="/">
       <div class="avatar-ring"><img src="/assets/img/wang-yaozu-id.png?v=2" alt="王耀祖"></div>
       <div>
-        <div class="name-line"><h1>王耀祖</h1><span class="handle">@gosleeper</span></div>
+        <div class="name-line"><h1 data-zh="王耀祖" data-en="Wang Yaozu">王耀祖</h1><span class="handle">@gosleeper</span></div>
         <div class="live-pill"><span class="pulse-dot"></span><span id="liveStatusText">北京 · 仍在构建与写作</span></div>
       </div>
     </a>
@@ -180,28 +199,29 @@ const renderTopHeader = () => `<header>
         </svg>
         <span id="seasonLabel">春 · 早樱</span>
       </button>
-      <button type="button" class="cmd-trigger" id="openCmdTop"><span>搜索</span><kbd id="cmdKbdHint">⌘K</kbd></button>
+      <button type="button" class="cmd-trigger" id="openCmdTop"><span data-zh="搜索" data-en="Search">搜索</span><kbd id="cmdKbdHint">⌘K</kbd></button>
+      <button type="button" class="lang-trigger" data-lang-toggle aria-label="Switch language">EN</button>
     </div>
   </div>
-  <p class="hero-bio">写<strong>后端、AI 与交通数据工程</strong>，也随手做一些自己想长期用的小工具。这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。</p>
+  <p class="hero-bio" data-zh-html="写<strong>后端、AI 与交通数据工程</strong>，也随手做一些自己想长期用的小工具。这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。" data-en-html="Building <strong>backend systems, AI workflows, and traffic data engineering</strong>, alongside small tools I actually want to keep using. No grand manifestos here — just real bugs debugged, midnight half-thoughts, and loud reactions after a great film.">写<strong>后端、AI 与交通数据工程</strong>，也随手做一些自己想长期用的小工具。这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。</p>
 </header>`;
 
 const renderDock = active => `<div class="dock-wrap"><nav class="dock" id="dock" aria-label="站点导航">
   <a class="dock-item ${active === 'home' ? 'is-current' : ''}" href="/" aria-label="首页">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"/></svg>
-    <span class="dock-tooltip">首页</span>
+    <span class="dock-tooltip" data-zh="首页" data-en="Home">首页</span>
   </a>
   <a class="dock-item ${active === 'writing' || active === 'post' ? 'is-current' : ''}" href="/writing.html" aria-label="文章">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-    <span class="dock-tooltip">文章</span>
+    <span class="dock-tooltip" data-zh="文章" data-en="Writing">文章</span>
   </a>
   <a class="dock-item" href="/#projects" aria-label="项目">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-    <span class="dock-tooltip">项目</span>
+    <span class="dock-tooltip" data-zh="项目" data-en="Projects">项目</span>
   </a>
   <a class="dock-item ${active === 'tags' ? 'is-current' : ''}" href="/tags.html" aria-label="归档索引">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3 8 21"/><path d="M16 3l-2 18"/></svg>
-    <span class="dock-tooltip">归档索引</span>
+    <span class="dock-tooltip" data-zh="归档索引" data-en="Archive">归档索引</span>
   </a>
   <div class="dock-sep" aria-hidden="true"></div>
   <button type="button" class="dock-item" id="dockCmd" aria-label="命令盘">
@@ -218,46 +238,49 @@ const renderDock = active => `<div class="dock-wrap"><nav class="dock" id="dock"
   </button>
   <button type="button" class="dock-item" id="dockLock" aria-label="回到锁屏">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-    <span class="dock-tooltip">回到锁屏</span>
+    <span class="dock-tooltip" data-zh="回到锁屏" data-en="Lock Screen">回到锁屏</span>
   </button>
 </nav></div>`;
 
 const renderLockScreen = () => `<section class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-label="王耀祖个人封面锁屏" aria-hidden="false">
   <div class="lock-top">
     <span class="lock-clock" id="lockClock">北京 · 岁时流转</span>
-    <button type="button" class="lock-theme-btn" id="lockThemeBtn" aria-label="切换明暗主题">
-      <svg id="lockThemeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-    </button>
+    <div class="lock-top-actions">
+      <button type="button" class="lock-lang-btn" data-lang-toggle aria-label="Switch language">EN</button>
+      <button type="button" class="lock-theme-btn" id="lockThemeBtn" aria-label="切换明暗主题">
+        <svg id="lockThemeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
   </div>
   <div class="lock-card">
     <button type="button" class="lock-avatar-btn" id="lockAvatarBtn" aria-label="戳一下头像">
       <span class="lock-avatar-frame"><img src="/assets/img/wang-yaozu-id.png?v=2" alt="王耀祖"></span>
     </button>
-    <div class="lock-name">王耀祖</div>
+    <div class="lock-name" data-zh="王耀祖" data-en="Wang Yaozu">王耀祖</div>
     <div class="lock-meta-line">
       <span class="lock-handle">@gosleeper</span>
       <span class="lock-sep">·</span>
       <span class="lock-status"><span class="pulse-dot"></span><span id="lockStatusText">北京 · 仍在构建与写作</span></span>
     </div>
-    <p class="lock-bio">写<strong>后端、AI 与交通数据工程</strong>，也随手做些自己想长期用的小工具。<br>这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。</p>
+    <p class="lock-bio" data-zh-html="写<strong>后端、AI 与交通数据工程</strong>，也随手做些自己想长期用的小工具。<br>这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。" data-en-html="Writing <strong>backend code, AI systems &amp; traffic data pipelines</strong>, plus tiny tools built to last.<br>No grand slogans — just real debugging stories, midnight thoughts, and film notes.">写<strong>后端、AI 与交通数据工程</strong>，也随手做些自己想长期用的小工具。<br>这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。</p>
     <div class="lock-pills">
-      <span>后端 &amp; AI 工程</span>
-      <span>独立小工具</span>
-      <span>${posts.length} 篇笔记 · ${projects.length} 个项目</span>
+      <span data-zh="后端 &amp; AI 工程" data-en="Backend &amp; AI">后端 &amp; AI 工程</span>
+      <span data-zh="独立小工具" data-en="Indie Tools">独立小工具</span>
+      <span data-zh="${posts.length} 篇笔记 · ${projects.length} 个项目" data-en="${posts.length} Notes · ${projects.length} Projects">${posts.length} 篇笔记 · ${projects.length} 个项目</span>
     </div>
     <button type="button" class="lock-enter" id="lockEnterBtn">
-      <span>进入博客</span>
+      <span data-zh="进入博客" data-en="Enter Blog">进入博客</span>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg>
     </button>
   </div>
   <div class="lock-hint" aria-hidden="true">
-    <span>向上轻滑 · 滚轮向下 · 按 Enter 进入</span>
+    <span data-zh="向上轻滑 · 滚轮向下 · 按 Enter 进入" data-en="Swipe up · Scroll down · Press Enter">向上轻滑 · 滚轮向下 · 按 Enter 进入</span>
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
   </div>
 </section>`;
 
 const renderShell = ({ pageType, title, description, canonical = '/', postId = '', body, extraHead = '' }) => `<!doctype html>
-<html lang="zh-CN" data-theme="light" data-prose="sans">
+<html lang="zh-CN" data-theme="light" data-prose="sans" data-lang="zh">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -268,7 +291,7 @@ const renderShell = ({ pageType, title, description, canonical = '/', postId = '
   <link rel="icon" href="/assets/img/wang-yaozu-icon.png?v=2">
   <link rel="alternate" type="application/rss+xml" title="王耀祖 — gosleeper RSS" href="/rss.xml">
   <title>${esc(title)}</title>
-  <script>(function(){try{if(localStorage.getItem('craft_theme')==='dark')document.documentElement.dataset.theme='dark';${pageType === 'home' ? "var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(new URLSearchParams(location.search).has('lock')||(nav&&nav.type==='reload'))sessionStorage.removeItem('craft_unlocked');if(!location.hash&&sessionStorage.getItem('craft_unlocked')!=='1')document.documentElement.classList.add('has-lock');" : ''}}catch(_){}})();</script>
+  <script>(function(){try{var lp=new URLSearchParams(location.search).get('lang');if(lp==='en'||lp==='zh')localStorage.setItem('craft_lang',lp);var lg=localStorage.getItem('craft_lang')==='en'?'en':'zh';document.documentElement.dataset.lang=lg;document.documentElement.lang=lg==='en'?'en':'zh-CN';if(localStorage.getItem('craft_theme')==='dark')document.documentElement.dataset.theme='dark';${pageType === 'home' ? "var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(new URLSearchParams(location.search).has('lock')||(nav&&nav.type==='reload'))sessionStorage.removeItem('craft_unlocked');if(!location.hash&&sessionStorage.getItem('craft_unlocked')!=='1')document.documentElement.classList.add('has-lock');" : ''}}catch(_){}})();</script>
   <link rel="stylesheet" href="/assets/css/atelier.css?v=${cssVer}">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"王耀祖","alternateName":"gosleeper","url":"${siteUrl}","email":"mailto:${email}","sameAs":["https://github.com/gosleeper"]}</script>${extraHead}
 </head>
@@ -279,16 +302,16 @@ const renderShell = ({ pageType, title, description, canonical = '/', postId = '
   <div class="container">
     <main>${body}</main>
     <footer class="quiet-footer">
-      <span>© 2022–2026 王耀祖 · gosleeper</span>
+      <span data-zh="© 2022–2026 王耀祖 · gosleeper" data-en="© 2022–2026 Wang Yaozu · gosleeper">© 2022–2026 王耀祖 · gosleeper</span>
       <span style="display:inline-flex;gap:14px;align-items:center;flex-wrap:wrap">
-        ${pageType === 'home' ? '<button type="button" id="relockBtn">锁屏</button>' : ''}
+        ${pageType === 'home' ? '<button type="button" id="relockBtn" data-zh="锁屏" data-en="Lock">锁屏</button>' : ''}
         <button type="button" id="seasonFlowBtn">岁时：流转中</button>
-        <button type="button" id="regrowBtn">重画枝丫</button>
-        <a href="/writing.html">文章</a>
-        <a href="/tags.html">归档索引</a>
+        <button type="button" id="regrowBtn" data-zh="重画枝丫" data-en="Regrow">重画枝丫</button>
+        <a href="/writing.html" data-zh="文章" data-en="Writing">文章</a>
+        <a href="/tags.html" data-zh="归档索引" data-en="Archive">归档索引</a>
         <a href="/rss.xml">RSS</a>
         <a href="https://github.com/gosleeper" target="_blank" rel="noopener">GitHub</a>
-        <a href="mailto:${email}">邮件</a>
+        <a href="mailto:${email}" data-zh="邮件" data-en="Email">邮件</a>
       </span>
     </footer>
   </div>
@@ -297,7 +320,7 @@ const renderShell = ({ pageType, title, description, canonical = '/', postId = '
     <div class="cmd-modal" role="dialog" aria-modal="true" aria-label="命令面板">
       <div class="cmd-input-row">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" style="color:var(--ink-3)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input class="cmd-input" id="cmdInput" type="text" placeholder="搜索文章、项目，或执行操作…">
+        <input class="cmd-input" id="cmdInput" type="text" placeholder="搜索文章、项目，或执行操作…" data-zh-placeholder="搜索文章、项目，或执行操作…" data-en-placeholder="Search posts, projects, or actions…">
         <button type="button" class="cmd-esc" id="cmdCloseBtn">ESC</button>
       </div>
       <div class="cmd-list" id="cmdList"></div>
@@ -324,30 +347,36 @@ for (const legacy of [
 }
 
 // 1. Home page
-const categories = ['全部', '生活杂记', 'C / C++', 'Python', '影视记录'];
+const categories = [
+  { key: '全部', zh: '全部', en: 'All' },
+  { key: '生活杂记', zh: '生活杂记', en: 'Life & Notes' },
+  { key: 'C / C++', zh: 'C / C++', en: 'C / C++' },
+  { key: 'Python', zh: 'Python', en: 'Python' },
+  { key: '影视记录', zh: '影视记录', en: 'Film Notes' }
+];
 
 const homeBody = `
   ${renderTopHeader()}
   <section class="bento" aria-label="交互工作台">
     <div class="tile">
       <div class="tile-head">
-        <span class="tile-label">${ICONS.layers} 最近文章</span>
+        <span class="tile-label">${ICONS.layers} <span data-zh="最近文章" data-en="Recent Writing">最近文章</span></span>
         <span class="tile-hint" id="stackCounter">1 / ${shortNotesData.length}</span>
       </div>
       <div class="stack-stage" id="stackStage"></div>
     </div>
     <div class="tile">
       <div class="tile-head">
-        <span class="tile-label">${ICONS.spark} 正在折腾</span>
-        <span class="tile-hint">${projects.length} 个项目</span>
+        <span class="tile-label">${ICONS.spark} <span data-zh="正在折腾" data-en="Building">正在折腾</span></span>
+        <span class="tile-hint" data-zh="${projects.length} 个项目" data-en="${projects.length} projects">${projects.length} 个项目</span>
       </div>
       <div class="mini-proj-list">
-        ${projects.map(p => `<a class="mini-proj-item" href="${esc(p.url)}" target="_blank" rel="noopener"><span class="mini-proj-name">${esc(p.name)}</span><span class="mini-proj-right"><span>${esc(p.year)}</span><span class="mini-proj-arrow">${ICONS.arrowUpRight}</span></span></a>`).join('')}
+        ${projects.map(p => `<a class="mini-proj-item" href="${esc(p.url)}" target="_blank" rel="noopener"><span class="mini-proj-name" data-zh="${esc(p.name)}" data-en="${esc(p.nameEn || p.name)}">${esc(p.name)}</span><span class="mini-proj-right"><span>${esc(p.year)}</span><span class="mini-proj-arrow">${ICONS.arrowUpRight}</span></span></a>`).join('')}
       </div>
     </div>
     <div class="tile mascot-tile" id="mascotTile">
       <div class="tile-head">
-        <span class="tile-label">句读</span>
+        <span class="tile-label" data-zh="句读" data-en="Lines">句读</span>
         <span class="tile-hint" id="mascotCount">0</span>
       </div>
       <div class="mascot-stage">
@@ -367,21 +396,21 @@ const homeBody = `
 
   <section id="writing" aria-label="写作与笔记">
     <div class="section-top">
-      <h2 class="section-title">写作与笔记 <span class="section-count" id="writingCount">${posts.length}</span></h2>
+      <h2 class="section-title"><span data-zh="写作与笔记" data-en="Writing &amp; Notes">写作与笔记</span> <span class="section-count" id="writingCount">${posts.length}</span></h2>
       <div class="cat-tabs" id="catTabs">
         <div class="cat-glider" id="catGlider"></div>
-        ${categories.map(c => `<button type="button" class="cat-tab ${c === '全部' ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}
+        ${categories.map(c => `<button type="button" class="cat-tab ${c.key === '全部' ? 'active' : ''}" data-cat="${esc(c.key)}" data-zh="${esc(c.zh)}" data-en="${esc(c.en)}">${esc(c.zh)}</button>`).join('')}
       </div>
     </div>
     <div class="writing-list" id="writingList">
       <div class="writing-highlight" id="writingHighlight"></div>
       ${posts.map(post => `<a class="writing-row" href="${post.url}" data-category="${esc(post.category)}">
         <div class="row-main">
-          <span class="row-title">${esc(post.title)}</span>
-          <span class="row-tag ${post.isShort ? 'short-dot' : ''}">${post.isShort ? '短记' : esc(post.category)}</span>
+          <span class="row-title" data-zh="${esc(post.title)}" data-en="${esc(post.titleEn || post.title)}">${esc(post.title)}</span>
+          <span class="row-tag ${post.isShort ? 'short-dot' : ''}" data-zh="${post.isShort ? '短记' : esc(post.category)}" data-en="${post.isShort ? 'Short' : esc(post.categoryEn)}">${post.isShort ? '短记' : esc(post.category)}</span>
         </div>
         <div class="row-meta">
-          <span class="row-min">${post.isShort ? `${post.charCount} 字` : `${post.readMin} min`}</span>
+          <span class="row-min" data-zh="${post.isShort ? `${post.charCount} 字` : `${post.readMin} min`}" data-en="${post.isShort ? `${post.charCount} chars` : `${post.readMin} min`}">${post.isShort ? `${post.charCount} 字` : `${post.readMin} min`}</span>
           <time datetime="${post.date}">${post.date}</time>
         </div>
       </a>`).join('')}
@@ -390,13 +419,13 @@ const homeBody = `
 
   <section class="projects-section" id="projects" aria-label="独立项目">
     <div class="section-top">
-      <h2 class="section-title">独立项目与折腾 <span class="section-count">${projects.length}</span></h2>
+      <h2 class="section-title"><span data-zh="独立项目与折腾" data-en="Indie Projects &amp; Experiments">独立项目与折腾</span> <span class="section-count">${projects.length}</span></h2>
     </div>
     <div class="proj-cards">
       ${projects.map(p => `<a class="proj-card" href="${esc(p.url)}" target="_blank" rel="noopener">
-        <div class="proj-card-top"><h3>${esc(p.name)}</h3><span class="proj-card-year">${esc(p.year)} ${ICONS.arrowUpRight}</span></div>
-        <p>${esc(p.desc)}</p>
-        <code>${esc(p.tech)}</code>
+        <div class="proj-card-top"><h3 data-zh="${esc(p.name)}" data-en="${esc(p.nameEn || p.name)}">${esc(p.name)}</h3><span class="proj-card-year">${esc(p.year)} ${ICONS.arrowUpRight}</span></div>
+        <p data-zh="${esc(p.desc)}" data-en="${esc(p.descEn || p.desc)}">${esc(p.desc)}</p>
+        <code data-zh="${esc(p.tech)}" data-en="${esc(p.techEn || p.tech)}">${esc(p.tech)}</code>
       </a>`).join('')}
     </div>
   </section>
@@ -415,15 +444,15 @@ const totalChars = posts.reduce((sum, p) => sum + p.charCount, 0);
 const writingBody = `
   ${renderTopHeader()}
   <div class="page-header">
-    <h2>文章</h2>
-    <p>${posts.length} 篇 · ${totalChars.toLocaleString('zh-CN')} 字</p>
+    <h2 data-zh="文章" data-en="Writing">文章</h2>
+    <p data-zh="${posts.length} 篇 · ${totalChars.toLocaleString('zh-CN')} 字" data-en="${posts.length} posts · ${totalChars.toLocaleString('en-US')} chars">${posts.length} 篇 · ${totalChars.toLocaleString('zh-CN')} 字</p>
   </div>
   <section id="writing" aria-label="全部文章列表">
     <div class="section-top">
-      <h3 class="section-title">时间线 <span class="section-count" id="writingCount">${posts.length}</span></h3>
+      <h3 class="section-title"><span data-zh="时间线" data-en="Timeline">时间线</span> <span class="section-count" id="writingCount">${posts.length}</span></h3>
       <div class="cat-tabs" id="catTabs">
         <div class="cat-glider" id="catGlider"></div>
-        ${categories.map(c => `<button type="button" class="cat-tab ${c === '全部' ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}
+        ${categories.map(c => `<button type="button" class="cat-tab ${c.key === '全部' ? 'active' : ''}" data-cat="${esc(c.key)}" data-zh="${esc(c.zh)}" data-en="${esc(c.en)}">${esc(c.zh)}</button>`).join('')}
       </div>
     </div>
     <div class="writing-list" id="writingList">
@@ -431,13 +460,13 @@ const writingBody = `
       ${posts.map(post => `<a class="writing-row writing-row-rich" href="${post.url}" data-category="${esc(post.category)}">
         <div class="row-col">
           <div class="row-main">
-            <span class="row-title">${esc(post.title)}</span>
-            <span class="row-tag ${post.isShort ? 'short-dot' : ''}">${post.isShort ? '短记' : esc(post.category)}</span>
+            <span class="row-title" data-zh="${esc(post.title)}" data-en="${esc(post.titleEn || post.title)}">${esc(post.title)}</span>
+            <span class="row-tag ${post.isShort ? 'short-dot' : ''}" data-zh="${post.isShort ? '短记' : esc(post.category)}" data-en="${post.isShort ? 'Short' : esc(post.categoryEn)}">${post.isShort ? '短记' : esc(post.category)}</span>
           </div>
-          <p class="row-excerpt">${esc(post.excerpt)}</p>
+          <p class="row-excerpt" data-zh="${esc(post.excerpt)}" data-en="${esc(post.excerptEn || post.excerpt)}">${esc(post.excerpt)}</p>
         </div>
         <div class="row-meta">
-          <span class="row-min">${post.isShort ? `${post.charCount} 字` : `${post.readMin} min`}</span>
+          <span class="row-min" data-zh="${post.isShort ? `${post.charCount} 字` : `${post.readMin} min`}" data-en="${post.isShort ? `${post.charCount} chars` : `${post.readMin} min`}">${post.isShort ? `${post.charCount} 字` : `${post.readMin} min`}</span>
           <time datetime="${post.date}">${post.date}</time>
         </div>
       </a>`).join('')}
@@ -459,26 +488,28 @@ posts.forEach((post, index) => {
   const circ = (2 * Math.PI * 8).toFixed(2);
   const postBody = `
     <div class="reader-sticky" id="readerSticky">
-      <a class="reader-back" href="/">${ICONS.arrowLeft} 返回</a>
-      <span class="reader-crumb-title" id="readerCrumbTitle">${esc(post.title)}</span>
+      <a class="reader-back" href="/">${ICONS.arrowLeft} <span data-zh="返回" data-en="Back">返回</span></a>
+      <span class="reader-crumb-title" id="readerCrumbTitle" data-zh="${esc(post.title)}" data-en="${esc(post.titleEn || post.title)}">${esc(post.title)}</span>
       <div class="reader-tools">
-        ${post.toc.length >= 2 ? `<button type="button" class="mini-tool" id="outlineBtn">${ICONS.list} 目录</button>` : ''}
+        ${post.toc.length >= 2 ? `<button type="button" class="mini-tool" id="outlineBtn">${ICONS.list} <span data-zh="目录" data-en="Outline">目录</span></button>` : ''}
         <button type="button" class="mini-tool" id="proseFontBtn">无衬线</button>
+        <button type="button" class="mini-tool" data-lang-toggle aria-label="Switch language">EN</button>
         <div class="ring-wrap" title="阅读进度">
           <svg class="ring-svg" width="20" height="20" viewBox="0 0 20 20">
             <circle class="ring-track" cx="10" cy="10" r="8" stroke-width="2"/>
             <circle class="ring-fill" id="progressRing" cx="10" cy="10" r="8" stroke-width="2" stroke-dasharray="${circ}" stroke-dashoffset="${circ}"/>
           </svg>
         </div>
-        ${post.toc.length >= 2 ? `<div class="outline-popover" id="outlinePopover" hidden>${post.toc.map(t => `<a href="#${esc(t.id)}" class="outline-item lvl-${t.level}">${esc(t.text)}</a>`).join('')}</div>` : ''}
+        ${post.toc.length >= 2 ? `<div class="outline-popover" id="outlinePopover" hidden>${post.toc.map(t => `<a href="#${esc(t.id)}" class="outline-item lvl-${t.level}"${t.lang ? ` data-i18n-block="${t.lang}"` : ''}>${esc(t.text)}</a>`).join('')}</div>` : ''}
       </div>
     </div>
     <article class="article-shell">
       <header class="article-head">
         <div class="article-kicker">
-          <span>${post.date}</span><span>·</span><span>${esc(post.category)}</span><span>·</span><span>${post.charCount} 字 / 约 ${post.readMin} 分钟</span>
+          <span>${post.date}</span><span>·</span><span data-zh="${esc(post.category)}" data-en="${esc(post.categoryEn)}">${esc(post.category)}</span><span>·</span><span data-zh="${post.charCount} 字 / 约 ${post.readMin} 分钟" data-en="${post.charCount} chars · ~${post.readMin} min read">${post.charCount} 字 / 约 ${post.readMin} 分钟</span>
         </div>
-        <h1 class="article-h1" id="articleH1">${esc(post.title)}</h1>
+        <h1 class="article-h1" id="articleH1" data-zh="${esc(post.title)}" data-en="${esc(post.titleEn || post.title)}">${esc(post.title)}</h1>
+        ${!post.isBilingual ? '<p class="lang-fallback-note" data-i18n-block="en">This post is written in Chinese.</p>' : ''}
       </header>
       <div class="prose" id="readerProse">${post.html}</div>
       <aside class="post-mascot" id="postMascot" aria-label="天线小人伴读">
@@ -490,7 +521,7 @@ posts.forEach((post, index) => {
       </aside>
       <section class="discussion-section" id="comments" aria-label="点赞与评论">
         <div class="discussion-head">
-          <h2 class="discussion-title">${ICONS.message}<span>点赞与评论</span></h2>
+          <h2 class="discussion-title">${ICONS.message}<span data-zh="点赞与评论" data-en="Likes &amp; Comments">点赞与评论</span></h2>
         </div>
         <div
           class="giscus-mount"
@@ -510,8 +541,8 @@ posts.forEach((post, index) => {
         </div>
       </section>
       <nav class="post-neighbors" aria-label="相邻文章">
-        ${prev ? `<a class="nb-card" href="${prev.url}"><small>← 更早 · ${prev.date}</small><strong>${esc(prev.title)}</strong></a>` : '<div></div>'}
-        ${next ? `<a class="nb-card next" href="${next.url}"><small>更新 · ${next.date} →</small><strong>${esc(next.title)}</strong></a>` : '<div></div>'}
+        ${prev ? `<a class="nb-card" href="${prev.url}"><small data-zh="← 更早 · ${prev.date}" data-en="← Older · ${prev.date}">← 更早 · ${prev.date}</small><strong data-zh="${esc(prev.title)}" data-en="${esc(prev.titleEn || prev.title)}">${esc(prev.title)}</strong></a>` : '<div></div>'}
+        ${next ? `<a class="nb-card next" href="${next.url}"><small data-zh="更新 · ${next.date} →" data-en="Newer · ${next.date} →">更新 · ${next.date} →</small><strong data-zh="${esc(next.title)}" data-en="${esc(next.titleEn || next.title)}">${esc(next.title)}</strong></a>` : '<div></div>'}
       </nav>
     </article>
   `;
@@ -536,14 +567,14 @@ const groups = posts.reduce((acc, post) => { (acc[post.rawTag] ??= []).push(post
 const tagsBody = `
   ${renderTopHeader()}
   <div class="page-header">
-    <h2>归档</h2>
-    <p>${Object.keys(groups).length} 个标签 · ${posts.length} 篇</p>
+    <h2 data-zh="归档" data-en="Archive">归档</h2>
+    <p data-zh="${Object.keys(groups).length} 个标签 · ${posts.length} 篇" data-en="${Object.keys(groups).length} tags · ${posts.length} posts">${Object.keys(groups).length} 个标签 · ${posts.length} 篇</p>
   </div>
   ${Object.entries(groups).map(([tag, list]) => `
     <section class="archive-group">
       <h3 class="archive-group-title">${esc(tag)} <span class="section-count">${list.length}</span></h3>
       <div class="archive-list">
-        ${list.map(post => `<a class="archive-row" href="${post.url}"><strong>${esc(post.title)}</strong><time datetime="${post.date}">${post.date}</time></a>`).join('')}
+        ${list.map(post => `<a class="archive-row" href="${post.url}"><strong data-zh="${esc(post.title)}" data-en="${esc(post.titleEn || post.title)}">${esc(post.title)}</strong><time datetime="${post.date}">${post.date}</time></a>`).join('')}
       </div>
     </section>
   `).join('')}
@@ -561,9 +592,9 @@ const lostBody = `
   ${renderTopHeader()}
   <section class="lost-card">
     <span class="lost-code">404 / NOT FOUND</span>
-    <h1>这页纸好像被风吹走了</h1>
-    <p>可能是旧文章换了地方，或者输入了一个不存在的地址。你可以回到首页，或按 ⌘K 搜一搜。</p>
-    <a class="pill-btn" href="/">← 回到首页</a>
+    <h1 data-zh="这页纸好像被风吹走了" data-en="This page drifted away in the wind">这页纸好像被风吹走了</h1>
+    <p data-zh="可能是旧文章换了地方，或者输入了一个不存在的地址。你可以回到首页，或按 Ctrl K / ⌘K 搜一搜。" data-en="An older note may have moved, or the link doesn't exist. Return home or press Ctrl K / ⌘K to search.">可能是旧文章换了地方，或者输入了一个不存在的地址。你可以回到首页，或按 ⌘K 搜一搜。</p>
+    <a class="pill-btn" href="/" data-zh="← 回到首页" data-en="← Back Home">← 回到首页</a>
   </section>
 `;
 writeBoth('404.html', renderShell({
@@ -593,8 +624,8 @@ for (const asset of ['assets/css/atelier.css', 'assets/css/giscus-light.css', 'a
 }
 fs.writeFileSync(path.join(out, '.nojekyll'), '', 'utf8');
 
-const searchJson = JSON.stringify(posts.map(({ title, url, date, rawTag, category, excerpt, charCount, readMin, isShort, format }) => ({
-  title, url, date, tag: rawTag, category, excerpt, charCount, readMin, isShort, format
+const searchJson = JSON.stringify(posts.map(({ title, titleEn, url, date, rawTag, category, categoryEn, excerpt, excerptEn, charCount, readMin, isShort, format }) => ({
+  title, titleEn, url, date, tag: rawTag, category, categoryEn, excerpt, excerptEn, charCount, readMin, isShort, format
 })), null, 2);
 writeBoth('search.json', searchJson);
 
