@@ -6,20 +6,21 @@
 
 ## Architecture
 
-本站使用原生 Node.js 静态构建脚本（`Craft Atelier` 四季手作主题）将 `_posts/` 中的 Markdown 文章编译为纯静态 HTML 页面，输出至 `docs/` 并通过 GitHub Pages 部署。
+本站使用原生 Node.js 静态构建脚本（`Craft Atelier` 四季手作主题）将 `_posts/` 中的 Markdown（`.md`）与交互式 HTML（`.html`）文章编译为纯静态页面，输出至 `docs/` 并通过 GitHub Pages 部署。
 
-- 文章源码：`_posts/*.md`
+- 文章源码：`_posts/*.md`、`_posts/*.html`
 - 主题资源：`assets/css/atelier.css`、`assets/js/atelier.js`
-- 构建脚本：`scripts/build.mjs`
+- 构建与校验：`scripts/build.mjs`、`scripts/validate.mjs`
 - 发布目录：`docs/`（Pages Source: `main` / `/docs`）
 - 发布规范：`doc/BLOG_PUBLISHING_GUIDE.md`
 - Agent 规则：`AGENTS.md`
 
-## Local Build & Preview
+## Local Build, Validate & Preview
 
 ```powershell
 npm install
 npm run build
+npm run validate
 npm run preview
 ```
 

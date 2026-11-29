@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "validate": "node scripts/validate.mjs",
     "preview": "python -m http.server 4173 -d docs"
   },
   "devDependencies": {

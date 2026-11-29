@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="最开始想改博客的时候，其实我并不知道自己到底想要一个什么样的网站。 当时只给出一句很含糊的要求：先换一套舒服的个人博客主题看看；看了两版之后还是觉得平庸，干脆再提一句—— 要么极简到极致，要么足够有创意 。真把一个个人站磨成自己顺眼的样子，靠的不是一开始就">
+  <meta name="description" content="从最初的“不知道要什么，只知道现在的不够满意”，到四季枝丫、黑白线稿「句读」、极简减法与锁屏阻尼手感——附 4 个可直接把玩的交互演示。">
   <meta name="author" content="王耀祖">
   <meta name="blog-theme" content="craft-atelier-v1">
   <link rel="canonical" href="https://gosleeper.github.io/2026/11/29/折腾记录-从不知道怎么选到一点点磨出来.html">
@@ -11,7 +11,7 @@
   <link rel="alternate" type="application/rss+xml" title="王耀祖 — gosleeper RSS" href="/rss.xml">
   <title>从不知道怎么选到一点点磨出来：我的个人博客改版手记 — 王耀祖</title>
   <script>(function(){try{if(localStorage.getItem('craft_theme')==='dark')document.documentElement.dataset.theme='dark';}catch(_){}})();</script>
-  <link rel="stylesheet" href="/assets/css/atelier.css?v=66b0ad57">
+  <link rel="stylesheet" href="/assets/css/atelier.css?v=cb89927b">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"王耀祖","alternateName":"gosleeper","url":"https://gosleeper.github.io","email":"mailto:kekun4txzs@163.com","sameAs":["https://github.com/gosleeper"]}</script>
   <link rel="preconnect" href="https://giscus.app" crossorigin>
   <link rel="dns-prefetch" href="https://api.github.com">
@@ -40,52 +40,741 @@
     <article class="article-shell">
       <header class="article-head">
         <div class="article-kicker">
-          <span>2026-11-29</span><span>·</span><span>生活杂记</span><span>·</span><span>2410 字 / 约 8 分钟</span>
+          <span>2026-11-29</span><span>·</span><span>生活杂记</span><span>·</span><span>2173 字 / 约 7 分钟</span>
         </div>
         <h1 class="article-h1" id="articleH1">从不知道怎么选到一点点磨出来：我的个人博客改版手记</h1>
       </header>
-      <div class="prose" id="readerProse"><p>最开始想改博客的时候，其实我并不知道自己到底想要一个什么样的网站。</p>
-<p>当时只给出一句很含糊的要求：先换一套舒服的个人博客主题看看；看了两版之后还是觉得平庸，干脆再提一句——<strong>要么极简到极致，要么足够有创意</strong>。真把一个个人站磨成自己顺眼的样子，靠的不是一开始就画出一张完整蓝图，而是在每次看到哪里“差了点意思”时，把那个具体的别扭之处一句一句指出来、改过去。</p>
-<p>这篇手记记录一下这次从头改版到上线的真实路径，也顺便把几个我自己的小坚持留个底。</p>
+      <div class="prose" id="readerProse"><style>
+  .rd-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .rd-pill {
+    appearance: none;
+    border: 1px solid var(--ring);
+    background: var(--surface-2);
+    color: var(--ink-2);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: background-color 0.16s, color 0.16s, border-color 0.16s, transform 0.15s ease;
+  }
+  .rd-pill:hover {
+    color: var(--ink);
+    border-color: var(--ring-strong);
+  }
+  .rd-pill:active {
+    transform: scale(0.97);
+  }
+  .rd-pill.is-active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: transparent;
+  }
+
+  /* Demo 1: Four-Season Stage */
+  .rd-season-stage {
+    position: relative;
+    margin-top: 12px;
+    border-radius: 12px;
+    padding: 18px;
+    border: 1px solid var(--ring);
+    background: var(--bg);
+    overflow: hidden;
+    transition: background 0.35s ease;
+  }
+  .rd-season-stage[data-season="spring"] {
+    background: radial-gradient(circle at 86% 18%, rgba(217, 91, 110, 0.14), transparent 58%), var(--bg);
+  }
+  .rd-season-stage[data-season="summer"] {
+    background: radial-gradient(circle at 86% 18%, rgba(43, 122, 88, 0.15), transparent 58%), var(--bg);
+  }
+  .rd-season-stage[data-season="autumn"] {
+    background: radial-gradient(circle at 86% 18%, rgba(201, 106, 36, 0.15), transparent 58%), var(--bg);
+  }
+  .rd-season-stage[data-season="winter"] {
+    background: radial-gradient(circle at 86% 18%, rgba(120, 164, 210, 0.16), transparent 58%), var(--bg);
+  }
+  .rd-season-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 14px;
+    align-items: center;
+  }
+  .rd-season-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .rd-season-desc {
+    margin-top: 6px !important;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+  .rd-season-meta {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .rd-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-right: 4px;
+  }
+  .rd-season-art {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 112px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--ring);
+    color: var(--ink);
+  }
+
+  /* Demo 2: Evolution Trio */
+  .rd-trio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .rd-evo-card {
+    border: 1px solid var(--ring);
+    border-radius: 12px;
+    padding: 14px 12px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .rd-evo-card.is-picked {
+    border-color: var(--ring-strong);
+    background: var(--surface);
+    box-shadow: 0 6px 18px -10px rgba(20, 20, 19, 0.14);
+  }
+  .rd-evo-tag {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .rd-evo-note {
+    font-size: 12px;
+    color: var(--ink-3);
+    line-height: 1.45;
+  }
+  .rd-keycap-btn {
+    appearance: none;
+    border: 1px solid var(--ring-strong);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 4px 0 var(--ring-strong);
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    width: 100%;
+  }
+  .rd-keycap-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--ring-strong);
+  }
+  .rd-mascot-mini {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 4px 0;
+    color: var(--ink);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform 0.18s var(--ease-out);
+  }
+  .rd-mascot-mini:hover { transform: translateY(-2px); }
+  .rd-mascot-mini:active { transform: scale(0.92); }
+  .rd-slip-box {
+    border: 1px solid var(--ring);
+    border-radius: 8px;
+    background: var(--surface-2);
+    padding: 8px 10px;
+    font-size: 12px;
+    color: var(--ink);
+    line-height: 1.5;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.16s;
+  }
+  .rd-slip-box:hover {
+    border-color: var(--ring-strong);
+  }
+  .rd-slip-src {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  /* Demo 3: Subtraction Before/After */
+  .rd-diff-grid {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .rd-diff-card {
+    border: 1px solid var(--ring);
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: var(--bg);
+  }
+  .rd-diff-k {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-bottom: 6px;
+  }
+  .rd-diff-v {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .rd-noise {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11.5px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--ink-3);
+    border: 1px dashed var(--ring-strong);
+  }
+  .rd-clean {
+    display: inline-block;
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-2);
+    border: 1px solid var(--ring);
+  }
+
+  /* Demo 4: Lock Screen Damping Lab */
+  .rd-lock-lab {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+  .rd-lock-stage {
+    position: relative;
+    min-height: 218px;
+    border-radius: 12px;
+    border: 1px solid var(--ring);
+    background: var(--bg);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+  .rd-lock-under {
+    position: absolute;
+    inset: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    justify-content: center;
+    opacity: 0.25;
+    transition: opacity 0.28s ease;
+  }
+  .rd-lock-under.is-revealed {
+    opacity: 1;
+  }
+  .rd-skel-line {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--ring);
+  }
+  .rd-lock-veil {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--surface);
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+  }
+  .rd-lock-veil.is-dragging {
+    transition: transform 0.06s linear, opacity 0.06s linear;
+  }
+  .rd-lock-veil.is-unlocked {
+    transform: translateY(-38px) scale(1.015) !important;
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+  .rd-lock-ava {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    padding: 3px;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 1px var(--ring-strong), 0 6px 16px -6px rgba(20, 20, 19, 0.16);
+  }
+  .rd-lock-ava img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    margin: 0 !important;
+    box-shadow: none !important;
+    object-fit: cover;
+    display: block;
+  }
+  .rd-lock-btn-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+  .rd-lock-ctrl {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 2px;
+  }
+  .rd-range {
+    width: 100%;
+    accent-color: var(--ink);
+    cursor: pointer;
+  }
+  .rd-metric-line {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 680px) {
+    .rd-season-grid,
+    .rd-trio,
+    .rd-diff-grid,
+    .rd-lock-lab {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<p>最开始想改博客的时候，其实我并不知道自己到底想要一个什么样的网站。</p>
+
+<p>当时只给出一句很含糊的要求：先换一套舒服的个人博客主题看看；看了两版之后还是觉得平庸，干脆再补一句——<strong>要么极简到极致，要么足够有创意</strong>。现在回过头来看，一个顺眼的个人站根本不是靠一开始画出完整蓝图，而是在每次觉得“差点意思”时，把那个具体的别扭之处一句一句挑出来、磨过去。</p>
+
+<p>这篇手记记一下这次从头改版到上线的真实路径，同时下面每个小节我都直接插进了能点的<strong>交互展示</strong>，比光用文字干讲直观得多。</p>
+
 <h2 id="sec-1">一、四季枝丫：先让页面活起来，再学会克制</h2>
-<p>最初选定方向，是因为页面两侧画出了水墨风格的梅花枝丫。但第一眼之后马上就发现几个问题：</p>
-<ul>
-<li>点「重画枝丫」几乎感受不到变化，交互不够惊艳；</li>
-<li>点击页边有花枝生长，点正文空白处却毫无反应；</li>
-<li>枝丫太短显得局促，伸太长又会侵入阅读区；</li>
-<li>一上来同时画四棵树，画面拥挤，一直看一种花也单调。</li>
-</ul>
-<p>于是交互一点点收拢成了现在的节奏：开屏只保留左右对称的两簇主枝；背景随着时间在<strong>春·早樱、夏·青竹、秋·银杏、冬·细雪</strong>之间缓慢流转，也可以随手切换。点页边空白，会顺势新长出一枝应季的花叶（只保留最新几枝，旧枝自然落瓣褪去）；点正文空白处不长树枝，只荡起两圈轻水波和一小撮落瓣，避免遮挡文字。</p>
-<p>到了文章阅读页，我又专门砍掉了滚动时幅度很大的树枝摆动——人真在读长文时，背景太抢戏反而让人静不下心。最后只留下一句很克制的动作：往下滑文章到一定距离，枝头偶尔飘落一两片叶子，足够呼吸感，又不打扰注意力。</p>
-<h2 id="sec-2">二、把一个「按一下」的键帽，磨成会看人的「句读」</h2>
-<p>工作台最右边原本放了一颗机械键帽，戳一下发出清脆的敲击声。看起来很有趣，但我突然想到一个现实问题：<strong>访问者如果没有开声音，按那一下几乎什么都感受不到。</strong></p>
-<p>既然要有“视听兼顾”的回响，不如干脆换掉它。把本地做的几个方案并排摆出来比过之后，我挑了「方案二 Pro」——把我自己那张黑白简笔画风格、头上顶着一团乱线天线的小人头像搬进这个格子里：</p>
-<ol>
-<li><strong>做减法恢复黑白线稿</strong>：把最初加上的粉色腮红和彩色点缀全部拿掉，小人保持纯黑白线条和纸面质感，只是眼睛会悄悄跟着鼠标指针转动。</li>
-<li><strong>从「天线信号」改名「句读」</strong>：原本叫天线信号，后来觉得太功能化，干脆改成「句读」，左边放一张像旧纸签一样的展示窗，右边蹲着小人；每篇文章底部也放了一个迷你伴读版。</li>
-<li><strong>半真半假的句子池与 50% 一言混排</strong>：本地写进了精选书影台词、我过往文章里的真实摘录与冷幽默；同时在页面空闲时预取 Hitokoto（一言），随机抽取时按约 <strong>50%</strong> 的概率混入实时一言，并在本地保留最近 200 条记录尽量不重复。哪怕断网或接口超时，也会静默退回本地句子池。</li>
-<li><strong>藏一点小彩蛋</strong>：原本第 10 次按下总是同一句“此时信号满格”，看几次就腻了，干脆改成 5 条里程碑文案轮换；长按小人半秒还会弹出隐藏签，点击句子卡本身即可复制，上方全局小黑条淡入淡出提示。</li>
-</ol>
-<h2 id="sec-3">三、做减法：把多余的“自我解释”拿掉</h2>
-<p>审页面的时候，我很怕看见那些“生怕用户不知道怎么点”的啰嗦文字，比如卡片底下写着「拽走换下一张」「轻戳换句」，或者标题下面挂一大段功能说明书。很多时候，把这些自说自话删掉，只留一个干净的计数 <code>1 / 9</code> 和随系统自动切换的 <code>Ctrl K</code> / <code>⌘K</code> 提示，界面反而瞬间透气了。</p>
-<p>同一轮清理里还顺手做了几件打基础的事：</p>
-<ul>
-<li><strong>纯 Giscus 评论与点赞</strong>：把 <code>Announcements</code> 讨论区接进来，用自定义浅/深两套纸感样式贴合主题，删掉冗长的“由 Giscus 提供”提示，并加上 <code>preconnect</code> 加速首屏预加载；</li>
-<li><strong>拆出独立文章页 <code>/writing.html</code></strong>：修复了底部 Dock 栏「首页」和「文章」指向同一个地方的问题，首页文章卡堆也从固定 3 篇放开成全部文章轮播，四个项目卡片拆进了 <code>_data/projects.json</code> 方便日后替换；</li>
-<li><strong>修掉两处真实上线才暴露的坑</strong>：一是静态资源加上了构建期自动计算的 SHA-256 <code>?v=&lt;hash&gt;</code> 指纹，彻底解决远程页面样式缓存错位；二是把命令盘的数据在所有页面内联兜底、打开即同步渲染列表并空闲预取 <code>/search.json</code>，解决了搜索框首次打开一片空白、第二次才有内容的问题。</li>
-</ul>
-<h2 id="sec-4">四、最后一块拼图：锁屏封面与「不用提醒的阻尼」</h2>
-<p>Blog 内容区越来越完整后，我又想要一个仪式感更强的入口：打开站点先是一页<strong>锁屏封面</strong>，正中放着我那张放大后的简笔画大头像，配上一句简短真实的自我介绍、北京实时状态和按钮，进入之后才是工作台与文章列表。</p>
-<p>做好第一版上线一试，手感上的细节立刻就出来了，于是一鼓作气连着改了三轮：</p>
-<ul>
-<li><strong>要进得去，也要随时回得来</strong>：加上了底部 Dock 栏最右侧的锁头图标，在首页点左上角头像卡片、或者直接 <code>F5</code> 刷新首页都能回到锁屏；但从具体文章页点“返回首页”回来时保持已解锁状态，不打断连续阅读。</li>
-<li><strong>把箭头顺过来</strong>：锁屏进入博客后界面向上退场、正文从下方承接，所以「进入博客」按钮里的箭头自然也应该<strong>向下</strong>，而不是指往右边。</li>
-<li><strong>双向滚轮阻尼，而且不写任何提示</strong>：加上在首页顶部向上滑回锁屏后，发现轻轻拨一格滚轮就误触太跳戏了，于是调高到需要连续稳稳上滚多格（或长距离下拉）才会默默回到锁屏；紧接着顺手给锁屏向下滑出也加上了轻微的橡胶拉扯阻尼和回弹。更重要的一点——<strong>页面上不要写“再往上滑即可锁屏”之类的提示文字</strong>。它本来就该是一个不用解释的微小手感，被路过的人自己滑出来才有意思。</li>
-</ul>
-<h2 id="sec-5">写在后面</h2>
-<p>回头看这几天几乎是从零重做了一遍博客，并没有什么高深的方法论，无非是一遍遍打开页面、哪里别扭就挑出来改掉，在“想要更好玩”和“别太吵”之间反复找平衡。</p>
-<p>借着这篇手记，我也在仓库里补齐了发博客规范文档和 <code>AGENTS.md</code> 规则。往后大概不用再频繁折腾壳子了，老老实实把坑、想法和看过的片子继续往下写就好。</p>
+
+<p>最初选定现在的方向，是因为页面两侧画出了水墨风格的梅花枝丫。但第一眼之后马上就发现几件别扭的事：点「重画枝丫」几乎没怎么看到变化；点正文空白毫无反应；枝丫太短局促、太长又侵入阅读区；一上来画满四棵树反而显得拥挤。</p>
+
+<p>后来收敛成了现在的节奏：开屏只留左右对称两簇主枝，背景按<strong>春·早樱、夏·青竹、秋·银杏、冬·细雪</strong>缓慢流转；点页边会顺势长新枝，点正文只荡起水波和几片落瓣；文章里向下滚动到一定距离，枝头再悄悄落一两片叶子，不抢正文的注意力。</p>
+
+<div class="post-demo" id="rdDemoSeason">
+  <div class="post-demo-head">
+    <span class="post-demo-label">交互演示 · 四季画布与交互分工</span>
+    <span class="post-demo-badge">点击切换季节</span>
+  </div>
+  <div class="post-demo-body">
+    <div class="rd-row" role="tablist" aria-label="四季切换">
+      <button type="button" class="rd-pill is-active" data-s="spring">春 · 早樱</button>
+      <button type="button" class="rd-pill" data-s="summer">夏 · 青竹</button>
+      <button type="button" class="rd-pill" data-s="autumn">秋 · 银杏</button>
+      <button type="button" class="rd-pill" data-s="winter">冬 · 细雪</button>
+    </div>
+    <div class="rd-season-stage" id="rdSeasonStage" data-season="spring">
+      <div class="rd-season-grid">
+        <div>
+          <div class="rd-season-title" id="rdSeasonTitle">春 · 早樱（微粉点缀 + 飘瓣）</div>
+          <p class="rd-season-desc" id="rdSeasonDesc">左右页边保留两簇主枝，点击留白随势添枝；阅读区点击化作轻水波，滚动正文时只偶落一两瓣樱花。</p>
+          <div class="rd-season-meta" id="rdSeasonMeta">
+            <span><i class="rd-swatch" style="background:#D95B6E"></i>点缀 #D95B6E</span>
+            <span>粒子：樱花瓣</span>
+          </div>
+        </div>
+        <div class="rd-season-art" id="rdSeasonArt" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
 </div>
+
+<h2 id="sec-2">二、把一个「按一下」的键帽，磨成会看人的「句读」</h2>
+
+<p>工作台最右边最早放了一颗机械键帽，按下去“咔哒”一声计数加一。但我很快反应过来：<strong>访问者如果电脑静音或者没开声音，按那一下几乎什么反馈都感受不到。</strong></p>
+
+<p>要在视觉和听觉上都有回响，我顺着「方案二 Pro」把它重做成了现在的小组件：把自己手绘的那只黑白天线小人搬进页面（专门删掉一开始加的粉色腮红和彩点，恢复原本纯黑白线条），眼睛跟着鼠标转动，每篇文章底部还跟着放了一个伴读版，并把原本叫「天线信号」的名字改成了「句读」。</p>
+
+<p>句子也不是写死的：精选句读与我自己的真实摘录、冷幽默占一半，另外 50% 在页面空闲时预取实时 Hitokoto（一言），本地记最近 200 条尽量不撞句，断网则静默退回本地池；第 10 下原本永远是“此时信号满格”，后来也改成了 5 条轮换，外加长按半秒出隐藏签。</p>
+
+<div class="post-demo" id="rdDemoEvo">
+  <div class="post-demo-head">
+    <span class="post-demo-label">对比实验 · 从键帽到「句读」的三步演进</span>
+    <span class="post-demo-badge">右边第三张可直接戳 &amp; 转动视线</span>
+  </div>
+  <div class="post-demo-body">
+    <div class="rd-trio">
+      <div class="rd-evo-card">
+        <div>
+          <div class="rd-evo-tag">① 初版 · 机械键帽</div>
+          <p class="rd-evo-note" style="margin-top:4px">只有音效与计数；静音访客按完毫无感知。</p>
+        </div>
+        <button type="button" class="rd-keycap-btn" id="rdKeycapBtn">按一下 · <span id="rdKeycapN">0</span></button>
+      </div>
+      <div class="rd-evo-card">
+        <div>
+          <div class="rd-evo-tag">② 方案二 · 粉色点缀版</div>
+          <p class="rd-evo-note" style="margin-top:4px">加了粉红腮红和彩色线条，跟原头像气质不搭，后来砍掉。</p>
+        </div>
+        <div style="display:grid;place-items:center;padding:4px 0">
+          <svg width="78" height="60" viewBox="0 0 100 72" aria-hidden="true">
+            <path d="M63 20 L74 4" fill="none" stroke="#E8748A" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M74 4 C68 0 65 8 72 10 C79 12 83 5 77 1 C71 -2 67 6 75 7" fill="none" stroke="#E8748A" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M18 45 C18 25 32 16 50 16 C68 16 82 25 82 45 C82 60 68 67 50 67 C32 67 18 60 18 45 Z" fill="var(--surface)" stroke="currentColor" stroke-width="3"/>
+            <circle cx="33" cy="45" r="4.5" fill="rgba(232,116,138,0.45)"/>
+            <circle cx="67" cy="45" r="4.5" fill="rgba(232,116,138,0.45)"/>
+            <circle cx="38" cy="40" r="2.3" fill="currentColor"/><circle cx="62" cy="40" r="2.3" fill="currentColor"/>
+            <path d="M41 51 Q50 56 59 51" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="rd-evo-card is-picked" id="rdDemoProCard">
+        <div>
+          <div class="rd-evo-tag">③ 定稿 · 黑白「句读」（50% 一言混排）</div>
+          <p class="rd-evo-note" style="margin-top:4px">删掉彩色、眼睛追鼠、戳小人换句（已戳 <span id="rdMascotN">0</span> 次）。</p>
+        </div>
+        <button type="button" class="rd-mascot-mini" id="rdMascotBtn" aria-label="戳一下演示小人">
+          <svg width="78" height="60" viewBox="0 0 100 72" aria-hidden="true">
+            <path d="M63 20 L74 4" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M74 4 C68 0 65 8 72 10 C79 12 83 5 77 1 C71 -2 67 6 75 7 C81 8 83 3 79 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M18 45 C18 25 32 16 50 16 C68 16 82 25 82 45 C82 60 68 67 50 67 C32 67 18 60 18 45 Z" fill="var(--surface)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+            <g id="rdEyes" style="transition:transform 0.12s ease-out"><circle cx="38" cy="40" r="2.4" fill="currentColor"/><circle cx="62" cy="40" r="2.4" fill="currentColor"/></g>
+            <path d="M41 51 Q50 56 59 51" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button type="button" class="rd-slip-box" id="rdSlipBox" title="点一下换一句">
+          <span id="rdQuoteText">世间所有的相遇，都是久别重逢。</span>
+          <span class="rd-slip-src" id="rdQuoteSrc">—— 《一代宗师》</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 id="sec-3">三、做减法：把多余的“自我解释”拿掉</h2>
+
+<p>看第一版上线页面的时候，我最想删掉的是那些“生怕人家不会用”的碎碎念：比如「拽走换下一张」「轻戳换句」，或者「由 Giscus 提供」这种平白多出来的噪音。把多余文字收掉，只保留像 <code>1 / 10</code>、系统自适应的 <code>Ctrl K</code> / <code>⌘K</code> 这样的信号，版面马上就干净了。</p>
+
+<p>同一轮还顺手打牢了几块底座：独立出 <code>/writing.html</code> 修复底部 Dock「首页」和「文章」指向重复；把首页文章卡堆扩成全部文章；四个项目拆成 <code>_data/projects.json</code>；给 CSS/JS 自动拼 SHA-256 内容哈希 <code>?v=&lt;hash&gt;</code> 治好远程样式缓存错位；再把搜索索引兜底内联进每个页面，解决命令盘首次打开空白的问题。</p>
+
+<div class="post-demo" id="rdDemoDiff">
+  <div class="post-demo-head">
+    <span class="post-demo-label">界面对照 · 拿掉过度解释前后</span>
+    <div class="rd-row" style="gap:6px">
+      <button type="button" class="rd-pill" data-diff="before">改版前</button>
+      <button type="button" class="rd-pill is-active" data-diff="after">定稿后</button>
+    </div>
+  </div>
+  <div class="post-demo-body">
+    <div class="rd-diff-grid" id="rdDiffGrid"></div>
+  </div>
+</div>
+
+<h2 id="sec-4">四、最后一块拼图：锁屏封面与「不用提醒的阻尼」</h2>
+
+<p>内容骨架定稳后，我想先让人一打开站点看到一张安静的<strong>锁屏封面</strong>——中间是我自己的大头像和几句真实介绍，进入之后再展开博客正文与工作台。</p>
+
+<p>第一版推上去自己点了几遍，又连续磨了三版细节：补上 Dock 锁头图标、点首页左上角头像回锁、按 <code>F5</code> 刷新重现锁屏但站内跳转不打断；把「进入博客」箭头调成<strong>向下 ↓</strong> 呼应退场方向；然后给顶部向上回锁和锁屏向下解锁都加上了阻尼——轻碰一格只拉扯微移并弹回，多划几格才默默触发，而且<strong>界面上一句提示也不写</strong>，留成一个自己发现才有意思的手感。</p>
+
+<div class="post-demo" id="rdDemoLock">
+  <div class="post-demo-head">
+    <span class="post-demo-label">手感实验室 · 锁屏 <code>1 - (1 - p)²</code> 阻尼拉扯与回弹</span>
+    <span class="post-demo-badge" id="rdLockStatusBadge">锁定中</span>
+  </div>
+  <div class="post-demo-body">
+    <div class="rd-lock-lab">
+      <div class="rd-lock-stage">
+        <div class="rd-lock-under" id="rdLockUnder" aria-hidden="true">
+          <div class="rd-skel-line" style="width:48%"></div>
+          <div class="rd-skel-line" style="width:92%"></div>
+          <div class="rd-skel-line" style="width:84%"></div>
+          <div class="rd-skel-line" style="width:66%"></div>
+        </div>
+        <div class="rd-lock-veil" id="rdLockVeil">
+          <div class="rd-lock-ava"><img src="/assets/img/wang-yaozu-id.png?v=2" alt="王耀祖头像预览"></div>
+          <div style="font-size:13.5px;font-weight:600;color:var(--ink)">王耀祖</div>
+          <div style="font-size:11.5px;color:var(--ink-3)">@gosleeper · 写后端、AI 与工具</div>
+          <span class="rd-lock-btn-mini">
+            <span>进入博客</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg>
+          </span>
+        </div>
+      </div>
+      <div class="rd-lock-ctrl">
+        <div>
+          <div class="rd-metric-line">
+            <span>下拉拉扯度：<strong id="rdPullPct">0%</strong></span>
+            <span>位移：<strong id="rdPullY">0.0px</strong></span>
+          </div>
+          <input class="rd-range" id="rdPullRange" type="range" min="0" max="100" value="0" aria-label="模拟锁屏拉扯程度">
+          <p class="rd-evo-note" style="margin-top:6px">拖动到 100% 之前松手会弹性回位；拉满破阻解锁（1.6 秒后自动重置方便反复试）。</p>
+        </div>
+        <div class="rd-row">
+          <button type="button" class="rd-pill" id="rdSimNudge">轻碰 1 格（回弹）</button>
+          <button type="button" class="rd-pill" id="rdSimUnlock">连续多划（破阻解锁）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 id="sec-5">写在后面</h2>
+
+<p>这几天把博客几乎重做了一遍，回头看没有什么高深方法论，就是反复打开页面，顺手把觉得拗口、刺眼或者不够跟手的地方改掉——在“想做得有趣一点”和“不要打扰阅读”之间一点点对齐。</p>
+
+<p>现在顺便也把站内双格式支持（Markdown + 原生可交互 HTML 文章）、<code>doc/BLOG_PUBLISHING_GUIDE.md</code> 发布规范和 <code>AGENTS.md</code> 规则都定型了下来。以后再写折腾记录或技术对比，就能直接把图和可交互 Demo 一起放进文章里。</p>
+
+<script>
+(function () {
+  // Demo 1: Four Seasons
+  const SEASONS_DEMO = {
+    spring: {
+      title: '春 · 早樱（微粉点缀 + 飘瓣）',
+      desc: '左右页边保留两簇主枝，点击留白随势添枝；阅读区点击化作轻水波，滚动正文时只偶落一两瓣樱花。',
+      meta: '<i class="rd-swatch" style="background:#D95B6E"></i>点缀 #D95B6E &nbsp;·&nbsp; 粒子：樱花瓣',
+      svg: '<svg width="96" height="86" viewBox="0 0 96 86"><path d="M14 74 C28 54 44 40 76 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M40 45 C46 32 54 24 64 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="64" cy="18" r="5" fill="#E8748A"/><circle cx="76" cy="24" r="4" fill="#F3A5B5"/><circle cx="48" cy="36" r="4.5" fill="#E8748A"/><circle cx="28" cy="56" r="3" fill="#F3A5B5"/></svg>'
+    },
+    summer: {
+      title: '夏 · 青竹（低饱和青绿 + 流萤）',
+      desc: '节节向上生长的竹影取代花枝，边缘飘起缓慢明灭的暖绿微光点，阅读底色微凉。',
+      meta: '<i class="rd-swatch" style="background:#2B7A58"></i>点缀 #2B7A58 &nbsp;·&nbsp; 粒子：夏夜流萤',
+      svg: '<svg width="96" height="86" viewBox="0 0 96 86"><path d="M36 78 L42 52 M42 50 L48 26 M48 24 L53 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M44 46 L68 38" fill="none" stroke="#4FA07B" stroke-width="2" stroke-linecap="round"/><path d="M46 28 L26 22" fill="none" stroke="#2B7A58" stroke-width="2" stroke-linecap="round"/><circle cx="74" cy="24" r="3" fill="#7DC2A0"/><circle cx="24" cy="48" r="2.2" fill="#4FA07B"/></svg>'
+    },
+    autumn: {
+      title: '秋 · 银杏（暖琥珀 + 落叶）',
+      desc: '纸面洗上极淡的秋日暖调，银杏扇叶绕风旋转飘落，保持暖意却不刺眼。',
+      meta: '<i class="rd-swatch" style="background:#C96A24"></i>点缀 #C96A24 &nbsp;·&nbsp; 粒子：银杏扇叶',
+      svg: '<svg width="96" height="86" viewBox="0 0 96 86"><path d="M20 74 C36 52 52 38 74 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M58 32 C64 16 80 14 82 28 C72 34 64 36 58 32 Z" fill="#EAB64D"/><path d="M36 50 C24 44 26 28 40 32 C42 40 40 46 36 50 Z" fill="#D99026"/><path d="M70 54 C78 48 86 54 80 62 Z" fill="#C8552A"/></svg>'
+    },
+    winter: {
+      title: '冬 · 细雪（寒枝 + 朱红点梅）',
+      desc: '冷灰纸底衬出清冽冬枝与零星红点，细雪静静下坠，读代码和长文尤其沉静。',
+      meta: '<i class="rd-swatch" style="background:#476885"></i>点缀 #476885 &nbsp;·&nbsp; 粒子：细雪微尘',
+      svg: '<svg width="96" height="86" viewBox="0 0 96 86"><path d="M16 72 C36 58 54 38 78 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="56" cy="36" r="3.6" fill="#D64531"/><circle cx="72" cy="24" r="2.8" fill="#D64531"/><circle cx="30" cy="22" r="2.2" fill="#A6C2D8"/><circle cx="68" cy="56" r="2.5" fill="#A6C2D8"/><circle cx="44" cy="18" r="1.8" fill="#A6C2D8"/></svg>'
+    }
+  };
+  const seasonBox = document.getElementById('rdDemoSeason');
+  const seasonStage = document.getElementById('rdSeasonStage');
+  const seasonTitle = document.getElementById('rdSeasonTitle');
+  const seasonDesc = document.getElementById('rdSeasonDesc');
+  const seasonMeta = document.getElementById('rdSeasonMeta');
+  const seasonArt = document.getElementById('rdSeasonArt');
+  if (seasonBox && seasonStage) {
+    const setSeason = (k) => {
+      const s = SEASONS_DEMO[k] || SEASONS_DEMO.spring;
+      seasonStage.dataset.season = k;
+      seasonTitle.textContent = s.title;
+      seasonDesc.textContent = s.desc;
+      seasonMeta.innerHTML = s.meta;
+      seasonArt.innerHTML = s.svg;
+      seasonBox.querySelectorAll('[data-s]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.s === k);
+      });
+    };
+    setSeason('spring');
+    seasonBox.querySelectorAll('[data-s]').forEach(btn => {
+      btn.addEventListener('click', () => setSeason(btn.dataset.s));
+    });
+  }
+
+  // Demo 2: Keycap vs Mascot Evolution
+  let kc = 0;
+  const keycapBtn = document.getElementById('rdKeycapBtn');
+  const keycapN = document.getElementById('rdKeycapN');
+  keycapBtn?.addEventListener('click', () => {
+    kc += 1;
+    if (keycapN) keycapN.textContent = String(kc);
+  });
+
+  const DEMO_QUOTES = [
+    { text: '世间所有的相遇，都是久别重逢。', src: '—— 《一代宗师》' },
+    { text: '代码能跑的时候，千万别顺手去重构它。', src: '—— 冷幽默' },
+    { text: '第 10 下：再按小人就要申请涨工资了。', src: '—— @gosleeper' },
+    { text: '行到水穷处，坐看云起时。', src: '—— 王维《终南别业》' },
+    { text: '本地明明是好的，一定是环境的问题。', src: '—— 冷幽默' }
+  ];
+  let mc = 0;
+  const mascotBtn = document.getElementById('rdMascotBtn');
+  const mascotN = document.getElementById('rdMascotN');
+  const slipBox = document.getElementById('rdSlipBox');
+  const qText = document.getElementById('rdQuoteText');
+  const qSrc = document.getElementById('rdQuoteSrc');
+  const nextDemoQuote = () => {
+    mc += 1;
+    if (mascotN) mascotN.textContent = String(mc);
+    const item = DEMO_QUOTES[mc % DEMO_QUOTES.length];
+    if (qText) qText.textContent = item.text;
+    if (qSrc) qSrc.textContent = item.src;
+  };
+  mascotBtn?.addEventListener('click', nextDemoQuote);
+  slipBox?.addEventListener('click', nextDemoQuote);
+
+  const proCard = document.getElementById('rdDemoProCard');
+  const rdEyes = document.getElementById('rdEyes');
+  proCard?.addEventListener('pointermove', e => {
+    if (!rdEyes) return;
+    const rect = proCard.getBoundingClientRect();
+    const dx = Math.max(-2.6, Math.min(2.6, ((e.clientX - rect.left) / rect.width - 0.5) * 6));
+    const dy = Math.max(-1.8, Math.min(1.8, ((e.clientY - rect.top) / rect.height - 0.5) * 4));
+    rdEyes.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+  });
+  proCard?.addEventListener('pointerleave', () => {
+    if (rdEyes) rdEyes.style.transform = '';
+  });
+
+  // Demo 3: Subtraction Before / After
+  const DIFF_DATA = {
+    before: [
+      { k: '最近文章卡片', v: 'c++ 语法基础', badge: '底层提示：拽走换下一张 · 仅展示 3 篇', cls: 'rd-noise' },
+      { k: '「句读」小组件', v: '天地玄黄……', badge: '标题「天线信号」+ 底部说明：轻戳换句', cls: 'rd-noise' },
+      { k: '评论区与列表说明', v: '全部 9 篇写作', badge: '由 Giscus 提供 · 共 9 篇、累计 15,645 字…', cls: 'rd-noise' },
+      { k: '⌘K 命令面板', v: '首次点击打开…', badge: '等待 fetch /search.json 完成前列表空白', cls: 'rd-noise' }
+    ],
+    after: [
+      { k: '最近文章卡片', v: '全部文章可滑动轮播', badge: '右上角只留 1 / 10 计数', cls: 'rd-clean' },
+      { k: '「句读」小组件', v: '黑白线稿 + 50% 实时一言', badge: '仅留小印章「句」，点击纸签即复制', cls: 'rd-clean' },
+      { k: '评论区与列表说明', v: '点赞与评论 · 写作与笔记', badge: '去掉 Giscus 推广文案，只留数字徽标 10', cls: 'rd-clean' },
+      { k: 'Ctrl K / ⌘K 命令盘', v: '首次按下即刻出列表', badge: '内联兜底 + 100ms 后台预取刷新', cls: 'rd-clean' }
+    ]
+  };
+  const diffBox = document.getElementById('rdDemoDiff');
+  const diffGrid = document.getElementById('rdDiffGrid');
+  if (diffBox && diffGrid) {
+    const renderDiff = (mode) => {
+      const items = DIFF_DATA[mode] || DIFF_DATA.after;
+      diffGrid.innerHTML = items.map(it =>
+        `<div class="rd-diff-card"><div class="rd-diff-k">${it.k}</div><div class="rd-diff-v">${it.v}</div><span class="${it.cls}">${it.badge}</span></div>`
+      ).join('');
+      diffBox.querySelectorAll('[data-diff]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.diff === mode);
+      });
+    };
+    renderDiff('after');
+    diffBox.querySelectorAll('[data-diff]').forEach(btn => {
+      btn.addEventListener('click', () => renderDiff(btn.dataset.diff));
+    });
+  }
+
+  // Demo 4: Lock Screen Damping Lab
+  const veil = document.getElementById('rdLockVeil');
+  const under = document.getElementById('rdLockUnder');
+  const pullRange = document.getElementById('rdPullRange');
+  const pullPct = document.getElementById('rdPullPct');
+  const pullY = document.getElementById('rdPullY');
+  const lockBadge = document.getElementById('rdLockStatusBadge');
+  const simNudge = document.getElementById('rdSimNudge');
+  const simUnlock = document.getElementById('rdSimUnlock');
+  let resetTimer = null;
+
+  function applyPullRatio(p, dragging) {
+    if (!veil || !pullRange) return;
+    const clamped = Math.max(0, Math.min(1, p));
+    const damped = 1 - Math.pow(1 - clamped, 2);
+    const ty = -damped * 26;
+    const scale = 1 - damped * 0.014;
+    const opacity = 1 - damped * 0.16;
+    veil.classList.toggle('is-dragging', Boolean(dragging));
+    veil.style.transform = `translateY(${ty.toFixed(1)}px) scale(${scale.toFixed(4)})`;
+    veil.style.opacity = opacity.toFixed(3);
+    if (pullPct) pullPct.textContent = `${Math.round(clamped * 100)}%`;
+    if (pullY) pullY.textContent = `${ty.toFixed(1)}px`;
+  }
+
+  function triggerDemoUnlock() {
+    if (!veil || !under || !pullRange) return;
+    clearTimeout(resetTimer);
+    pullRange.value = '100';
+    applyPullRatio(1, false);
+    veil.classList.add('is-unlocked');
+    under.classList.add('is-revealed');
+    if (lockBadge) lockBadge.textContent = '已破阻进入 · 自动复位中';
+    resetTimer = setTimeout(() => {
+      veil.classList.remove('is-unlocked');
+      under.classList.remove('is-revealed');
+      pullRange.value = '0';
+      applyPullRatio(0, false);
+      if (lockBadge) lockBadge.textContent = '锁定中';
+    }, 1600);
+  }
+
+  pullRange?.addEventListener('input', () => {
+    clearTimeout(resetTimer);
+    veil?.classList.remove('is-unlocked');
+    under?.classList.remove('is-revealed');
+    const ratio = Number(pullRange.value) / 100;
+    if (ratio >= 0.99) {
+      triggerDemoUnlock();
+    } else {
+      if (lockBadge) lockBadge.textContent = ratio > 0 ? '阻尼拉扯中' : '锁定中';
+      applyPullRatio(ratio, true);
+    }
+  });
+  pullRange?.addEventListener('change', () => {
+    const ratio = Number(pullRange.value) / 100;
+    if (ratio < 0.99) {
+      pullRange.value = '0';
+      applyPullRatio(0, false);
+      if (lockBadge) lockBadge.textContent = '已回弹 · 锁定中';
+    }
+  });
+  simNudge?.addEventListener('click', () => {
+    if (!pullRange) return;
+    clearTimeout(resetTimer);
+    veil?.classList.remove('is-unlocked');
+    under?.classList.remove('is-revealed');
+    pullRange.value = '42';
+    applyPullRatio(0.42, true);
+    if (lockBadge) lockBadge.textContent = '轻碰未过阈值…';
+    resetTimer = setTimeout(() => {
+      pullRange.value = '0';
+      applyPullRatio(0, false);
+      if (lockBadge) lockBadge.textContent = '已弹性回位';
+    }, 320);
+  });
+  simUnlock?.addEventListener('click', triggerDemoUnlock);
+})();
+</script></div>
       <aside class="post-mascot" id="postMascot" aria-label="天线小人伴读">
         <button type="button" class="post-mascot-bubble" id="postMascotBubble" title="点击复制这句话" hidden>
           <p class="pm-text" id="postMascotText"></p>
@@ -193,7 +882,7 @@
     </div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script>window.ATELIER_PROJECTS=[{"name":"Song Psyche · 曲解","tech":"AI · NLP · Web 体验","year":"2025","desc":"从歌单与歌词情绪切入的听歌品味分析小产品，把自然语言处理做成普通人打开就能玩的网页体验。","url":"https://gosleeper.github.io/song-psyche/"},{"name":"InfiniteChat","tech":"Java · Docker · 实时通信","year":"2025","desc":"围绕消息投递、联系人关系、动态流与实时会话拆分的后端通信系统实验。","url":"https://github.com/gosleeper/InfiniteChat-ai"},{"name":"Traffic Forecast","tech":"数据工程 · 时空预测","year":"2026","desc":"面向干线高速公路的交通流与事故影响范围、时长预测系统，专注可验证的特征链路与工程落地。","url":"https://github.com/gosleeper"},{"name":"AI Tool Radar","tech":"Next.js · SQLite · 个人工具","year":"2026","desc":"根据个人偏好检索、打分并归档 GitHub 新兴 AI 工具的每日发现雷达。","url":"https://github.com/gosleeper"}];window.ATELIER_SHORT_NOTES=[{"id":"2026-11-29-折腾记录-从不知道怎么选到一点点磨出来","title":"从不知道怎么选到一点点磨出来：我的个人博客改版手记","rawTag":"折腾记录","category":"生活杂记","date":"2026-11-29","plainText":"最开始想改博客的时候，其实我并不知道自己到底想要一个什么样的网站。 当时只给出一句很含糊的要求：先换一套舒服的个人博客主题看看；看了两版之后还是觉得平庸，干脆再提一句—— 要么极简到极致，要么足够有创意 。真把一个个人站磨成自己顺眼的样子，靠的不是一开始就","url":"/2026/11/29/折腾记录-从不知道怎么选到一点点磨出来.html"},{"id":"2023-07-08-C++-一些低级玩意","title":"c++语法基础","rawTag":"c++","category":"C / C++","date":"2023-07-08","plainText":"c++代码的基本形式： 头文件：也是.h文件，用尖括号 包围起来 延申在不同的平台有可能不同 #include #include 头文件的写法 头文件的布局 https://s1.locimg.com/2023/07/08/159422c29709a.pn","url":"/2023/07/08/C++-一些低级玩意.html"},{"id":"2023-04-02-python-珍惜当下python学习笔记","title":"珍惜当下(python学习笔记)","rawTag":"python","category":"Python","date":"2023-04-02","plainText":"为什么沉迷与过去 沉迷，应该是享受，才会沉迷吧？即便不是享受，肯定是沉迷过去让你感觉收获大于付出。 分析下自己享受的是什么？ 是不是因为没有新的享受来源才一直抓住过去的那点收获补偿自己？ PYTHON学习笔记(廖雪峰官网学 习笔记) 注：学习笔记的记录（不","url":"/2023/04/02/python-珍惜当下python学习笔记.html"},{"id":"2023-04-02-看剧-我的影视log","title":"md，真tm好剧","rawTag":"我的影视log","category":"影视记录","date":"2023-04-02","plainText":"1.南海十三郎 妈的这是什么好电影啊。老子才看第一编，就他娘的着迷了。","url":"/2023/04/02/看剧-我的影视log.html"},{"id":"2023-03-21-我的杂记-耀祖语录","title":"耀祖语录","rawTag":"我的杂记","category":"生活杂记","date":"2023-03-21","plainText":"做一个有礼貌的文明人，啊就是对自我的强奸 —— 跨越陌生到熟悉时的一种卡裤裆感","url":"/2023/03/21/我的杂记-耀祖语录.html"},{"id":"2023-03-13-我的杂记-椅子上生活的健康问题","title":"椅子上生活的健康问题","rawTag":"我的杂记","category":"生活杂记","date":"2023-03-13","plainText":"一.久坐有多久，有哪些危害 二.我应该怎么做 普遍认为我应该要加强锻炼，多多站起来休息眺望远方，还要多喝水。 三，以下是我通过bing生成的博客文章 久坐危害健康，你知道吗？ 久坐是指每天坐着的时间超过6小时的行为，它已经成为当代人的一大健康隐患。久坐不仅","url":"/2023/03/13/我的杂记-椅子上生活的健康问题.html"},{"id":"2022-12-30-C语言-动态数组的申请","title":"动态数组的申请","rawTag":"C语言","category":"C / C++","date":"2022-12-30","plainText":"代码示例笔记（含 1 段完整源码）：#include&lt;stdio.h&gt; #include&lt;string.h&gt; #include&lt;stdlib.h&gt; int main() { int N; char *s[50001]; ","url":"/2022/12/30/C语言-动态数组的申请.html"},{"id":"2022-12-29-我的杂记-胡思乱想","title":"闲的无聊","rawTag":"我的杂记","category":"生活杂记","date":"2022-12-29","plainText":"用openai帮我取一个英文名 (1):Stackleaks:有堆栈泄露的意思，也有漏水了的意思。 (2):cheatsleaked (3):Secret overflow 这些看起来还是当做域名了 (4)x 了解git和github的使用 搭建jekyl","url":"/2022/12/29/我的杂记-胡思乱想.html"},{"id":"2022-12-29-C语言-C语言1","title":"C语言1","rawTag":"C语言","category":"C / C++","date":"2022-12-29","plainText":"输出函数 printf 的格式描述常用的 %f：输出为带小数点形式，在实际参数中用 double类型 （实数类型需要带小数点或者带e的指数表示，类型指的是具有统一书写形式，具有相同性质且采用同样的编码方式的数据） %d:输出为整数形式，在实际参数中用 in","url":"/2022/12/29/C语言-C语言1.html"},{"id":"2022-12-29-C语言-C语言2","title":"C语言2","rawTag":"C语言","category":"C / C++","date":"2022-12-29","plainText":"指针 一个指针标量就是保存地址的变量。 对于scanf来说有木有空格是不一样的，空格就是说读到空格完后结束，否则一也结束。 宏(宏的本质就是替换） 注意点： 1）对带参数的宏的展开只是将语句中的宏名后面括号内的实参字符串代替#define 命令行中的形参。","url":"/2022/12/29/C语言-C语言2.html"}];window.ATELIER_QUOTES={"quotes":[{"type":"lit","text":"世间所有的相遇，都是久别重逢。","source":"《一代宗师》"},{"type":"lit","text":"念念不忘，必有回响。","source":"《一代宗师》"},{"type":"lit","text":"如果我多一张船票，你会跟我走吗？","source":"《花样年华》"},{"type":"lit","text":"人如果没有梦想，那跟咸鱼有什么区别。","source":"《少林足球》"},{"type":"lit","text":"希望是件好东西，也许是最好的东西。","source":"《肖申克的救赎》"},{"type":"lit","text":"凡是过去，皆为序章。","source":"莎士比亚《暴风雨》"},{"type":"lit","text":"满地都是六便士，他却抬头看见了月亮。","source":"《月亮与六便士》"},{"type":"lit","text":"且将新火试新茶，诗酒趁年华。","source":"苏轼《望江南》"},{"type":"lit","text":"人生如逆旅，我亦是行人。","source":"苏轼《临江仙》"},{"type":"lit","text":"慢品人间烟火色，闲观万事岁月长。","source":"句读"},{"type":"lit","text":"万物皆有裂痕，那是光照进来的地方。","source":"莱昂纳德·科恩"},{"type":"lit","text":"我们终此一生，就是要摆脱别人的期待。","source":"《无声告白》"},{"type":"lit","text":"醉后不知天在水，满船清梦压星河。","source":"唐温如《题龙阳县青草湖》"},{"type":"lit","text":"竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生。","source":"苏轼《定风波》"},{"type":"lit","text":"日出有盼，日落有念，心有所期，忙而不茫。","source":"句读"},{"type":"lit","text":"所有的大人都曾经是小孩，只是很少人记得。","source":"《小王子》"},{"type":"lit","text":"一个人可以被毁灭，但不能被打败。","source":"海明威《老人与海》"},{"type":"lit","text":"在隆冬，我终于知道，我身上有一个不可战胜的夏天。","source":"加缪"},{"type":"lit","text":"世界以痛吻我，要我报之以歌。","source":"泰戈尔《飞鸟集》"},{"type":"lit","text":"当你为错过太阳而哭泣，你也要错过群星了。","source":"泰戈尔《飞鸟集》"},{"type":"lit","text":"生如夏花之绚烂，死如秋叶之静美。","source":"泰戈尔《飞鸟集》"},{"type":"lit","text":"不要温和地走进那个良夜。","source":"《星际穿越》"},{"type":"lit","text":"如果再也见不到你，祝你早安、午安、晚安。","source":"《楚门的世界》"},{"type":"lit","text":"人生就是不断地放下，但最痛心的是没好好告别。","source":"《少年派的奇幻漂流》"},{"type":"lit","text":"世界很大，幸福很小，一家人整整齐齐就好。","source":"《麦兜故事》"},{"type":"lit","text":"重要的东西，用眼睛是看不见的。","source":"《小王子》"},{"type":"lit","text":"山有木兮木有枝，心悦君兮君不知。","source":"《越人歌》"},{"type":"lit","text":"晚来天欲雪，能饮一杯无？","source":"白居易《问刘十九》"},{"type":"lit","text":"行到水穷处，坐看云起时。","source":"王维《终南别业》"},{"type":"lit","text":"与其更好，不如不同。","source":"句读"},{"type":"self","text":"Stackleaks：既像堆栈泄露，又像漏水了。","source":"《闲的无聊》"},{"type":"self","text":"久坐其实是在和自己的脊柱骨骼对抗。","source":"《椅子上生活的健康问题》"},{"type":"self","text":"买把人体工学椅，感受人体工学上的挽救。","source":"《椅子上生活的健康问题》"},{"type":"self","text":"要是背单词也能像久坐一样日积月累就好了。","source":"《椅子上生活的健康问题》"},{"type":"self","text":"从陌生到熟悉，总有种说不清的卡顿感。","source":"《耀祖语录》"},{"type":"self","text":"《南海十三郎》看第一遍就彻底着迷了。","source":"《我的影视log》"},{"type":"self","text":"代码能跑的时候，千万别顺手去重构它。","source":"冷幽默"},{"type":"self","text":"先跑通，再优雅；跑不通，就先去喝口水。","source":"冷幽默"},{"type":"self","text":"重启解决 80% 问题，睡一觉解决剩下的。","source":"冷幽默"},{"type":"self","text":"本地明明是好的，一定是环境的问题。","source":"冷幽默"},{"type":"self","text":"加一行日志之前，一切都像薛定谔的猫。","source":"冷幽默"},{"type":"self","text":"今天不想改 Bug，只想改行去晒太阳。","source":"冷幽默"},{"type":"self","text":"最怕的不是报错，是它安静地算错了。","source":"冷幽默"},{"type":"self","text":"半夜灵光一现写的注释，天亮连自己都看不懂。","source":"冷幽默"},{"type":"self","text":"有些需求放一晚上，第二天自己就不需要了。","source":"冷幽默"},{"type":"self","text":"能用二十行写完的，坚决不拉三个框架。","source":"冷幽默"},{"type":"self","text":"写完文档那一刻，感觉自己像个正经工程师。","source":"冷幽默"},{"type":"self","text":"咖啡续的不是命，是编译通过前的耐心。","source":"冷幽默"},{"type":"self","text":"如果一个功能很复杂，先想想是不是没必要做。","source":"冷幽默"},{"type":"self","text":"偶尔发会儿呆，大脑才腾得出空间装新念头。","source":"随想"}],"hidden":[{"type":"hidden","text":"你长按了半秒——送你一阵刚好吹过的晚风。","source":"隐藏彩蛋"},{"type":"hidden","text":"蓄力成功：愿今天代码一遍过，没有隐形 Bug。","source":"隐藏彩蛋"},{"type":"hidden","text":"雪山白凤凰，世人看热闹，你偏爱看门道。","source":"致《南海十三郎》"},{"type":"hidden","text":"把慢下来的这半秒，留给窗外和自己。","source":"珍藏签"},{"type":"hidden","text":"此刻正好：慢一点，也在往前走。","source":"珍藏签"},{"type":"hidden","text":"恭喜触发隐藏签：今晚早点合上电脑吧。","source":"隐藏彩蛋"},{"type":"hidden","text":"别一直盯着屏幕了，顺便看一眼窗外的树。","source":"隐藏彩蛋"},{"type":"hidden","text":"能耐住性子长按半秒的人，运气通常不差。","source":"珍藏签"},{"type":"hidden","text":"万事皆有节奏，不必每件事都赶在今天完成。","source":"珍藏签"},{"type":"hidden","text":"这句藏得很深，留给愿意多停留一秒的你。","source":"隐藏彩蛋"}],"milestones":[{"type":"milestone","text":"第 {n} 下了，手指头还好吗？","source":"@gosleeper"},{"type":"milestone","text":"第 {n} 下：今日份解压指标已达标。","source":"@gosleeper"},{"type":"milestone","text":"第 {n} 下：再按小人就要申请涨工资了。","source":"@gosleeper"},{"type":"milestone","text":"第 {n} 下：这一秒专属于手痒的你。","source":"@gosleeper"},{"type":"milestone","text":"第 {n} 下：连戳这么久，一定很无聊吧。","source":"@gosleeper"}]};</script>
-  <script src="/assets/js/atelier.js?v=9bfc8031" defer></script>
+  <script>window.ATELIER_PROJECTS=[{"name":"Song Psyche · 曲解","tech":"AI · NLP · Web 体验","year":"2025","desc":"从歌单与歌词情绪切入的听歌品味分析小产品，把自然语言处理做成普通人打开就能玩的网页体验。","url":"https://gosleeper.github.io/song-psyche/"},{"name":"InfiniteChat","tech":"Java · Docker · 实时通信","year":"2025","desc":"围绕消息投递、联系人关系、动态流与实时会话拆分的后端通信系统实验。","url":"https://github.com/gosleeper/InfiniteChat-ai"},{"name":"Traffic Forecast","tech":"数据工程 · 时空预测","year":"2026","desc":"面向干线高速公路的交通流与事故影响范围、时长预测系统，专注可验证的特征链路与工程落地。","url":"https://github.com/gosleeper"},{"name":"AI Tool Radar","tech":"Next.js · SQLite · 个人工具","year":"2026","desc":"根据个人偏好检索、打分并归档 GitHub 新兴 AI 工具的每日发现雷达。","url":"https://github.com/gosleeper"}];window.ATELIER_SHORT_NOTES=[{"id":"2026-11-29-折腾记录-从不知道怎么选到一点点磨出来","title":"从不知道怎么选到一点点磨出来：我的个人博客改版手记","rawTag":"折腾记录","category":"生活杂记","date":"2026-11-29","plainText":"从最初的“不知道要什么，只知道现在的不够满意”，到四季枝丫、黑白线稿「句读」、极简减法与锁屏阻尼手感——附 4 个可直接把玩的交互演示。","url":"/2026/11/29/折腾记录-从不知道怎么选到一点点磨出来.html"},{"id":"2023-07-08-C++-一些低级玩意","title":"c++语法基础","rawTag":"c++","category":"C / C++","date":"2023-07-08","plainText":"c++代码的基本形式： 头文件：也是.h文件，用尖括号 包围起来 延申在不同的平台有可能不同 #include #include 头文件的写法 头文件的布局 https://s1.locimg.com/2023/07/08/159422c29709a.pn","url":"/2023/07/08/C++-一些低级玩意.html"},{"id":"2023-04-02-python-珍惜当下python学习笔记","title":"珍惜当下(python学习笔记)","rawTag":"python","category":"Python","date":"2023-04-02","plainText":"为什么沉迷与过去 沉迷，应该是享受，才会沉迷吧？即便不是享受，肯定是沉迷过去让你感觉收获大于付出。 分析下自己享受的是什么？ 是不是因为没有新的享受来源才一直抓住过去的那点收获补偿自己？ PYTHON学习笔记(廖雪峰官网学 习笔记) 注：学习笔记的记录（不","url":"/2023/04/02/python-珍惜当下python学习笔记.html"},{"id":"2023-04-02-看剧-我的影视log","title":"md，真tm好剧","rawTag":"我的影视log","category":"影视记录","date":"2023-04-02","plainText":"1.南海十三郎 妈的这是什么好电影啊。老子才看第一编，就他娘的着迷了。","url":"/2023/04/02/看剧-我的影视log.html"},{"id":"2023-03-21-我的杂记-耀祖语录","title":"耀祖语录","rawTag":"我的杂记","category":"生活杂记","date":"2023-03-21","plainText":"做一个有礼貌的文明人，啊就是对自我的强奸 —— 跨越陌生到熟悉时的一种卡裤裆感","url":"/2023/03/21/我的杂记-耀祖语录.html"},{"id":"2023-03-13-我的杂记-椅子上生活的健康问题","title":"椅子上生活的健康问题","rawTag":"我的杂记","category":"生活杂记","date":"2023-03-13","plainText":"一.久坐有多久，有哪些危害 二.我应该怎么做 普遍认为我应该要加强锻炼，多多站起来休息眺望远方，还要多喝水。 三，以下是我通过bing生成的博客文章 久坐危害健康，你知道吗？ 久坐是指每天坐着的时间超过6小时的行为，它已经成为当代人的一大健康隐患。久坐不仅","url":"/2023/03/13/我的杂记-椅子上生活的健康问题.html"},{"id":"2022-12-30-C语言-动态数组的申请","title":"动态数组的申请","rawTag":"C语言","category":"C / C++","date":"2022-12-30","plainText":"代码示例笔记（含 1 段完整源码）：#include&lt;stdio.h&gt; #include&lt;string.h&gt; #include&lt;stdlib.h&gt; int main() { int N; char *s[50001]; ","url":"/2022/12/30/C语言-动态数组的申请.html"},{"id":"2022-12-29-我的杂记-胡思乱想","title":"闲的无聊","rawTag":"我的杂记","category":"生活杂记","date":"2022-12-29","plainText":"用openai帮我取一个英文名 (1):Stackleaks:有堆栈泄露的意思，也有漏水了的意思。 (2):cheatsleaked (3):Secret overflow 这些看起来还是当做域名了 (4)x 了解git和github的使用 搭建jekyl","url":"/2022/12/29/我的杂记-胡思乱想.html"},{"id":"2022-12-29-C语言-C语言1","title":"C语言1","rawTag":"C语言","category":"C / C++","date":"2022-12-29","plainText":"输出函数 printf 的格式描述常用的 %f：输出为带小数点形式，在实际参数中用 double类型 （实数类型需要带小数点或者带e的指数表示，类型指的是具有统一书写形式，具有相同性质且采用同样的编码方式的数据） %d:输出为整数形式，在实际参数中用 in","url":"/2022/12/29/C语言-C语言1.html"},{"id":"2022-12-29-C语言-C语言2","title":"C语言2","rawTag":"C语言","category":"C / C++","date":"2022-12-29","plainText":"指针 一个指针标量就是保存地址的变量。 对于scanf来说有木有空格是不一样的，空格就是说读到空格完后结束，否则一也结束。 宏(宏的本质就是替换） 注意点： 1）对带参数的宏的展开只是将语句中的宏名后面括号内的实参字符串代替#define 命令行中的形参。","url":"/2022/12/29/C语言-C语言2.html"}];window.ATELIER_QUOTES={"quotes":[{"type":"lit","text":"世间所有的相遇，都是久别重逢。","source":"《一代宗师》"},{"type":"lit","text":"念念不忘，必有回响。","source":"《一代宗师》"},{"type":"lit","text":"如果我多一张船票，你会跟我走吗？","source":"《花样年华》"},{"type":"lit","text":"人如果没有梦想，那跟咸鱼有什么区别。","source":"《少林足球》"},{"type":"lit","text":"希望是件好东西，也许是最好的东西。","source":"《肖申克的救赎》"},{"type":"lit","text":"凡是过去，皆为序章。","source":"莎士比亚《暴风雨》"},{"type":"lit","text":"满地都是六便士，他却抬头看见了月亮。","source":"《月亮与六便士》"},{"type":"lit","text":"且将新火试新茶，诗酒趁年华。","source":"苏轼《望江南》"},{"type":"lit","text":"人生如逆旅，我亦是行人。","source":"苏轼《临江仙》"},{"type":"lit","text":"慢品人间烟火色，闲观万事岁月长。","source":"句读"},{"type":"lit","text":"万物皆有裂痕，那是光照进来的地方。","source":"莱昂纳德·科恩"},{"type":"lit","text":"我们终此一生，就是要摆脱别人的期待。","source":"《无声告白》"},{"type":"lit","text":"醉后不知天在水，满船清梦压星河。","source":"唐温如《题龙阳县青草湖》"},{"type":"lit","text":"竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生。","source":"苏轼《定风波》"},{"type":"lit","text":"日出有盼，日落有念，心有所期，忙而不茫。","source":"句读"},{"type":"lit","text":"所有的大人都曾经是小孩，只是很少人记得。","source":"《小王子》"},{"type":"lit","text":"一个人可以被毁灭，但不能被打败。","source":"海明威《老人与海》"},{"type":"lit","text":"在隆冬，我终于知道，我身上有一个不可战胜的夏天。","source":"加缪"},{"type":"lit","text":"世界以痛吻我，要我报之以歌。","source":"泰戈尔《飞鸟集》"},{"type":"lit","text":"当你为错过太阳而哭泣，你也要错过群星了。","source":"泰戈尔《飞鸟集》"},{"type":"lit","text":"生如夏花之绚烂，死如秋叶之静美。","source":"泰戈尔《飞鸟集》"},{"type":"lit","text":"不要温和地走进那个良夜。","source":"《星际穿越》"},{"type":"lit","text":"如果再也见不到你，祝你早安、午安、晚安。","source":"《楚门的世界》"},{"type":"lit","text":"人生就是不断地放下，但最痛心的是没好好告别。","source":"《少年派的奇幻漂流》"},{"type":"lit","text":"世界很大，幸福很小，一家人整整齐齐就好。","source":"《麦兜故事》"},{"type":"lit","text":"重要的东西，用眼睛是看不见的。","source":"《小王子》"},{"type":"lit","text":"山有木兮木有枝，心悦君兮君不知。","source":"《越人歌》"},{"type":"lit","text":"晚来天欲雪，能饮一杯无？","source":"白居易《问刘十九》"},{"type":"lit","text":"行到水穷处，坐看云起时。","source":"王维《终南别业》"},{"type":"lit","text":"与其更好，不如不同。","source":"句读"},{"type":"self","text":"Stackleaks：既像堆栈泄露，又像漏水了。","source":"《闲的无聊》"},{"type":"self","text":"久坐其实是在和自己的脊柱骨骼对抗。","source":"《椅子上生活的健康问题》"},{"type":"self","text":"买把人体工学椅，感受人体工学上的挽救。","source":"《椅子上生活的健康问题》"},{"type":"self","text":"要是背单词也能像久坐一样日积月累就好了。","source":"《椅子上生活的健康问题》"},{"type":"self","text":"从陌生到熟悉，总有种说不清的卡顿感。","source":"《耀祖语录》"},{"type":"self","text":"《南海十三郎》看第一遍就彻底着迷了。","source":"《我的影视log》"},{"type":"self","text":"代码能跑的时候，千万别顺手去重构它。","source":"冷幽默"},{"type":"self","text":"先跑通，再优雅；跑不通，就先去喝口水。","source":"冷幽默"},{"type":"self","text":"重启解决 80% 问题，睡一觉解决剩下的。","source":"冷幽默"},{"type":"self","text":"本地明明是好的，一定是环境的问题。","source":"冷幽默"},{"type":"self","text":"加一行日志之前，一切都像薛定谔的猫。","source":"冷幽默"},{"type":"self","text":"今天不想改 Bug，只想改行去晒太阳。","source":"冷幽默"},{"type":"self","text":"最怕的不是报错，是它安静地算错了。","source":"冷幽默"},{"type":"self","text":"半夜灵光一现写的注释，天亮连自己都看不懂。","source":"冷幽默"},{"type":"self","text":"有些需求放一晚上，第二天自己就不需要了。","source":"冷幽默"},{"type":"self","text":"能用二十行写完的，坚决不拉三个框架。","source":"冷幽默"},{"type":"self","text":"写完文档那一刻，感觉自己像个正经工程师。","source":"冷幽默"},{"type":"self","text":"咖啡续的不是命，是编译通过前的耐心。","source":"冷幽默"},{"type":"self","text":"如果一个功能很复杂，先想想是不是没必要做。","source":"冷幽默"},{"type":"self","text":"偶尔发会儿呆，大脑才腾得出空间装新念头。","source":"随想"}],"hidden":[{"type":"hidden","text":"你长按了半秒——送你一阵刚好吹过的晚风。","source":"隐藏彩蛋"},{"type":"hidden","text":"蓄力成功：愿今天代码一遍过，没有隐形 Bug。","source":"隐藏彩蛋"},{"type":"hidden","text":"雪山白凤凰，世人看热闹，你偏爱看门道。","source":"致《南海十三郎》"},{"type":"hidden","text":"把慢下来的这半秒，留给窗外和自己。","source":"珍藏签"},{"type":"hidden","text":"此刻正好：慢一点，也在往前走。","source":"珍藏签"},{"type":"hidden","text":"恭喜触发隐藏签：今晚早点合上电脑吧。","source":"隐藏彩蛋"},{"type":"hidden","text":"别一直盯着屏幕了，顺便看一眼窗外的树。","source":"隐藏彩蛋"},{"type":"hidden","text":"能耐住性子长按半秒的人，运气通常不差。","source":"珍藏签"},{"type":"hidden","text":"万事皆有节奏，不必每件事都赶在今天完成。","source":"珍藏签"},{"type":"hidden","text":"这句藏得很深，留给愿意多停留一秒的你。","source":"隐藏彩蛋"}],"milestones":[{"type":"milestone","text":"第 {n} 下了，手指头还好吗？","source":"@gosleeper"},{"type":"milestone","text":"第 {n} 下：今日份解压指标已达标。","source":"@gosleeper"},{"type":"milestone","text":"第 {n} 下：再按小人就要申请涨工资了。","source":"@gosleeper"},{"type":"milestone","text":"第 {n} 下：这一秒专属于手痒的你。","source":"@gosleeper"},{"type":"milestone","text":"第 {n} 下：连戳这么久，一定很无聊吧。","source":"@gosleeper"}]};</script>
+  <script src="/assets/js/atelier.js?v=c4e87f26" defer></script>
 </body>
 </html>

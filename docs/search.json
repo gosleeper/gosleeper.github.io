@@ -5,10 +5,11 @@
     "date": "2026-11-29",
     "tag": "折腾记录",
     "category": "生活杂记",
-    "excerpt": "最开始想改博客的时候，其实我并不知道自己到底想要一个什么样的网站。 当时只给出一句很含糊的要求：先换一套舒服的个人博客主题看看；看了两版之后还是觉得平庸，干脆再提一句—— 要么极简到极致，要么足够有创意 。真把一个个人站磨成自己顺眼的样子，靠的不是一开始就",
-    "charCount": 2410,
-    "readMin": 8,
-    "isShort": false
+    "excerpt": "从最初的“不知道要什么，只知道现在的不够满意”，到四季枝丫、黑白线稿「句读」、极简减法与锁屏阻尼手感——附 4 个可直接把玩的交互演示。",
+    "charCount": 2173,
+    "readMin": 7,
+    "isShort": false,
+    "format": "html"
   },
   {
     "title": "c++语法基础",
@@ -19,7 +20,8 @@
     "excerpt": "c++代码的基本形式： 头文件：也是.h文件，用尖括号 包围起来 延申在不同的平台有可能不同 #include #include 头文件的写法 头文件的布局 https://s1.locimg.com/2023/07/08/159422c29709a.pn",
     "charCount": 5795,
     "readMin": 37,
-    "isShort": false
+    "isShort": false,
+    "format": "md"
   },
   {
     "title": "珍惜当下(python学习笔记)",
@@ -30,7 +32,8 @@
     "excerpt": "为什么沉迷与过去 沉迷，应该是享受，才会沉迷吧？即便不是享受，肯定是沉迷过去让你感觉收获大于付出。 分析下自己享受的是什么？ 是不是因为没有新的享受来源才一直抓住过去的那点收获补偿自己？ PYTHON学习笔记(廖雪峰官网学 习笔记) 注：学习笔记的记录（不",
     "charCount": 2346,
     "readMin": 10,
-    "isShort": false
+    "isShort": false,
+    "format": "md"
   },
   {
     "title": "md，真tm好剧",
@@ -41,7 +44,8 @@
     "excerpt": "1.南海十三郎 妈的这是什么好电影啊。老子才看第一编，就他娘的着迷了。",
     "charCount": 35,
     "readMin": 1,
-    "isShort": true
+    "isShort": true,
+    "format": "md"
   },
   {
     "title": "耀祖语录",
@@ -52,7 +56,8 @@
     "excerpt": "做一个有礼貌的文明人，啊就是对自我的强奸 —— 跨越陌生到熟悉时的一种卡裤裆感",
     "charCount": 39,
     "readMin": 1,
-    "isShort": true
+    "isShort": true,
+    "format": "md"
   },
   {
     "title": "椅子上生活的健康问题",
@@ -63,7 +68,8 @@
     "excerpt": "一.久坐有多久，有哪些危害 二.我应该怎么做 普遍认为我应该要加强锻炼，多多站起来休息眺望远方，还要多喝水。 三，以下是我通过bing生成的博客文章 久坐危害健康，你知道吗？ 久坐是指每天坐着的时间超过6小时的行为，它已经成为当代人的一大健康隐患。久坐不仅",
     "charCount": 519,
     "readMin": 2,
-    "isShort": false
+    "isShort": false,
+    "format": "md"
   },
   {
     "title": "动态数组的申请",
@@ -74,7 +80,8 @@
     "excerpt": "代码示例笔记（含 1 段完整源码）：#include&lt;stdio.h&gt; #include&lt;string.h&gt; #include&lt;stdlib.h&gt; int main() { int N; char *s[50001]; ",
     "charCount": 525,
     "readMin": 1,
-    "isShort": false
+    "isShort": false,
+    "format": "md"
   },
   {
     "title": "闲的无聊",
@@ -85,7 +92,8 @@
     "excerpt": "用openai帮我取一个英文名 (1):Stackleaks:有堆栈泄露的意思，也有漏水了的意思。 (2):cheatsleaked (3):Secret overflow 这些看起来还是当做域名了 (4)x 了解git和github的使用 搭建jekyl",
     "charCount": 146,
     "readMin": 1,
-    "isShort": true
+    "isShort": true,
+    "format": "md"
   },
   {
     "title": "C语言1",
@@ -96,7 +104,8 @@
     "excerpt": "输出函数 printf 的格式描述常用的 %f：输出为带小数点形式，在实际参数中用 double类型 （实数类型需要带小数点或者带e的指数表示，类型指的是具有统一书写形式，具有相同性质且采用同样的编码方式的数据） %d:输出为整数形式，在实际参数中用 in",
     "charCount": 4617,
     "readMin": 20,
-    "isShort": false
+    "isShort": false,
+    "format": "md"
   },
   {
     "title": "C语言2",
@@ -107,6 +116,7 @@
     "excerpt": "指针 一个指针标量就是保存地址的变量。 对于scanf来说有木有空格是不一样的，空格就是说读到空格完后结束，否则一也结束。 宏(宏的本质就是替换） 注意点： 1）对带参数的宏的展开只是将语句中的宏名后面括号内的实参字符串代替#define 命令行中的形参。",
     "charCount": 1623,
     "readMin": 7,
-    "isShort": false
+    "isShort": false,
+    "format": "md"
   }
 ]

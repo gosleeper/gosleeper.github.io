@@ -51,41 +51,50 @@ const frontmatter = source => {
   return { data, body: match ? source.slice(match[0].length) : source };
 };
 
-const posts = fs.readdirSync(path.join(root, '_posts')).filter(file => file.endsWith('.md')).map(file => {
-  const filename = file.match(/^(\d{4})-(\d+)-(\d+)-(.+)\.md$/);
+const posts = fs.readdirSync(path.join(root, '_posts')).filter(file => /\.(md|html)$/i.test(file)).map(file => {
+  const filename = file.match(/^(\d{4})-(\d+)-(\d+)-(.+)\.(md|html)$/i);
   const { data, body } = frontmatter(fs.readFileSync(path.join(root, '_posts', file), 'utf8').replace(/^\uFEFF/, ''));
   const year = filename[1];
   const month = filename[2].padStart(2, '0');
   const day = filename[3].padStart(2, '0');
   const date = `${year}-${month}-${day}`;
   const slug = filename[4];
+  const format = filename[5].toLowerCase();
+  const isRawLayout = format === 'html' && (data.layout === 'raw' || data.standalone === 'true');
 
   const cleanBody = body
     .replace(/\u200b/g, '')
     .replace(/^\\--javascripttypescript.*$/gm, '');
 
-  let html = marked.parse(cleanBody);
+  let html = format === 'html' ? cleanBody.trim() : marked.parse(cleanBody);
 
   const toc = [];
   let hIdx = 0;
   let firstH1Removed = false;
-  html = html.replace(/<h([1-3])>([\s\S]*?)<\/h\1>/g, (_, level, inner) => {
+  html = html.replace(/<h([1-3])(\s[^>]*)?>([\s\S]*?)<\/h\1>/gi, (full, level, attrs = '', inner) => {
     const plain = inner.replace(/<[^>]+>/g, '').trim();
-    if (!firstH1Removed && level === '1') {
+    if (!firstH1Removed && level === '1' && !isRawLayout) {
       firstH1Removed = true;
       return '';
     }
-    const id = `sec-${++hIdx}`;
+    if (/data-toc\s*=\s*["']false["']/i.test(attrs)) return full;
+    const idMatch = attrs.match(/\sid\s*=\s*["']([^"']+)["']/i);
+    const id = idMatch ? idMatch[1] : `sec-${++hIdx}`;
     if (plain) toc.push({ level: Number(level), text: plain, id });
-    return `<h${level} id="${id}">${inner}</h${level}>`;
+    return idMatch ? full : `<h${level}${attrs} id="${id}">${inner}</h${level}>`;
   });
 
   html = html.replace(/<p>(https?:\/\/[^\s<]+\.(?:png|jpg|jpeg|gif|webp))<\/p>/gi, (_, url) => {
     return `<p class="ext-media"><a href="${esc(url)}" target="_blank" rel="noopener">查看原文配图 ↗</a></p>`;
   });
 
-  const plainText = html.replace(/<pre[\s\S]*?<\/pre>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  const allText = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const textSourceHtml = html
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<svg[\s\S]*?<\/svg>/gi, ' ');
+  const plainText = textSourceHtml.replace(/<pre[\s\S]*?<\/pre>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const allText = textSourceHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const codeBlocks = (html.match(/<pre>/g) || []).length;
   const charCount = plainText.length || allText.length;
   const readMin = Math.max(1, Math.round((plainText.length + codeBlocks * 140) / 320));
@@ -97,8 +106,9 @@ const posts = fs.readdirSync(path.join(root, '_posts')).filter(file => file.ends
       : /影视/.test(rawTag)
         ? '影视记录'
         : '生活杂记';
-  const isShort = plainText.length > 0 && plainText.length < 150 && codeBlocks === 0;
-  const excerptSource = plainText || `代码示例笔记（含 ${codeBlocks} 段完整源码）：${allText}`;
+  const isShort = plainText.length > 0 && plainText.length < 150 && codeBlocks === 0 && format === 'md';
+  const customExcerpt = (data.excerpt || data.summary || '').trim();
+  const excerptSource = customExcerpt || plainText || `代码示例笔记（含 ${codeBlocks} 段完整源码）：${allText}`;
 
   return {
     id: `${date}-${slug}`,
@@ -109,6 +119,8 @@ const posts = fs.readdirSync(path.join(root, '_posts')).filter(file => file.ends
     date,
     year,
     slug,
+    format,
+    isRawLayout,
     url: `/${year}/${month}/${day}/${slug}.html`,
     charCount,
     readMin,
@@ -505,15 +517,18 @@ posts.forEach((post, index) => {
   `;
   const postFile = path.join(out, post.url.slice(1));
   fs.mkdirSync(path.dirname(postFile), { recursive: true });
-  fs.writeFileSync(postFile, renderShell({
-    pageType: 'post',
-    title: `${post.title} — 王耀祖`,
-    description: post.excerpt,
-    canonical: post.url,
-    postId: post.id,
-    body: postBody,
-    extraHead: '\n  <link rel="preconnect" href="https://giscus.app" crossorigin>\n  <link rel="dns-prefetch" href="https://api.github.com">'
-  }).replace(/[ \t]+$/gm, ''), 'utf8');
+  const finalPostHtml = post.isRawLayout
+    ? post.html.replace(/[ \t]+$/gm, '')
+    : renderShell({
+        pageType: 'post',
+        title: `${post.title} — 王耀祖`,
+        description: post.excerpt,
+        canonical: post.url,
+        postId: post.id,
+        body: postBody,
+        extraHead: '\n  <link rel="preconnect" href="https://giscus.app" crossorigin>\n  <link rel="dns-prefetch" href="https://api.github.com">'
+      }).replace(/[ \t]+$/gm, '');
+  fs.writeFileSync(postFile, finalPostHtml, 'utf8');
 });
 
 // 3. Tags / Archive Page
@@ -559,16 +574,27 @@ writeBoth('404.html', renderShell({
   body: lostBody
 }));
 
-// 5. Copy static assets, search.json, rss.xml, .nojekyll
-for (const asset of ['assets/css/atelier.css', 'assets/css/giscus-light.css', 'assets/css/giscus-dark.css', 'assets/js/atelier.js', 'assets/img/wang-yaozu-icon.png', 'assets/img/wang-yaozu-id.png', 'favicon.ico']) {
+// 5. Copy static assets (plus all assets/img recursively), search.json, rss.xml, .nojekyll
+const copyDirRecursive = (srcDir, destDir) => {
+  if (!fs.existsSync(srcDir)) return;
+  fs.mkdirSync(destDir, { recursive: true });
+  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    const src = path.join(srcDir, entry.name);
+    const dest = path.join(destDir, entry.name);
+    if (entry.isDirectory()) copyDirRecursive(src, dest);
+    else if (entry.isFile()) fs.copyFileSync(src, dest);
+  }
+};
+copyDirRecursive(path.join(root, 'assets/img'), path.join(out, 'assets/img'));
+for (const asset of ['assets/css/atelier.css', 'assets/css/giscus-light.css', 'assets/css/giscus-dark.css', 'assets/js/atelier.js', 'favicon.ico']) {
   const dest = path.join(out, asset);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.copyFileSync(path.join(root, asset), dest);
 }
 fs.writeFileSync(path.join(out, '.nojekyll'), '', 'utf8');
 
-const searchJson = JSON.stringify(posts.map(({ title, url, date, rawTag, category, excerpt, charCount, readMin, isShort }) => ({
-  title, url, date, tag: rawTag, category, excerpt, charCount, readMin, isShort
+const searchJson = JSON.stringify(posts.map(({ title, url, date, rawTag, category, excerpt, charCount, readMin, isShort, format }) => ({
+  title, url, date, tag: rawTag, category, excerpt, charCount, readMin, isShort, format
 })), null, 2);
 writeBoth('search.json', searchJson);
 

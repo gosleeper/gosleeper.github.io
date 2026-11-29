@@ -1257,7 +1257,7 @@
 
     if (e.target === document.body || e.target === document.documentElement) {
       plantBranchAt(e.clientX, e.clientY);
-    } else if (!e.target.closest('button, a, input, textarea, summary, .dock, .cmd-modal, .note-card, .writing-row, .outline-popover, .discussion-section, .mascot-tile, .post-mascot')) {
+    } else if (!e.target.closest('button, a, input, textarea, summary, .dock, .cmd-modal, .note-card, .writing-row, .outline-popover, .discussion-section, .mascot-tile, .post-mascot, .post-demo')) {
       triggerPaperClick(e.clientX, e.clientY);
     }
   });
