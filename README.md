@@ -12,6 +12,8 @@
 - 主题资源：`assets/css/atelier.css`、`assets/js/atelier.js`
 - 构建脚本：`scripts/build.mjs`
 - 发布目录：`docs/`（Pages Source: `main` / `/docs`）
+- 发布规范：`doc/BLOG_PUBLISHING_GUIDE.md`
+- Agent 规则：`AGENTS.md`
 
 ## Local Build & Preview
 
