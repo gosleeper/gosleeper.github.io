@@ -1,0 +1,109 @@
+main {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei UI", sans-serif;
+  --primary-default: 242, 241, 236;
+  --bg-default: 30, 30, 28;
+  --color-prettylights-syntax-comment: #8b949e;
+  --color-prettylights-syntax-constant: #79c0ff;
+  --color-prettylights-syntax-entity: #d2a8ff;
+  --color-prettylights-syntax-storage-modifier-import: #c9d1d9;
+  --color-prettylights-syntax-entity-tag: #7ee787;
+  --color-prettylights-syntax-keyword: #ff7b72;
+  --color-prettylights-syntax-string: #a5d6ff;
+  --color-prettylights-syntax-variable: #ffa657;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #f85149;
+  --color-prettylights-syntax-invalid-illegal-text: #f0f6fc;
+  --color-prettylights-syntax-invalid-illegal-bg: #8e1519;
+  --color-prettylights-syntax-carriage-return-text: #f0f6fc;
+  --color-prettylights-syntax-carriage-return-bg: #b62324;
+  --color-prettylights-syntax-string-regexp: #7ee787;
+  --color-prettylights-syntax-markup-list: #f2cc60;
+  --color-prettylights-syntax-markup-heading: #1f6feb;
+  --color-prettylights-syntax-markup-italic: #c9d1d9;
+  --color-prettylights-syntax-markup-bold: #c9d1d9;
+  --color-prettylights-syntax-markup-deleted-text: #ffdcd7;
+  --color-prettylights-syntax-markup-deleted-bg: #67060c;
+  --color-prettylights-syntax-markup-inserted-text: #aff5b4;
+  --color-prettylights-syntax-markup-inserted-bg: #033a16;
+  --color-prettylights-syntax-markup-changed-text: #ffdfb6;
+  --color-prettylights-syntax-markup-changed-bg: #5a1e02;
+  --color-prettylights-syntax-markup-ignored-text: #c9d1d9;
+  --color-prettylights-syntax-markup-ignored-bg: #1158c7;
+  --color-prettylights-syntax-meta-diff-range: #d2a8ff;
+  --color-prettylights-syntax-brackethighlighter-angle: #8b949e;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #484f58;
+  --color-prettylights-syntax-constant-other-reference-link: #a5d6ff;
+  --color-btn-text: #f2f1ec;
+  --color-btn-bg: #1e1e1c;
+  --color-btn-border: rgba(255, 255, 255, 0.1);
+  --color-btn-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+  --color-btn-inset-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --color-btn-hover-bg: #282825;
+  --color-btn-hover-border: rgba(255, 255, 255, 0.18);
+  --color-btn-active-bg: rgba(242, 241, 236, 0.18);
+  --color-btn-active-border: rgba(242, 241, 236, 0.45);
+  --color-btn-selected-bg: rgba(242, 241, 236, 0.14);
+  --color-btn-primary-text: #0e0e0d;
+  --color-btn-primary-bg: #f2f1ec;
+  --color-btn-primary-border: #f2f1ec;
+  --color-btn-primary-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+  --color-btn-primary-inset-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  --color-btn-primary-hover-bg: #dfddd5;
+  --color-btn-primary-hover-border: #dfddd5;
+  --color-btn-primary-selected-bg: #f2f1ec;
+  --color-btn-primary-selected-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.2);
+  --color-btn-primary-disabled-text: rgba(14, 14, 13, 0.55);
+  --color-btn-primary-disabled-bg: rgba(242, 241, 236, 0.45);
+  --color-btn-primary-disabled-border: transparent;
+  --color-action-list-item-default-hover-bg: rgba(255, 255, 255, 0.08);
+  --color-segmented-control-bg: #121211;
+  --color-segmented-control-button-bg: #1e1e1c;
+  --color-segmented-control-button-selected-border: rgba(255, 255, 255, 0.16);
+  --color-fg-default: #f2f1ec;
+  --color-fg-muted: #a3a29b;
+  --color-fg-subtle: #6f6e67;
+  --color-canvas-default: transparent;
+  --color-canvas-overlay: #161615;
+  --color-canvas-inset: #121211;
+  --color-canvas-subtle: #1e1e1c;
+  --color-border-default: rgba(255, 255, 255, 0.11);
+  --color-border-muted: rgba(255, 255, 255, 0.075);
+  --color-neutral-muted: rgba(255, 255, 255, 0.08);
+  --color-accent-fg: #e6e4dc;
+  --color-accent-emphasis: #f2f1ec;
+  --color-accent-muted: rgba(242, 241, 236, 0.28);
+  --color-accent-subtle: rgba(242, 241, 236, 0.09);
+  --color-success-fg: #3fb950;
+  --color-attention-fg: #d29922;
+  --color-attention-muted: #bb800966;
+  --color-attention-subtle: #bb800926;
+  --color-danger-fg: #f85149;
+  --color-danger-muted: #f8514966;
+  --color-danger-subtle: #f851491a;
+  --color-primer-shadow-inset: 0 1px 0 rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --color-scale-gray-7: #1e1e1c;
+  --color-scale-blue-8: rgba(242, 241, 236, 0.14);
+  --color-social-reaction-bg-hover: rgba(255, 255, 255, 0.08);
+  --color-social-reaction-bg-reacted-hover: rgba(242, 241, 236, 0.16);
+}
+
+main .pagination-loader-container {
+  background-image: url(https://github.com/images/modules/pulls/progressive-disclosure-line-dark.svg);
+}
+
+main .gsc-loading-image {
+  background-image: url(https://github.githubassets.com/images/mona-loading-dark.gif);
+}
+
+.gsc-comment-box,
+.gsc-comment {
+  border-radius: 12px;
+}
+
+.gsc-reactions-button,
+.gsc-social-reaction-summary-item {
+  border-radius: 999px;
+}
+
+.gsc-comment:not(.gsc-reply-box) .gsc-replies {
+  border-radius: unset;
+}

@@ -7,6 +7,18 @@ const root = path.resolve('.');
 const out = path.join(root, 'docs');
 const siteUrl = 'https://gosleeper.github.io';
 const email = 'kekun4txzs@163.com';
+const GISCUS_CONFIG = {
+  repo: 'gosleeper/gosleeper.github.io',
+  repoId: 'R_kgDOIsX2Mg',
+  category: 'Announcements',
+  categoryId: 'DIC_kwDOIsX2Ms4DMMN4',
+  mapping: 'pathname',
+  strict: '1',
+  reactionsEnabled: '1',
+  emitMetadata: '1',
+  inputPosition: 'top',
+  lang: 'zh-CN'
+};
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const xml = value => String(value ?? '').replace(/[<>&"']/g, char => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[char]));
@@ -116,7 +128,7 @@ const ICONS = {
   arrowLeft: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>',
   list: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>',
   spark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>',
-  clap: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
+  message: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
   layers: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 4.5-9 4.5-9-4.5L12 2z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 17.5 9 4.5 9-4.5"/></svg>'
 };
 
@@ -352,10 +364,30 @@ posts.forEach((post, index) => {
         <h1 class="article-h1" id="articleH1">${esc(post.title)}</h1>
       </header>
       <div class="prose" id="readerProse">${post.html}</div>
-      <div class="clap-zone">
-        <button type="button" class="clap-btn" id="clapBtn">${ICONS.clap}<span>读完了 · 拍拍手</span><span id="clapNum" style="font-family:var(--mono);font-variant-numeric:tabular-nums"></span></button>
-        <span class="clap-note">本机记录 · 不上传任何统计</span>
-      </div>
+      <section class="discussion-section" id="comments" aria-label="点赞与评论">
+        <div class="discussion-head">
+          <div class="discussion-title-group">
+            <h2 class="discussion-title">${ICONS.message}<span>点赞与评论</span></h2>
+            <span class="discussion-stats" id="giscusStats" hidden></span>
+          </div>
+          <span class="discussion-note">通过 GitHub Discussions 同步 · 支持表情点赞与回复</span>
+        </div>
+        <div
+          class="giscus-mount"
+          id="giscusMount"
+          data-repo="${esc(GISCUS_CONFIG.repo)}"
+          data-repo-id="${esc(GISCUS_CONFIG.repoId)}"
+          data-category="${esc(GISCUS_CONFIG.category)}"
+          data-category-id="${esc(GISCUS_CONFIG.categoryId)}"
+          data-mapping="${esc(GISCUS_CONFIG.mapping)}"
+          data-strict="${esc(GISCUS_CONFIG.strict)}"
+          data-reactions-enabled="${esc(GISCUS_CONFIG.reactionsEnabled)}"
+          data-emit-metadata="${esc(GISCUS_CONFIG.emitMetadata)}"
+          data-input-position="${esc(GISCUS_CONFIG.inputPosition)}"
+          data-lang="${esc(GISCUS_CONFIG.lang)}">
+          <noscript><p class="discussion-fallback">需要启用 JavaScript 才能加载评论与表情点赞，也可以前往 <a href="https://github.com/gosleeper/gosleeper.github.io/discussions" target="_blank" rel="noopener">GitHub Discussions</a> 参与讨论。</p></noscript>
+        </div>
+      </section>
       <nav class="post-neighbors" aria-label="相邻文章">
         ${prev ? `<a class="nb-card" href="${prev.url}"><small>← 更早 · ${prev.date}</small><strong>${esc(prev.title)}</strong></a>` : '<div></div>'}
         ${next ? `<a class="nb-card next" href="${next.url}"><small>更新 · ${next.date} →</small><strong>${esc(next.title)}</strong></a>` : '<div></div>'}
@@ -418,7 +450,7 @@ writeBoth('404.html', renderShell({
 }));
 
 // 5. Copy static assets, search.json, rss.xml, .nojekyll
-for (const asset of ['assets/css/atelier.css', 'assets/js/atelier.js', 'assets/img/wang-yaozu-icon.png', 'assets/img/wang-yaozu-id.png', 'favicon.ico']) {
+for (const asset of ['assets/css/atelier.css', 'assets/css/giscus-light.css', 'assets/css/giscus-dark.css', 'assets/js/atelier.js', 'assets/img/wang-yaozu-icon.png', 'assets/img/wang-yaozu-id.png', 'favicon.ico']) {
   const dest = path.join(out, asset);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.copyFileSync(path.join(root, asset), dest);
