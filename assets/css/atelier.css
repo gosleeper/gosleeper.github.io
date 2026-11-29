@@ -14,6 +14,7 @@
   --code-bg: #F4F3EE;
   --glass: rgba(251, 251, 249, 0.78);
   --glass-strong: rgba(255, 255, 255, 0.88);
+  --lock-veil: rgba(251, 251, 249, 0.72);
   --card-shadow:
     0 0 0 1px var(--ring),
     0 1px 2px rgba(20, 20, 19, 0.035),
@@ -42,6 +43,7 @@ html[data-theme="dark"] {
   --code-bg: #121211;
   --glass: rgba(14, 14, 13, 0.78);
   --glass-strong: rgba(24, 24, 23, 0.88);
+  --lock-veil: rgba(14, 14, 13, 0.74);
   --card-shadow:
     0 0 0 1px var(--ring),
     0 1px 2px rgba(0, 0, 0, 0.25),
@@ -113,6 +115,7 @@ button, input { font-family: inherit; }
   width: min(720px, calc(100% - 40px));
   margin: 0 auto;
   padding: 64px 0 132px;
+  transition: opacity 0.64s var(--ease-out) 0.08s, transform 0.72s var(--ease-out) 0.08s;
 }
 
 /* ========================================
@@ -1523,6 +1526,7 @@ html[data-prose="serif"] .prose {
   bottom: 20px;
   transform: translateX(-50%);
   z-index: 60;
+  transition: opacity 0.58s var(--ease-out) 0.14s, transform 0.68s var(--ease-out) 0.14s;
 }
 .dock {
   display: flex;
@@ -1740,8 +1744,331 @@ html[data-prose="serif"] .prose {
   transform: translateX(-50%) translateY(0) scale(1);
 }
 
+/* ========================================
+   LOCK SCREEN COVER
+   ======================================== */
+.lock-screen {
+  display: none;
+}
+
+html.has-lock body {
+  overflow: hidden;
+}
+
+html.has-lock .container {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(24px);
+}
+
+html.has-lock .dock-wrap {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(24px);
+}
+
+html.is-unlocking .container {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+html.is-unlocking .dock-wrap {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+html.has-lock .lock-screen,
+html.is-unlocking .lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  background: radial-gradient(circle at 50% 45%, var(--bg) 0%, var(--lock-veil) 48%, transparent 88%);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+  transition: opacity 0.56s var(--ease-out), transform 0.62s var(--ease-out), filter 0.52s ease;
+}
+
+html.is-unlocking .lock-screen {
+  opacity: 0;
+  transform: translateY(-44px) scale(1.015);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.lock-top {
+  position: absolute;
+  top: 22px;
+  left: 0;
+  right: 0;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lock-clock {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.lock-theme-btn {
+  appearance: none;
+  border: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink-2);
+  box-shadow: 0 0 0 1px var(--ring), 0 2px 8px rgba(20, 20, 19, 0.05);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 0.16s, background-color 0.16s, transform 0.18s var(--ease-out), box-shadow 0.18s;
+}
+.lock-theme-btn:hover {
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ring-strong), 0 4px 12px rgba(20, 20, 19, 0.08);
+  transform: translateY(-1px);
+}
+.lock-theme-btn:active {
+  transform: scale(0.94);
+}
+
+.lock-card {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.lock-card > * {
+  animation: lockStaggerIn 0.65s var(--ease-out) both;
+}
+.lock-card > *:nth-child(1) { animation-delay: 0.02s; }
+.lock-card > *:nth-child(2) { animation-delay: 0.07s; }
+.lock-card > *:nth-child(3) { animation-delay: 0.12s; }
+.lock-card > *:nth-child(4) { animation-delay: 0.17s; }
+.lock-card > *:nth-child(5) { animation-delay: 0.22s; }
+.lock-card > *:nth-child(6) { animation-delay: 0.27s; }
+
+@keyframes lockStaggerIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lock-avatar-btn {
+  position: relative;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.26s var(--ease-out);
+}
+.lock-avatar-btn::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1px solid var(--ring-strong);
+  opacity: 0.65;
+  animation: lockAvatarBreath 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes lockAvatarBreath {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(1.09); opacity: 0.16; }
+}
+.lock-avatar-btn:hover {
+  transform: scale(1.035);
+}
+.lock-avatar-btn:active {
+  transform: scale(0.96);
+}
+.lock-avatar-btn.bounced {
+  animation: lockAvatarBounce 0.44s var(--ease-out);
+}
+@keyframes lockAvatarBounce {
+  0% { transform: scale(1) rotate(0deg); }
+  28% { transform: scale(0.92) rotate(-5deg); }
+  62% { transform: scale(1.08) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.lock-avatar-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow:
+    0 0 0 1px var(--ring-strong),
+    0 14px 36px -12px rgba(20, 20, 19, 0.14);
+}
+.lock-avatar-frame img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.lock-name {
+  margin-top: 22px;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.lock-meta-line {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.lock-handle {
+  font-family: var(--mono);
+  color: var(--ink-3);
+}
+
+.lock-sep {
+  color: var(--ink-4);
+}
+
+.lock-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lock-bio {
+  margin: 18px 0 0;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--ink-2);
+  max-width: 39ch;
+}
+.lock-bio strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.lock-pills {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.lock-pills span {
+  font-size: 12px;
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px solid var(--ring);
+  border-radius: 999px;
+  padding: 4px 11px;
+  line-height: 1.4;
+}
+
+.lock-enter {
+  appearance: none;
+  border: 0;
+  margin-top: 28px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 10px 26px -10px rgba(20, 20, 19, 0.35);
+  transition: transform 0.22s var(--ease-out), box-shadow 0.22s ease, opacity 0.18s ease;
+}
+.lock-enter svg {
+  transition: transform 0.22s var(--ease-out);
+}
+.lock-enter:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px -10px rgba(20, 20, 19, 0.42);
+}
+.lock-enter:hover svg {
+  transform: translateX(3px);
+}
+.lock-enter:active {
+  transform: scale(0.97);
+}
+
+.lock-hint {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.lock-hint svg {
+  animation: lockHintBob 2.2s ease-in-out infinite;
+}
+@keyframes lockHintBob {
+  0%, 100% { transform: translateY(0); opacity: 0.65; }
+  50% { transform: translateY(4px); opacity: 1; }
+}
+
 @media (max-width: 680px) {
   .container { padding: 36px 0 116px; }
+  .lock-top { padding: 0 18px; top: 16px; }
+  .lock-avatar-btn { width: 112px; height: 112px; }
+  .lock-name { font-size: 24px; margin-top: 18px; }
+  .lock-bio { font-size: 14px; }
+  .lock-enter { margin-top: 24px; padding: 11px 24px; }
+  .lock-hint { bottom: 18px; }
   .bento { grid-template-columns: 1fr; }
   .proj-cards, .post-neighbors { grid-template-columns: 1fr; }
   .nb-card.next { text-align: left; }

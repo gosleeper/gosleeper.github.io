@@ -124,6 +124,8 @@ const projects = JSON.parse(fs.readFileSync(path.join(root, '_data/projects.json
 const safeProjectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
 const quotesData = JSON.parse(fs.readFileSync(path.join(root, '_data/quotes.json'), 'utf8'));
 const safeQuotesJson = JSON.stringify(quotesData).replace(/</g, '\\u003c');
+const shortNotesData = posts.map(({ id, title, rawTag, category, date, excerpt, url }) => ({ id, title, rawTag, category, date, plainText: excerpt, url }));
+const safeShortJson = JSON.stringify(shortNotesData).replace(/</g, '\\u003c');
 
 const ICONS = {
   arrowUpRight: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>',
@@ -204,6 +206,40 @@ const renderDock = active => `<div class="dock-wrap"><nav class="dock" id="dock"
   </button>
 </nav></div>`;
 
+const renderLockScreen = () => `<section class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-label="王耀祖个人封面锁屏" aria-hidden="false">
+  <div class="lock-top">
+    <span class="lock-clock" id="lockClock">北京 · 岁时流转</span>
+    <button type="button" class="lock-theme-btn" id="lockThemeBtn" aria-label="切换明暗主题">
+      <svg id="lockThemeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+  <div class="lock-card">
+    <button type="button" class="lock-avatar-btn" id="lockAvatarBtn" aria-label="戳一下头像">
+      <span class="lock-avatar-frame"><img src="/assets/img/wang-yaozu-id.png?v=2" alt="王耀祖"></span>
+    </button>
+    <div class="lock-name">王耀祖</div>
+    <div class="lock-meta-line">
+      <span class="lock-handle">@gosleeper</span>
+      <span class="lock-sep">·</span>
+      <span class="lock-status"><span class="pulse-dot"></span><span id="lockStatusText">北京 · 仍在构建与写作</span></span>
+    </div>
+    <p class="lock-bio">写<strong>后端、AI 与交通数据工程</strong>，也随手做些自己想长期用的小工具。<br>这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。</p>
+    <div class="lock-pills">
+      <span>后端 &amp; AI 工程</span>
+      <span>独立小工具</span>
+      <span>${posts.length} 篇笔记 · ${projects.length} 个项目</span>
+    </div>
+    <button type="button" class="lock-enter" id="lockEnterBtn">
+      <span>进入博客</span>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+    </button>
+  </div>
+  <div class="lock-hint" aria-hidden="true">
+    <span>向上轻滑 · 滚轮向下 · 按 Enter 进入</span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+  </div>
+</section>`;
+
 const renderShell = ({ pageType, title, description, canonical = '/', postId = '', body, extraHead = '' }) => `<!doctype html>
 <html lang="zh-CN" data-theme="light" data-prose="sans">
 <head>
@@ -216,17 +252,20 @@ const renderShell = ({ pageType, title, description, canonical = '/', postId = '
   <link rel="icon" href="/assets/img/wang-yaozu-icon.png?v=2">
   <link rel="alternate" type="application/rss+xml" title="王耀祖 — gosleeper RSS" href="/rss.xml">
   <title>${esc(title)}</title>
+  <script>(function(){try{if(localStorage.getItem('craft_theme')==='dark')document.documentElement.dataset.theme='dark';${pageType === 'home' ? "if(new URLSearchParams(location.search).has('lock'))sessionStorage.removeItem('craft_unlocked');if(!location.hash&&sessionStorage.getItem('craft_unlocked')!=='1')document.documentElement.classList.add('has-lock');" : ''}}catch(_){}})();</script>
   <link rel="stylesheet" href="/assets/css/atelier.css?v=${cssVer}">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"王耀祖","alternateName":"gosleeper","url":"${siteUrl}","email":"mailto:${email}","sameAs":["https://github.com/gosleeper"]}</script>${extraHead}
 </head>
 <body data-page="${esc(pageType)}"${postId ? ` data-post-id="${esc(postId)}"` : ''}>
   <canvas id="plumCanvas" aria-hidden="true"></canvas>
   <canvas id="fxCanvas" aria-hidden="true"></canvas>
+  ${pageType === 'home' ? renderLockScreen() : ''}
   <div class="container">
     <main>${body}</main>
     <footer class="quiet-footer">
       <span>© 2022–2026 王耀祖 · gosleeper</span>
       <span style="display:inline-flex;gap:14px;align-items:center;flex-wrap:wrap">
+        ${pageType === 'home' ? '<button type="button" id="relockBtn">锁屏</button>' : ''}
         <button type="button" id="seasonFlowBtn">岁时：流转中</button>
         <button type="button" id="regrowBtn">重画枝丫</button>
         <a href="/writing.html">文章</a>
@@ -249,7 +288,7 @@ const renderShell = ({ pageType, title, description, canonical = '/', postId = '
     </div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script>window.ATELIER_PROJECTS=${safeProjectsJson};${pageType === 'home' || pageType === 'post' ? `window.ATELIER_QUOTES=${safeQuotesJson};` : ''}</script>
+  <script>window.ATELIER_PROJECTS=${safeProjectsJson};window.ATELIER_SHORT_NOTES=${safeShortJson};${pageType === 'home' || pageType === 'post' ? `window.ATELIER_QUOTES=${safeQuotesJson};` : ''}</script>
   <script src="/assets/js/atelier.js?v=${jsVer}" defer></script>
 </body>
 </html>`;
@@ -269,8 +308,6 @@ for (const legacy of [
 }
 
 // 1. Home page
-const shortNotesData = posts.map(({ id, title, rawTag, date, excerpt, url }) => ({ id, title, rawTag, date, plainText: excerpt, url }));
-const safeShortJson = JSON.stringify(shortNotesData).replace(/</g, '\\u003c');
 const categories = ['全部', '生活杂记', 'C / C++', 'Python', '影视记录'];
 
 const homeBody = `
@@ -354,8 +391,7 @@ writeBoth('index.html', renderShell({
   title: '王耀祖 — gosleeper',
   description: '王耀祖 (gosleeper) 的个人空间：技术笔记、独立工具与真实日常。',
   canonical: '/',
-  body: homeBody,
-  extraHead: `\n  <script>window.ATELIER_SHORT_NOTES=${safeShortJson};</script>`
+  body: homeBody
 }));
 
 // 1B. Standalone Writing Page

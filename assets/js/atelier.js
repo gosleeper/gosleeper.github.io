@@ -1290,15 +1290,13 @@
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
     localStorage.setItem('craft_theme', t);
-    if (themeIconSvg && themeTip) {
-      if (t === 'dark') {
-        themeIconSvg.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>';
-        themeTip.textContent = '浅色纸感';
-      } else {
-        themeIconSvg.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-        themeTip.textContent = '深色模式';
-      }
-    }
+    const themeSvg = t === 'dark'
+      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
+      : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    if (themeIconSvg) themeIconSvg.innerHTML = themeSvg;
+    const lockThemeIcon = document.getElementById('lockThemeIcon');
+    if (lockThemeIcon) lockThemeIcon.innerHTML = themeSvg;
+    if (themeTip) themeTip.textContent = t === 'dark' ? '浅色纸感' : '深色模式';
     syncSeasonUI(true);
     syncGiscusTheme(t);
   }
@@ -1363,12 +1361,123 @@
     return `北京 ${hhStr}:${mm} · ${mood}`;
   }
 
+  function getBeijingLockClock() {
+    const bj = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Shanghai' }));
+    const hhStr = String(bj.getHours()).padStart(2, '0');
+    const mmStr = String(bj.getMinutes()).padStart(2, '0');
+    const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    return `${hhStr}:${mmStr} · ${weekdays[bj.getDay()]} · 北京`;
+  }
+
   const liveStatusEl = document.getElementById('liveStatusText');
-  if (liveStatusEl) {
-    liveStatusEl.textContent = getBeijingStatus();
-    setInterval(() => {
-      liveStatusEl.textContent = getBeijingStatus();
-    }, 30000);
+  const lockStatusEl = document.getElementById('lockStatusText');
+  const lockClockEl = document.getElementById('lockClock');
+  function syncBeijingStatus() {
+    const statusText = getBeijingStatus();
+    if (liveStatusEl) liveStatusEl.textContent = statusText;
+    if (lockStatusEl) lockStatusEl.textContent = statusText;
+    if (lockClockEl) lockClockEl.textContent = getBeijingLockClock();
+  }
+  if (liveStatusEl || lockStatusEl || lockClockEl) {
+    syncBeijingStatus();
+    setInterval(syncBeijingStatus, 30000);
+  }
+
+  // ========================================
+  // 5B. HOME LOCK SCREEN COVER
+  // ========================================
+  const lockScreen = document.getElementById('lockScreen');
+  const isLocked = () => Boolean(lockScreen) && document.documentElement.classList.contains('has-lock');
+  let lockUnlocking = false;
+
+  function unlockBlog(afterUnlock) {
+    if (!isLocked() || lockUnlocking) return;
+    lockUnlocking = true;
+    try {
+      sessionStorage.setItem('craft_unlocked', '1');
+    } catch (_) {}
+    if (location.search && new URLSearchParams(location.search).has('lock')) {
+      try {
+        history.replaceState(null, '', location.pathname + location.hash);
+      } catch (_) {}
+    }
+    playChime(true);
+    burstClickBlossoms(viewW * 0.5, viewH * 0.54);
+    ensureBotanicalLoop();
+    document.documentElement.classList.remove('has-lock');
+    document.documentElement.classList.add('is-unlocking');
+    lockScreen.setAttribute('aria-hidden', 'true');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => {
+      document.documentElement.classList.remove('is-unlocking');
+      lockUnlocking = false;
+      if (typeof afterUnlock === 'function') afterUnlock();
+    }, reduced ? 20 : 680);
+  }
+
+  function engageLockScreen() {
+    if (!lockScreen) return;
+    try {
+      sessionStorage.removeItem('craft_unlocked');
+    } catch (_) {}
+    if (state.cmdOpen) closeCmd();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.documentElement.classList.remove('is-unlocking');
+    document.documentElement.classList.add('has-lock');
+    lockScreen.setAttribute('aria-hidden', 'false');
+    playTick(980);
+  }
+
+  if (lockScreen) {
+    lockScreen.setAttribute('aria-hidden', isLocked() ? 'false' : 'true');
+    document.getElementById('lockEnterBtn')?.addEventListener('click', () => unlockBlog());
+    document.getElementById('lockThemeBtn')?.addEventListener('click', () => {
+      playTick(1100);
+      applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    });
+    const lockAvatarBtn = document.getElementById('lockAvatarBtn');
+    let lockBounceTimer = null;
+    lockAvatarBtn?.addEventListener('click', () => {
+      playMascotBoing(false);
+      lockAvatarBtn.classList.remove('bounced');
+      void lockAvatarBtn.offsetWidth;
+      lockAvatarBtn.classList.add('bounced');
+      clearTimeout(lockBounceTimer);
+      lockBounceTimer = setTimeout(() => lockAvatarBtn.classList.remove('bounced'), 440);
+      const rect = lockAvatarBtn.getBoundingClientRect();
+      burstClickBlossoms(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      ensureBotanicalLoop();
+    });
+    document.getElementById('relockBtn')?.addEventListener('click', () => engageLockScreen());
+
+    let wheelAccum = 0;
+    let wheelTimer = null;
+    window.addEventListener('wheel', e => {
+      if (!isLocked() || e.deltaY <= 0) return;
+      wheelAccum += e.deltaY;
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => { wheelAccum = 0; }, 350);
+      if (wheelAccum >= 42) {
+        wheelAccum = 0;
+        clearTimeout(wheelTimer);
+        unlockBlog();
+      }
+    }, { passive: true });
+
+    let lockTouchY = null;
+    lockScreen.addEventListener('touchstart', e => {
+      if (!isLocked() || e.touches.length !== 1) return;
+      lockTouchY = e.touches[0].clientY;
+    }, { passive: true });
+    lockScreen.addEventListener('touchend', e => {
+      if (!isLocked() || lockTouchY === null || !e.changedTouches.length) {
+        lockTouchY = null;
+        return;
+      }
+      const dy = lockTouchY - e.changedTouches[0].clientY;
+      lockTouchY = null;
+      if (dy > 48) unlockBlog();
+    }, { passive: true });
   }
 
   // ========================================
@@ -2384,24 +2493,34 @@
   // 9. RAYCAST / LINEAR COMMAND PALETTE (⌘K)
   // ========================================
   let cachedPosts = null;
+  let searchPromise = null;
   let currentCmdItems = [];
 
   async function ensureSearchPosts() {
     if (cachedPosts) return cachedPosts;
-    try {
-      const res = await fetch('/search.json');
-      if (res.ok) {
-        cachedPosts = await res.json();
-        return cachedPosts;
-      }
-    } catch (_) {}
-    cachedPosts = shortNotes;
-    return cachedPosts;
+    if (searchPromise) return searchPromise;
+    searchPromise = (async () => {
+      try {
+        const res = await fetch('/search.json');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            cachedPosts = data;
+            return cachedPosts;
+          }
+        }
+      } catch (_) {}
+      searchPromise = null;
+      return shortNotes;
+    })();
+    return searchPromise;
   }
+  setTimeout(() => { ensureSearchPosts(); }, 100);
 
   function buildCmdItems(q, postsList) {
     const query = q.trim().toLowerCase();
     const actions = [
+      ...(pageType === 'home' && lockScreen ? [{ group: '快捷操作', title: '回到锁屏封面', right: 'LOCK', icon: ICONS.spark, run: () => engageLockScreen() }] : []),
       ...(pageType === 'post' && document.getElementById('comments') ? [{ group: '快捷操作', title: '跳到点赞与评论区', right: 'COMMENTS', icon: ICONS.doc, run: () => document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth' }) }] : []),
       { group: '快捷操作', title: '下一季 · 重画枝丫 (R)', right: 'SEASON', icon: ICONS.branch, run: () => advanceSeason(true) },
       { group: '快捷操作', title: '清空页边枝丫', right: 'CLEAR', icon: ICONS.spark, run: () => clearBranches() },
@@ -2433,7 +2552,7 @@
     const postItems = postsList.map(p => ({
       group: '文章',
       title: p.title,
-      search: `${p.title} ${p.category || p.tag || ''} ${p.excerpt || ''}`.toLowerCase(),
+      search: `${p.title} ${p.category || p.tag || p.rawTag || ''} ${p.excerpt || p.plainText || ''}`.toLowerCase(),
       right: p.date,
       icon: ICONS.doc,
       run: () => { window.location.href = p.url; }
@@ -2499,9 +2618,12 @@
     cmdInput.value = '';
     cmdBackdrop.classList.add('open');
     cmdBackdrop.setAttribute('aria-hidden', 'false');
-    const postsList = await ensureSearchPosts();
-    renderCmdList(postsList);
+    renderCmdList(cachedPosts || shortNotes);
     setTimeout(() => cmdInput.focus(), 40);
+    if (!cachedPosts) {
+      const postsList = await ensureSearchPosts();
+      if (state.cmdOpen) renderCmdList(postsList);
+    }
   }
 
   function closeCmd() {
@@ -2525,6 +2647,16 @@
   });
 
   document.addEventListener('keydown', e => {
+    if (isLocked()) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        unlockBlog(() => openCmd());
+      } else if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        unlockBlog();
+      }
+      return;
+    }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       playTick(1300);
