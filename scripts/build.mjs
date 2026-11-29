@@ -380,6 +380,7 @@ posts.forEach((post, index) => {
           data-emit-metadata="${esc(GISCUS_CONFIG.emitMetadata)}"
           data-input-position="${esc(GISCUS_CONFIG.inputPosition)}"
           data-lang="${esc(GISCUS_CONFIG.lang)}">
+          <div class="giscus-loading" aria-hidden="true"><span></span><span></span></div>
           <noscript><p class="discussion-fallback">需要启用 JavaScript 才能加载评论与表情点赞，也可以前往 <a href="https://github.com/gosleeper/gosleeper.github.io/discussions" target="_blank" rel="noopener">GitHub Discussions</a> 参与讨论。</p></noscript>
         </div>
       </section>
@@ -397,7 +398,8 @@ posts.forEach((post, index) => {
     description: post.excerpt,
     canonical: post.url,
     postId: post.id,
-    body: postBody
+    body: postBody,
+    extraHead: '\n  <link rel="preconnect" href="https://giscus.app" crossorigin>\n  <link rel="dns-prefetch" href="https://api.github.com">'
   }).replace(/[ \t]+$/gm, ''), 'utf8');
 });
 

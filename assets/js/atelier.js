@@ -1672,6 +1672,7 @@
       lang: 'data-lang'
     };
 
+    const initialTheme = document.documentElement.dataset.theme || 'light';
     const script = document.createElement('script');
     script.src = 'https://giscus.app/client.js';
     script.async = true;
@@ -1681,17 +1682,23 @@
         script.setAttribute(attr, mount.dataset[key]);
       }
     });
-    script.setAttribute('data-loading', 'lazy');
-    script.setAttribute('data-theme', getGiscusTheme(document.documentElement.dataset.theme || 'light'));
+    script.setAttribute('data-theme', getGiscusTheme(initialTheme));
+    script.addEventListener('error', () => {
+      mount.classList.add('is-loaded');
+    });
     mount.appendChild(script);
 
-    let syncedOnce = false;
+    let loaded = false;
     window.addEventListener('message', event => {
       if (event.origin !== 'https://giscus.app') return;
       if (typeof event.data !== 'object' || !event.data || !event.data.giscus) return;
-      if (!syncedOnce) {
-        syncedOnce = true;
-        syncGiscusTheme(document.documentElement.dataset.theme || 'light');
+      if (!loaded) {
+        loaded = true;
+        mount.classList.add('is-loaded');
+        const curTheme = document.documentElement.dataset.theme || 'light';
+        if (curTheme !== initialTheme) {
+          syncGiscusTheme(curTheme);
+        }
       }
     });
   }
