@@ -116,12 +116,10 @@ const posts = fs.readdirSync(path.join(root, '_posts')).filter(file => file.ends
   };
 }).sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'zh-CN'));
 
-const projects = [
-  { name: 'Song Psyche · 曲解', tech: 'AI · NLP · Web 体验', year: '2025', desc: '从歌单与歌词情绪切入的听歌品味分析小产品，把自然语言处理做成普通人打开就能玩的网页体验。', url: 'https://gosleeper.github.io/song-psyche/' },
-  { name: 'InfiniteChat', tech: 'Java · Docker · 实时通信', year: '2025', desc: '围绕消息投递、联系人关系、动态流与实时会话拆分的后端通信系统实验。', url: 'https://github.com/gosleeper/InfiniteChat-ai' },
-  { name: 'Traffic Forecast', tech: '数据工程 · 时空预测', year: '2026', desc: '面向干线高速公路的交通流与事故影响范围、时长预测系统，专注可验证的特征链路与工程落地。', url: 'https://github.com/gosleeper' },
-  { name: 'AI Tool Radar', tech: 'Next.js · SQLite · 个人工具', year: '2026', desc: '根据个人偏好检索、打分并归档 GitHub 新兴 AI 工具的每日发现雷达。', url: 'https://github.com/gosleeper' }
-];
+const projects = JSON.parse(fs.readFileSync(path.join(root, '_data/projects.json'), 'utf8'));
+const safeProjectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
+const quotesData = JSON.parse(fs.readFileSync(path.join(root, '_data/quotes.json'), 'utf8'));
+const safeQuotesJson = JSON.stringify(quotesData).replace(/</g, '\\u003c');
 
 const ICONS = {
   arrowUpRight: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>',
@@ -131,6 +129,21 @@ const ICONS = {
   message: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
   layers: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 4.5-9 4.5-9-4.5L12 2z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 17.5 9 4.5 9-4.5"/></svg>'
 };
+
+const renderMascotSvg = (extraClass = '') => `<svg class="mascot-svg ${extraClass}" viewBox="0 0 100 72" aria-hidden="true">
+  <g class="m-body-group">
+    <g class="m-antenna" style="transform-origin:63px 20px">
+      <path d="M63 20 L74 4" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M74 4 C68 0 65 8 72 10 C79 12 83 5 77 1 C71 -2 67 6 75 7 C81 8 83 3 79 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <path class="m-wave w1" d="M84 -1 C89 2 89 9 84 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <path class="m-wave w2" d="M89 -4 C96 1 96 10 89 15" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+    </g>
+    <path d="M18 45 C18 25 32 16 50 16 C68 16 82 25 82 45 C82 60 68 67 50 67 C32 67 18 60 18 45 Z" fill="var(--surface)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <g class="m-face"><g class="m-eyes"><circle cx="38" cy="40" r="2.3" fill="currentColor"/><circle cx="62" cy="40" r="2.3" fill="currentColor"/></g><path d="M41 51 Q50 56 59 51" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></g>
+  </g>
+  <text class="m-sleep-z z1" x="80" y="20">z</text>
+  <text class="m-sleep-z z2" x="87" y="13">z</text>
+</svg>`;
 
 const renderTopHeader = () => `<header>
   <div class="hero-head">
@@ -149,7 +162,7 @@ const renderTopHeader = () => `<header>
         </svg>
         <span id="seasonLabel">春 · 早樱</span>
       </button>
-      <button type="button" class="cmd-trigger" id="openCmdTop"><span>搜索 / 指令</span><kbd>⌘K</kbd></button>
+      <button type="button" class="cmd-trigger" id="openCmdTop"><span>搜索</span><kbd id="cmdKbdHint">⌘K</kbd></button>
     </div>
   </div>
   <p class="hero-bio">写<strong>后端、AI 与交通数据工程</strong>，也随手做一些自己想长期用的小工具。这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。</p>
@@ -160,7 +173,7 @@ const renderDock = active => `<div class="dock-wrap"><nav class="dock" id="dock"
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"/></svg>
     <span class="dock-tooltip">首页</span>
   </a>
-  <a class="dock-item ${active === 'post' ? 'is-current' : ''}" href="/#writing" aria-label="文章">
+  <a class="dock-item ${active === 'writing' || active === 'post' ? 'is-current' : ''}" href="/writing.html" aria-label="文章">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
     <span class="dock-tooltip">文章</span>
   </a>
@@ -212,6 +225,7 @@ const renderShell = ({ pageType, title, description, canonical = '/', postId = '
       <span style="display:inline-flex;gap:14px;align-items:center;flex-wrap:wrap">
         <button type="button" id="seasonFlowBtn">岁时：流转中</button>
         <button type="button" id="regrowBtn">重画枝丫</button>
+        <a href="/writing.html">文章</a>
         <a href="/tags.html">归档索引</a>
         <a href="/rss.xml">RSS</a>
         <a href="https://github.com/gosleeper" target="_blank" rel="noopener">GitHub</a>
@@ -231,6 +245,7 @@ const renderShell = ({ pageType, title, description, canonical = '/', postId = '
     </div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>window.ATELIER_PROJECTS=${safeProjectsJson};${pageType === 'home' || pageType === 'post' ? `window.ATELIER_QUOTES=${safeQuotesJson};` : ''}</script>
   <script src="/assets/js/atelier.js" defer></script>
 </body>
 </html>`;
@@ -250,7 +265,7 @@ for (const legacy of [
 }
 
 // 1. Home page
-const shortNotesData = posts.filter(p => p.isShort).map(({ id, title, rawTag, date, plainText, url }) => ({ id, title, rawTag, date, plainText, url }));
+const shortNotesData = posts.map(({ id, title, rawTag, date, excerpt, url }) => ({ id, title, rawTag, date, plainText: excerpt, url }));
 const safeShortJson = JSON.stringify(shortNotesData).replace(/</g, '\\u003c');
 const categories = ['全部', '生活杂记', 'C / C++', 'Python', '影视记录'];
 
@@ -259,7 +274,7 @@ const homeBody = `
   <section class="bento" aria-label="交互工作台">
     <div class="tile">
       <div class="tile-head">
-        <span class="tile-label">${ICONS.layers} 随手记</span>
+        <span class="tile-label">${ICONS.layers} 最近文章</span>
         <span class="tile-hint" id="stackCounter">1 / ${shortNotesData.length}</span>
       </div>
       <div class="stack-stage" id="stackStage"></div>
@@ -273,18 +288,23 @@ const homeBody = `
         ${projects.map(p => `<a class="mini-proj-item" href="${esc(p.url)}" target="_blank" rel="noopener"><span class="mini-proj-name">${esc(p.name)}</span><span class="mini-proj-right"><span>${esc(p.year)}</span><span class="mini-proj-arrow">${ICONS.arrowUpRight}</span></span></a>`).join('')}
       </div>
     </div>
-    <div class="tile tactile-tile">
+    <div class="tile mascot-tile" id="mascotTile">
       <div class="tile-head">
-        <span class="tile-label">手感</span>
+        <span class="tile-label">句读</span>
+        <span class="tile-hint" id="mascotCount">0</span>
       </div>
-      <div class="keycap-well">
-        <div class="spark-layer" id="sparkLayer"></div>
-        <button type="button" class="keycap" id="keycapBtn" aria-label="按一下解压开关">
-          <span class="keycap-count" id="keycapCount">0</span>
-          <span class="keycap-sub">按一下</span>
+      <div class="mascot-stage">
+        <button type="button" class="slip-window" id="mascotSlip" title="点击复制这句话">
+          <div class="slip-viewport"><p class="slip-text" id="mascotQuoteText">世间所有的相遇，都是久别重逢。</p></div>
+          <div class="slip-foot">
+            <span class="slip-src" id="mascotQuoteSrc">—— 《一代宗师》</span>
+            <span class="slip-seal" id="mascotSeal">句</span>
+          </div>
+        </button>
+        <button type="button" class="mascot-btn" id="mascotBtn" aria-label="戳一下天线小人换一句">
+          ${renderMascotSvg('home-mascot-svg')}
         </button>
       </div>
-      <span class="tactile-foot">纯属手痒</span>
     </div>
   </section>
 
@@ -334,6 +354,48 @@ writeBoth('index.html', renderShell({
   extraHead: `\n  <script>window.ATELIER_SHORT_NOTES=${safeShortJson};</script>`
 }));
 
+// 1B. Standalone Writing Page
+const totalChars = posts.reduce((sum, p) => sum + p.charCount, 0);
+const writingBody = `
+  ${renderTopHeader()}
+  <div class="page-header">
+    <h2>文章</h2>
+    <p>${posts.length} 篇 · ${totalChars.toLocaleString('zh-CN')} 字</p>
+  </div>
+  <section id="writing" aria-label="全部文章列表">
+    <div class="section-top">
+      <h3 class="section-title">时间线 <span class="section-count" id="writingCount">${posts.length}</span></h3>
+      <div class="cat-tabs" id="catTabs">
+        <div class="cat-glider" id="catGlider"></div>
+        ${categories.map(c => `<button type="button" class="cat-tab ${c === '全部' ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}
+      </div>
+    </div>
+    <div class="writing-list" id="writingList">
+      <div class="writing-highlight" id="writingHighlight"></div>
+      ${posts.map(post => `<a class="writing-row writing-row-rich" href="${post.url}" data-category="${esc(post.category)}">
+        <div class="row-col">
+          <div class="row-main">
+            <span class="row-title">${esc(post.title)}</span>
+            <span class="row-tag ${post.isShort ? 'short-dot' : ''}">${post.isShort ? '短记' : esc(post.category)}</span>
+          </div>
+          <p class="row-excerpt">${esc(post.excerpt)}</p>
+        </div>
+        <div class="row-meta">
+          <span class="row-min">${post.isShort ? `${post.charCount} 字` : `${post.readMin} min`}</span>
+          <time datetime="${post.date}">${post.date}</time>
+        </div>
+      </a>`).join('')}
+    </div>
+  </section>
+`;
+writeBoth('writing.html', renderShell({
+  pageType: 'writing',
+  title: '全部文章 — 王耀祖',
+  description: '王耀祖的全部技术笔记、代码片段与生活随想',
+  canonical: '/writing.html',
+  body: writingBody
+}));
+
 // 2. Individual Post Pages
 posts.forEach((post, index) => {
   const prev = posts[index + 1];
@@ -363,6 +425,13 @@ posts.forEach((post, index) => {
         <h1 class="article-h1" id="articleH1">${esc(post.title)}</h1>
       </header>
       <div class="prose" id="readerProse">${post.html}</div>
+      <aside class="post-mascot" id="postMascot" aria-label="天线小人伴读">
+        <button type="button" class="post-mascot-bubble" id="postMascotBubble" title="点击复制这句话" hidden>
+          <p class="pm-text" id="postMascotText"></p>
+          <div class="pm-foot"><span class="pm-src" id="postMascotSrc"></span><span class="slip-seal" id="postMascotSeal">句</span></div>
+        </button>
+        <button type="button" class="post-mascot-btn" id="postMascotBtn" aria-label="戳一下天线小人抽一句">${renderMascotSvg('post-mascot-svg')}</button>
+      </aside>
       <section class="discussion-section" id="comments" aria-label="点赞与评论">
         <div class="discussion-head">
           <h2 class="discussion-title">${ICONS.message}<span>点赞与评论</span></h2>
@@ -408,8 +477,8 @@ const groups = posts.reduce((acc, post) => { (acc[post.rawTag] ??= []).push(post
 const tagsBody = `
   ${renderTopHeader()}
   <div class="page-header">
-    <h2>文章归档与索引</h2>
-    <p>自 2022 年底以来留存的全部 ${posts.length} 篇笔记、代码片段与生活随想。</p>
+    <h2>归档</h2>
+    <p>${Object.keys(groups).length} 个标签 · ${posts.length} 篇</p>
   </div>
   ${Object.entries(groups).map(([tag, list]) => `
     <section class="archive-group">

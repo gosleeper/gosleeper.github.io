@@ -15,12 +15,13 @@
   const themeTip = document.getElementById('themeTip');
 
   const EMAIL = 'kekun4txzs@163.com';
-  const PROJECTS = [
-    { name: 'Song Psyche · 曲解', tech: 'AI · NLP · Web 体验', year: '2025', desc: '从歌单与歌词情绪切入的听歌品味分析小产品，把自然语言处理做成普通人打开就能玩的网页体验。', url: 'https://gosleeper.github.io/song-psyche/' },
-    { name: 'InfiniteChat', tech: 'Java · Docker · 实时通信', year: '2025', desc: '围绕消息投递、联系人关系、动态流与实时会话拆分的后端通信系统实验。', url: 'https://github.com/gosleeper/InfiniteChat-ai' },
-    { name: 'Traffic Forecast', tech: '数据工程 · 时空预测', year: '2026', desc: '面向干线高速公路的交通流与事故影响范围、时长预测系统，专注可验证的特征链路与工程落地。', url: 'https://github.com/gosleeper' },
-    { name: 'AI Tool Radar', tech: 'Next.js · SQLite · 个人工具', year: '2026', desc: '根据个人偏好检索、打分并归档 GitHub 新兴 AI 工具的每日发现雷达。', url: 'https://github.com/gosleeper' }
-  ];
+  const PROJECTS = Array.isArray(window.ATELIER_PROJECTS) ? window.ATELIER_PROJECTS : [];
+  const isApplePlatform = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+  const shortcutLabel = isApplePlatform ? '⌘K' : 'Ctrl K';
+  const cmdKbdHint = document.getElementById('cmdKbdHint');
+  if (cmdKbdHint) cmdKbdHint.textContent = shortcutLabel;
+  const dockCmdTip = document.querySelector('#dockCmd .dock-tooltip');
+  if (dockCmdTip) dockCmdTip.textContent = `命令盘 ${shortcutLabel}`;
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -136,6 +137,27 @@
       osc.connect(g).connect(audioCtx.destination);
       osc.start(now);
       osc.stop(now + 0.2);
+    } catch (_) {}
+  }
+
+  function playMascotBoing(special = false) {
+    if (!state.sound) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(special ? 420 : 340, now);
+      osc.frequency.exponentialRampToValueAtTime(special ? 860 : 660, now + 0.095);
+      osc.frequency.exponentialRampToValueAtTime(special ? 640 : 480, now + 0.19);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.042, now + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.23);
+      osc.connect(g).connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.24);
     } catch (_) {}
   }
 
@@ -1235,7 +1257,7 @@
 
     if (e.target === document.body || e.target === document.documentElement) {
       plantBranchAt(e.clientX, e.clientY);
-    } else if (!e.target.closest('button, a, input, textarea, summary, .dock, .cmd-modal, .note-card, .writing-row, .outline-popover, .discussion-section')) {
+    } else if (!e.target.closest('button, a, input, textarea, summary, .dock, .cmd-modal, .note-card, .writing-row, .outline-popover, .discussion-section, .mascot-tile, .post-mascot')) {
       triggerPaperClick(e.clientX, e.clientY);
     }
   });
@@ -1356,10 +1378,12 @@
   const stackCounter = document.getElementById('stackCounter');
   if (stackStage && stackCounter && shortNotes.length) {
     const shortMap = Object.fromEntries(shortNotes.map(p => [p.id, p]));
+    const initialOrder = shortNotes.map(p => p.id);
 
     function renderStack() {
       const total = state.stackOrder.length;
-      stackCounter.textContent = `1 / ${total}`;
+      const curNum = Math.max(1, initialOrder.indexOf(state.stackOrder[0]) + 1);
+      stackCounter.textContent = `${curNum} / ${total}`;
       const ordered = [...state.stackOrder].reverse();
       stackStage.innerHTML = ordered.map((id, revIdx) => {
         const pos = ordered.length - 1 - revIdx;
@@ -1379,7 +1403,6 @@
               <p class="note-card-text">${esc(p.plainText)}</p>
             </div>
             <div class="note-card-foot">
-              <span style="font-size:11px;color:var(--ink-3)">拽走换下一张</span>
               <a class="note-open-btn" href="${esc(p.url)}" data-read-card="${esc(p.id)}">看全文 ${ICONS.arrowUpRight}</a>
             </div>
           </div>
@@ -1457,64 +1480,668 @@
     renderStack();
   }
 
-  const keycapBtn = document.getElementById('keycapBtn');
-  const keycapCount = document.getElementById('keycapCount');
-  const sparkLayer = document.getElementById('sparkLayer');
-  if (keycapBtn && keycapCount) {
-    keycapCount.textContent = String(state.clicks);
-    const ks = { v: -2, vel: 0 };
-    let kTarget = -2, kRaf = null;
+  // ========================================
+  // 6B. LIVING MONOCHROME MASCOT & QUOTES (HOME + POSTS)
+  // ========================================
+  const quoteBundle = window.ATELIER_QUOTES || {};
+  const QUOTES = Array.isArray(quoteBundle.quotes) && quoteBundle.quotes.length
+    ? quoteBundle.quotes
+    : [{ type: 'lit', text: '世间所有的相遇，都是久别重逢。', source: '《一代宗师》' }];
 
-    function animateKeycap() {
-      const going = stepSpring(ks, kTarget, 520, 22);
-      keycapBtn.style.transform = `translateY(${ks.v.toFixed(2)}px)`;
-      const shadowDepth = Math.max(0, 4 - (ks.v + 2));
-      keycapBtn.style.boxShadow = `0 0 0 1px var(--ring-strong), 0 ${shadowDepth.toFixed(1)}px 0 var(--ink-4), 0 ${(shadowDepth + 3).toFixed(1)}px 12px rgba(20,20,19,0.12)`;
-      if (going) kRaf = requestAnimationFrame(animateKeycap);
-      else kRaf = null;
+  const HIDDEN_QUOTES = Array.isArray(quoteBundle.hidden) && quoteBundle.hidden.length
+    ? quoteBundle.hidden
+    : [{ type: 'hidden', text: '把慢下来的这半秒，留给窗外和自己。', source: '珍藏签' }];
+
+  const MILESTONE_QUOTES = Array.isArray(quoteBundle.milestones) && quoteBundle.milestones.length
+    ? quoteBundle.milestones
+    : [{ type: 'milestone', text: '第 {n} 下了，手指头还好吗？', source: '@gosleeper' }];
+  const nextMilestoneDeck = createQuoteDeck(MILESTONE_QUOTES);
+
+  function createQuoteDeck(pool) {
+    let bag = [];
+    let last = null;
+    return function nextQuote() {
+      if (!bag.length) {
+        bag = pool.slice();
+        for (let i = bag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+        if (last && bag[bag.length - 1] === last && bag.length > 1) {
+          bag.unshift(bag.pop());
+        }
+      }
+      last = bag.pop();
+      return last;
+    };
+  }
+
+  function createHitokotoBuffer() {
+    const ENDPOINT = 'https://v1.hitokoto.cn/?c=d&c=h&c=i&c=k&max_length=24&encode=json';
+    const CACHE_KEY = 'craft_hitokoto_cache';
+    const SEEN_KEY = 'craft_hitokoto_seen';
+    const TTL_MS = 30 * 60 * 1000;
+    const TARGET_SIZE = 6;
+    const MAX_SEEN = 200;
+
+    let seenHistory = [];
+    try {
+      const savedSeen = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
+      if (Array.isArray(savedSeen)) {
+        seenHistory = savedSeen.filter(t => typeof t === 'string' && t.length > 0).slice(-MAX_SEEN);
+      }
+    } catch (_) {}
+
+    const seen = new Set([...QUOTES.map(q => q.text), ...seenHistory]);
+    const queue = [];
+    let inFlight = false;
+    let lastFetchTs = 0;
+
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+      if (cached && Array.isArray(cached.items) && Date.now() - (cached.ts || 0) < TTL_MS) {
+        cached.items.forEach(item => {
+          if (item && item.text && !seen.has(item.text)) {
+            seen.add(item.text);
+            queue.push(item);
+          }
+        });
+      }
+    } catch (_) {}
+
+    function persistCache() {
+      try {
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items: queue }));
+      } catch (_) {}
     }
 
-    function emitSparks(count) {
-      if (!sparkLayer) return;
-      for (let i = 0; i < count; i++) {
-        const dot = document.createElement('span');
-        dot.className = 'spark-dot';
-        dot.style.background = i % 2 === 0 ? 'var(--accent)' : 'var(--ink)';
-        sparkLayer.appendChild(dot);
-        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4 - 0.2);
-        const dist = 28 + Math.random() * 24;
-        const tx = Math.cos(angle) * dist;
-        const ty = Math.sin(angle) * dist;
-        dot.animate([
-          { transform: 'translate(-50%, -50%) scale(1)', opacity: 0.9 },
-          { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0)`, opacity: 0 }
-        ], { duration: 480, easing: 'cubic-bezier(0.22,1,0.36,1)' }).onfinish = () => dot.remove();
+    function recordSeen(text) {
+      if (!text) return;
+      seen.add(text);
+      if (seenHistory[seenHistory.length - 1] !== text) {
+        seenHistory.push(text);
+        if (seenHistory.length > MAX_SEEN) seenHistory = seenHistory.slice(-MAX_SEEN);
+        try {
+          localStorage.setItem(SEEN_KEY, JSON.stringify(seenHistory));
+        } catch (_) {}
       }
     }
 
-    keycapBtn.addEventListener('pointerdown', () => {
-      playTick(1650, 0.075);
-      kTarget = 2;
-      if (!kRaf) kRaf = requestAnimationFrame(animateKeycap);
-    });
-    const releaseKey = (commit) => {
-      kTarget = -2;
-      if (!kRaf) kRaf = requestAnimationFrame(animateKeycap);
-      if (commit) {
-        playTick(1120, 0.045);
-        state.clicks += 1;
-        localStorage.setItem('craft_clicks', String(state.clicks));
-        keycapCount.textContent = String(state.clicks);
-        if (state.clicks % 5 === 0) emitSparks(state.clicks % 10 === 0 ? 10 : 6);
+    function formatSource(data) {
+      const from = String(data.from || '').trim();
+      const who = String(data.from_who || '').trim();
+      if (from && who && from.length + who.length <= 14) return `${who}《${from}》`;
+      if (from) return `《${from}》`;
+      if (who) return who;
+      return '一言';
+    }
+
+    async function fetchOne() {
+      if (inFlight || queue.length >= TARGET_SIZE) return;
+      const now = Date.now();
+      if (now - lastFetchTs < 1200) return;
+      inFlight = true;
+      lastFetchTs = now;
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
+      try {
+        const res = await fetch(ENDPOINT, { signal: ctrl?.signal, mode: 'cors' });
+        if (res.ok) {
+          const data = await res.json();
+          const text = String(data?.hitokoto || '').replace(/\s+/g, ' ').trim();
+          if (text.length >= 6 && text.length <= 24 && !/https?:\/\//i.test(text) && !seen.has(text)) {
+            seen.add(text);
+            queue.push({ type: 'lit', text, source: formatSource(data) });
+            persistCache();
+          }
+        }
+      } catch (_) {
+        // Silent offline / rate-limit fallback to local quote pool
+      } finally {
+        if (timer) clearTimeout(timer);
+        inFlight = false;
+      }
+      if (queue.length < TARGET_SIZE) {
+        setTimeout(() => { fetchOne(); }, 1200);
+      }
+    }
+
+    return {
+      warmup() {
+        if (queue.length < TARGET_SIZE) {
+          setTimeout(() => { fetchOne(); }, 800);
+        }
+      },
+      take() {
+        const item = queue.shift() || null;
+        if (item) {
+          recordSeen(item.text);
+          persistCache();
+        }
+        if (queue.length < 3) fetchOne();
+        return item;
       }
     };
-    keycapBtn.addEventListener('pointerup', () => releaseKey(true));
-    keycapBtn.addEventListener('pointerleave', () => { if (kTarget === 2) releaseKey(false); });
-    keycapBtn.addEventListener('keydown', e => {
+  }
+
+  function createBlendedDeck(localPool, hitokotoBuf) {
+    const localNext = createQuoteDeck(localPool);
+    return function nextBlended() {
+      if (hitokotoBuf && Math.random() < 0.5) {
+        const online = hitokotoBuf.take();
+        if (online) return online;
+      }
+      return localNext();
+    };
+  }
+
+  const hitokotoBuf = (pageType === 'home' || pageType === 'post') ? createHitokotoBuffer() : null;
+  if (hitokotoBuf) hitokotoBuf.warmup();
+
+  function stampFor(q) {
+    if (q.stamp) return q.stamp;
+    if (q.type === 'hidden') return '藏';
+    if (q.type === 'milestone') return '拾';
+    return q.type === 'self' ? '记' : '句';
+  }
+
+  function isBeijingLateNight() {
+    try {
+      const hh = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Shanghai', hour: 'numeric', hour12: false }).format(new Date()));
+      return hh >= 0 && hh < 6;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function pulseMarginBranches(el, strong = false) {
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    burstClickBlossoms(cx, cy);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) {
+      if (shockwaves.length >= 4) shockwaves.shift();
+      shockwaves.push({
+        x: cx,
+        y: cy,
+        radius: 16,
+        maxRadius: Math.hypot(viewW, viewH) * (strong ? 0.82 : 0.62),
+        speed: strong ? 720 : 580,
+        alpha: strong ? 0.34 : 0.22
+      });
+    }
+    ensureBotanicalLoop();
+  }
+
+  function emitTileRipple(tileEl, x = '50%', y = '72%') {
+    if (!tileEl) return;
+    const ring = document.createElement('span');
+    ring.className = 'mascot-ripple';
+    ring.style.left = x;
+    ring.style.top = y;
+    ring.style.width = '18px';
+    ring.style.height = '18px';
+    tileEl.appendChild(ring);
+    ring.animate([
+      { transform: 'translate(-50%, -50%) scale(0.4)', opacity: 0.45 },
+      { transform: 'translate(-50%, -50%) scale(15)', opacity: 0 }
+    ], { duration: 760, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => ring.remove();
+  }
+
+  function pushSlipQuote(winEl, q) {
+    const viewport = winEl.querySelector('.slip-viewport');
+    const textEl = winEl.querySelector('.slip-text');
+    const srcEl = winEl.querySelector('.slip-src');
+    const sealEl = winEl.querySelector('.slip-seal');
+    if (textEl && textEl.textContent && viewport) {
+      const ghost = document.createElement('p');
+      ghost.className = 'slip-ghost';
+      ghost.textContent = textEl.textContent;
+      viewport.appendChild(ghost);
+      ghost.animate([
+        { transform: 'translateY(-50%)', opacity: 0.95 },
+        { transform: 'translateY(calc(-50% - 18px))', opacity: 0 }
+      ], { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => ghost.remove();
+    }
+    if (textEl) {
+      textEl.textContent = q.text;
+      textEl.animate([
+        { transform: 'translateY(16px)', opacity: 0 },
+        { transform: 'translateY(0)', opacity: 1 }
+      ], { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    }
+    if (srcEl) srcEl.textContent = `—— ${q.source}`;
+    if (sealEl) {
+      sealEl.textContent = stampFor(q);
+      sealEl.classList.toggle('is-hidden-egg', q.type === 'hidden' || Boolean(q.highlightSeal));
+      sealEl.animate([
+        { transform: 'scale(1.4) rotate(-14deg)' },
+        { transform: 'scale(1) rotate(0deg)' }
+      ], { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    }
+  }
+
+  const MASCOT_EXPR = {
+    calm: '<g class="m-eyes"><circle cx="38" cy="40" r="2.3" fill="currentColor"/><circle cx="62" cy="40" r="2.3" fill="currentColor"/></g><path d="M41 51 Q50 56 59 51" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+    happy: '<path d="M34 40 Q38 35 42 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M58 40 Q62 35 66 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M39 50 Q50 58 61 50" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+    curious: '<g class="m-eyes"><circle cx="38" cy="40" r="2.8" fill="currentColor"/><circle cx="62" cy="39.5" r="2.2" fill="currentColor"/></g><circle cx="50" cy="52" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/>',
+    star: '<path d="M38 35 L39.5 39 L43.5 40 L39.5 41 L38 45 L36.5 41 L32.5 40 L36.5 39 Z" fill="currentColor"/><path d="M62 35 L63.5 39 L67.5 40 L63.5 41 L62 45 L60.5 41 L56.5 40 L60.5 39 Z" fill="currentColor"/><path d="M40 50 Q50 57 60 50" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+    dizzy: '<path d="M35 37 L41 43 M41 37 L35 43" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M59 37 L65 43 M65 37 L59 43" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M41 53 Q45.5 49 50 53 T59 53" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>',
+    sleepy: '<path d="M34 40.5 Q38 43 42 40.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M58 40.5 Q62 43 66 40.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M45 52 Q50 50.5 55 52" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>',
+    charge: '<path d="M34 38 L42 41 L34 43" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 38 L58 41 L66 43" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 52 L56 52" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>'
+  };
+  const MASCOT_COMBO = ['calm', 'happy', 'curious', 'star'];
+
+  function createLivingMascot(svgEl) {
+    const ant = svgEl.querySelector('.m-antenna');
+    const face = svgEl.querySelector('.m-face');
+    const waves = Array.from(svgEl.querySelectorAll('.m-wave'));
+    const ang = { v: 0, vel: 0 };
+    let eyeX = 0, eyeY = 0;
+    let sleeping = isBeijingLateNight();
+    let curExpr = sleeping ? 'sleepy' : 'calm';
+    let combo = 0;
+    let lastPoke = 0;
+    let resetTimer = null;
+
+    function setExpr(name) {
+      curExpr = name;
+      face.innerHTML = MASCOT_EXPR[name];
+      svgEl.classList.toggle('is-sleeping', name === 'sleepy');
+    }
+    setExpr(curExpr);
+
+    function emitWaves(big = false) {
+      waves.forEach((w, idx) => {
+        w.animate?.([
+          { opacity: 0.85, transform: 'scale(0.8)' },
+          { opacity: 0, transform: `scale(${big ? 1.55 : 1.28})` }
+        ], { duration: big ? 480 : 340, delay: idx * 75, easing: 'cubic-bezier(0.22,1,0.36,1)' });
+      });
+    }
+
+    function tickLoop() {
+      const rect = svgEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const hasPtr = mouseX > -9000;
+      const dx = hasPtr ? mouseX - cx : 0;
+      const dy = hasPtr ? mouseY - cy : 0;
+      const near = hasPtr && Math.hypot(dx, dy) < 170 ? Math.max(-6, Math.min(6, dx * 0.035)) : 0;
+      const breeze = Math.sin(performance.now() * 0.0022) * 2.2 + near;
+      stepSpring(ang, breeze, 250, 11);
+      if (ant) ant.style.transform = `rotate(${ang.v.toFixed(2)}deg)`;
+
+      const eyes = face.querySelector('.m-eyes');
+      if (eyes) {
+        const tx = hasPtr ? Math.max(-2.6, Math.min(2.6, dx * 0.012)) : 0;
+        const ty = hasPtr ? Math.max(-1.8, Math.min(1.8, dy * 0.01)) : 0;
+        eyeX += (tx - eyeX) * 0.16;
+        eyeY += (ty - eyeY) * 0.16;
+        eyes.setAttribute('transform', `translate(${eyeX.toFixed(2)}, ${eyeY.toFixed(2)})`);
+      }
+      requestAnimationFrame(tickLoop);
+    }
+    requestAnimationFrame(tickLoop);
+
+    setInterval(() => {
+      if (!sleeping && curExpr === 'calm' && !svgEl.classList.contains('is-charging')) {
+        face.innerHTML = MASCOT_EXPR.sleepy;
+        setTimeout(() => {
+          if (curExpr === 'calm' && !svgEl.classList.contains('is-charging')) {
+            face.innerHTML = MASCOT_EXPR.calm;
+          }
+        }, 135);
+      }
+    }, 4300);
+
+    return {
+      isSleeping: () => sleeping,
+      wakeUp() {
+        sleeping = false;
+        setExpr('curious');
+        ang.vel += 280;
+        emitWaves(false);
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => setExpr('calm'), 2200);
+      },
+      setCharging(on) {
+        svgEl.classList.toggle('is-charging', on);
+        if (on) {
+          face.innerHTML = MASCOT_EXPR.charge;
+          emitWaves(true);
+        } else {
+          setExpr(curExpr === 'sleepy' ? 'calm' : curExpr);
+        }
+      },
+      react({ milestone = false, hiddenEgg = false } = {}) {
+        sleeping = false;
+        const now = performance.now();
+        combo = now - lastPoke < 1200 ? combo + 1 : 1;
+        lastPoke = now;
+        svgEl.animate?.([
+          { transform: 'scale(1, 1)' },
+          { transform: 'scale(1.1, 0.86)', offset: 0.22 },
+          { transform: 'scale(0.94, 1.07)', offset: 0.56 },
+          { transform: 'scale(1, 1)' }
+        ], { duration: 360, easing: 'cubic-bezier(0.22,1,0.36,1)' });
+        ang.vel += (Math.random() < 0.5 ? -1 : 1) * (hiddenEgg || milestone ? 420 : 290);
+        emitWaves(hiddenEgg || milestone);
+        clearTimeout(resetTimer);
+        if (hiddenEgg || milestone) {
+          setExpr('star');
+          resetTimer = setTimeout(() => setExpr('calm'), 2200);
+        } else if (combo >= 8) {
+          setExpr('dizzy');
+          combo = 0;
+          resetTimer = setTimeout(() => setExpr('calm'), 1800);
+          return true;
+        } else {
+          setExpr(MASCOT_COMBO[Math.min(combo, MASCOT_COMBO.length - 1)]);
+          resetTimer = setTimeout(() => setExpr('calm'), 1600);
+        }
+        return false;
+      },
+      flashStar() {
+        sleeping = false;
+        setExpr('star');
+        ang.vel += 180;
+        emitWaves(false);
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => setExpr('calm'), 1100);
+      },
+      somersault() {
+        sleeping = false;
+        setExpr('star');
+        ang.vel += 520;
+        emitWaves(true);
+        svgEl.animate?.([
+          { transform: 'translateY(0) rotate(0deg) scale(1, 1)' },
+          { transform: 'translateY(-16px) rotate(190deg) scale(0.95, 1.05)', offset: 0.42 },
+          { transform: 'translateY(-4px) rotate(360deg) scale(1, 1)', offset: 0.78 },
+          { transform: 'translateY(0) rotate(360deg) scale(1.12, 0.88)', offset: 0.89 },
+          { transform: 'translateY(0) rotate(360deg) scale(1, 1)' }
+        ], { duration: 640, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => setExpr('calm'), 2200);
+      },
+      headTilt() {
+        sleeping = false;
+        setExpr('happy');
+        ang.vel -= 380;
+        emitWaves(true);
+        svgEl.animate?.([
+          { transform: 'rotate(0deg)' },
+          { transform: 'rotate(-13deg)', offset: 0.25 },
+          { transform: 'rotate(11deg)', offset: 0.56 },
+          { transform: 'rotate(-6deg)', offset: 0.8 },
+          { transform: 'rotate(0deg)' }
+        ], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => setExpr('calm'), 2000);
+      }
+    };
+  }
+
+  function runMilestoneSurprise({ cnt, mascotCtrl, anchorEl, tileEl, allowPageFx, nextMain, nextHidden }) {
+    const mode = Math.floor(cnt / 10) % 5;
+    if (tileEl) emitTileRipple(tileEl, '50%', '72%');
+
+    if (mode === 0) {
+      mascotCtrl.somersault();
+      playChime(true);
+      pulseMarginBranches(anchorEl, true);
+      showToast(`第 ${cnt} 下 · 给你翻了个跟头`);
+      return { ...nextMain(), stamp: '拾', highlightSeal: true };
+    }
+    if (mode === 1) {
+      if (allowPageFx) {
+        mascotCtrl.headTilt();
+        advanceSeason(true);
+        showToast(`第 ${cnt} 下 · 吹来下一季的风`);
+      } else {
+        mascotCtrl.somersault();
+        playChime(true);
+        pulseMarginBranches(anchorEl, true);
+      }
+      return { ...nextMain(), stamp: '季', highlightSeal: true };
+    }
+    if (mode === 2) {
+      mascotCtrl.react({ milestone: true });
+      const rect = anchorEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      [0, 120, 240].forEach((d, idx) => {
+        setTimeout(() => {
+          burstClickBlossoms(cx + (idx - 1) * 46, cy - idx * 14);
+          ensureBotanicalLoop();
+        }, d);
+      });
+      playChime(true);
+      showToast(`第 ${cnt} 下 · 掉出一张珍藏签`);
+      return nextHidden();
+    }
+    if (mode === 3) {
+      mascotCtrl.headTilt();
+      playMascotBoing(true);
+      pulseMarginBranches(anchorEl, false);
+      const raw = nextMilestoneDeck();
+      return { ...raw, text: raw.text.replace(/\{n\}/g, String(cnt)), stamp: '拾', highlightSeal: true };
+    }
+
+    if (allowPageFx && viewW >= 900) {
+      mascotCtrl.react({ milestone: true });
+      const onLeft = Math.random() < 0.5;
+      const bounds = getReadingBounds();
+      const tx = onLeft ? Math.max(24, bounds.left * 0.45) : Math.min(viewW - 24, bounds.right + (viewW - bounds.right) * 0.55);
+      const ty = viewH * (0.25 + Math.random() * 0.45);
+      plantBranchAt(tx, ty);
+      showToast(`第 ${cnt} 下 · 页边悄悄长了一枝`);
+    } else {
+      mascotCtrl.somersault();
+      playChime(true);
+      pulseMarginBranches(anchorEl, true);
+    }
+    return { ...nextMain(), stamp: '枝', highlightSeal: true };
+  }
+
+  function wirePressAndHold(targetEl, { onShortTap, onHoldStart, onLongRelease, onCancel }) {
+    let down = false;
+    let holdFired = false;
+    let holdTimer = null;
+    let prepTimer = null;
+
+    const cleanup = () => {
+      clearTimeout(holdTimer);
+      clearTimeout(prepTimer);
+    };
+
+    targetEl.addEventListener('pointerdown', e => {
+      if (e.button && e.button !== 0) return;
+      down = true;
+      holdFired = false;
+      prepTimer = setTimeout(() => {
+        if (down) onHoldStart?.();
+      }, 150);
+      holdTimer = setTimeout(() => {
+        holdFired = true;
+      }, 480);
+    });
+
+    const release = commit => {
+      if (!down) return;
+      down = false;
+      cleanup();
+      if (!commit) { onCancel?.(); return; }
+      if (holdFired) onLongRelease?.();
+      else onShortTap?.();
+    };
+
+    targetEl.addEventListener('pointerup', () => release(true));
+    targetEl.addEventListener('pointerleave', () => { if (down) release(false); });
+    targetEl.addEventListener('pointercancel', () => release(false));
+    targetEl.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        releaseKey(true);
+        onShortTap?.();
       }
+    });
+  }
+
+  function bumpGlobalClicks() {
+    state.clicks += 1;
+    localStorage.setItem('craft_clicks', String(state.clicks));
+    const el = document.getElementById('mascotCount');
+    if (el) el.textContent = String(state.clicks);
+    return state.clicks;
+  }
+
+  // Home Tile 3 (Scheme 2 Pro)
+  const mascotTile = document.getElementById('mascotTile');
+  const mascotSlip = document.getElementById('mascotSlip');
+  const mascotBtn = document.getElementById('mascotBtn');
+  const mascotCount = document.getElementById('mascotCount');
+  if (mascotTile && mascotSlip && mascotBtn && mascotCount) {
+    const nextMain = createBlendedDeck(QUOTES, hitokotoBuf);
+    const nextHidden = createQuoteDeck(HIDDEN_QUOTES);
+    let currentQuote = nextMain();
+    pushSlipQuote(mascotSlip, currentQuote);
+    mascotCount.textContent = String(state.clicks);
+
+    const homeMascot = createLivingMascot(mascotBtn.querySelector('.mascot-svg'));
+
+    mascotSlip.addEventListener('click', () => {
+      playTick(1350);
+      navigator.clipboard?.writeText(`${currentQuote.text} —— ${currentQuote.source}`);
+      homeMascot.flashStar();
+      showToast('已复制这句话');
+    });
+
+    function triggerHome(isLong) {
+      const cnt = bumpGlobalClicks();
+      if (homeMascot.isSleeping() && !isLong) {
+        homeMascot.wakeUp();
+        currentQuote = { type: 'self', text: '嗯？这么晚还没睡呀，我刚打个盹…', source: '@gosleeper' };
+        pushSlipQuote(mascotSlip, currentQuote);
+        playMascotBoing(false);
+        pulseMarginBranches(mascotBtn, false);
+        return;
+      }
+      const milestone = cnt % 10 === 0 && !isLong;
+      if (milestone) {
+        currentQuote = runMilestoneSurprise({
+          cnt,
+          mascotCtrl: homeMascot,
+          anchorEl: mascotBtn,
+          tileEl: mascotTile,
+          allowPageFx: true,
+          nextMain,
+          nextHidden
+        });
+        pushSlipQuote(mascotSlip, currentQuote);
+        return;
+      }
+      const dizzy = homeMascot.react({ milestone: false, hiddenEgg: isLong });
+      if (isLong) currentQuote = nextHidden();
+      else if (dizzy) currentQuote = { type: 'self', text: '别连戳啦，头顶天线都要打结了…', source: '@gosleeper' };
+      else currentQuote = nextMain();
+
+      pushSlipQuote(mascotSlip, currentQuote);
+      emitTileRipple(mascotTile, '50%', '72%');
+      pulseMarginBranches(mascotBtn, isLong);
+      playMascotBoing(isLong);
+    }
+
+    wirePressAndHold(mascotBtn, {
+      onHoldStart: () => homeMascot.setCharging(true),
+      onShortTap: () => { homeMascot.setCharging(false); triggerHome(false); },
+      onLongRelease: () => { homeMascot.setCharging(false); triggerHome(true); },
+      onCancel: () => homeMascot.setCharging(false)
+    });
+  }
+
+  // Article Companion Mascot (all post pages)
+  const postMascot = document.getElementById('postMascot');
+  const postMascotBtn = document.getElementById('postMascotBtn');
+  const postMascotBubble = document.getElementById('postMascotBubble');
+  if (postMascot && postMascotBtn && postMascotBubble) {
+    const nextPostMain = createBlendedDeck(QUOTES, hitokotoBuf);
+    const nextPostHidden = createQuoteDeck(HIDDEN_QUOTES);
+    const pmText = document.getElementById('postMascotText');
+    const pmSrc = document.getElementById('postMascotSrc');
+    const pmSeal = document.getElementById('postMascotSeal');
+    const postMascotCtrl = createLivingMascot(postMascotBtn.querySelector('.mascot-svg'));
+    let curPostQuote = nextPostMain();
+    let hideBubbleTimer = null;
+
+    function showPostBubble(q) {
+      curPostQuote = q;
+      if (pmText) pmText.textContent = q.text;
+      if (pmSrc) pmSrc.textContent = `—— ${q.source}`;
+      if (pmSeal) {
+        pmSeal.textContent = stampFor(q);
+        pmSeal.classList.toggle('is-hidden-egg', q.type === 'hidden' || Boolean(q.highlightSeal));
+      }
+      postMascotBubble.hidden = false;
+      requestAnimationFrame(() => postMascotBubble.classList.add('open'));
+      clearTimeout(hideBubbleTimer);
+      hideBubbleTimer = setTimeout(() => {
+        postMascotBubble.classList.remove('open');
+        setTimeout(() => {
+          if (!postMascotBubble.classList.contains('open')) postMascotBubble.hidden = true;
+        }, 260);
+      }, 4600);
+    }
+
+    postMascotBubble.addEventListener('mouseenter', () => clearTimeout(hideBubbleTimer));
+    postMascotBubble.addEventListener('click', () => {
+      playTick(1350);
+      navigator.clipboard?.writeText(`${curPostQuote.text} —— ${curPostQuote.source}`);
+      postMascotCtrl.flashStar();
+      showToast('已复制这句话');
+    });
+
+    function triggerPost(isLong) {
+      const cnt = bumpGlobalClicks();
+      if (postMascotCtrl.isSleeping() && !isLong) {
+        postMascotCtrl.wakeUp();
+        showPostBubble({ type: 'self', text: '嗯？这么晚还没睡呀，我陪你继续看…', source: '@gosleeper' });
+        playMascotBoing(false);
+        pulseMarginBranches(postMascotBtn, false);
+        return;
+      }
+      const milestone = cnt % 10 === 0 && !isLong;
+      if (milestone) {
+        const q = runMilestoneSurprise({
+          cnt,
+          mascotCtrl: postMascotCtrl,
+          anchorEl: postMascotBtn,
+          tileEl: null,
+          allowPageFx: false,
+          nextMain: nextPostMain,
+          nextHidden: nextPostHidden
+        });
+        showPostBubble(q);
+        return;
+      }
+      const dizzy = postMascotCtrl.react({ milestone: false, hiddenEgg: isLong });
+      const q = isLong
+        ? nextPostHidden()
+        : dizzy
+          ? { type: 'self', text: '别连戳啦，先专心看文章吧…', source: '@gosleeper' }
+          : nextPostMain();
+      showPostBubble(q);
+      pulseMarginBranches(postMascotBtn, isLong);
+      playMascotBoing(isLong);
+    }
+
+    wirePressAndHold(postMascotBtn, {
+      onHoldStart: () => postMascotCtrl.setCharging(true),
+      onShortTap: () => { postMascotCtrl.setCharging(false); triggerPost(false); },
+      onLongRelease: () => { postMascotCtrl.setCharging(false); triggerPost(true); },
+      onCancel: () => postMascotCtrl.setCharging(false)
     });
   }
 

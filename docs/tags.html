@@ -35,14 +35,14 @@
         </svg>
         <span id="seasonLabel">春 · 早樱</span>
       </button>
-      <button type="button" class="cmd-trigger" id="openCmdTop"><span>搜索 / 指令</span><kbd>⌘K</kbd></button>
+      <button type="button" class="cmd-trigger" id="openCmdTop"><span>搜索</span><kbd id="cmdKbdHint">⌘K</kbd></button>
     </div>
   </div>
   <p class="hero-bio">写<strong>后端、AI 与交通数据工程</strong>，也随手做一些自己想长期用的小工具。这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。</p>
 </header>
   <div class="page-header">
-    <h2>文章归档与索引</h2>
-    <p>自 2022 年底以来留存的全部 9 篇笔记、代码片段与生活随想。</p>
+    <h2>归档</h2>
+    <p>5 个标签 · 9 篇</p>
   </div>
 
     <section class="archive-group">
@@ -86,6 +86,7 @@
       <span style="display:inline-flex;gap:14px;align-items:center;flex-wrap:wrap">
         <button type="button" id="seasonFlowBtn">岁时：流转中</button>
         <button type="button" id="regrowBtn">重画枝丫</button>
+        <a href="/writing.html">文章</a>
         <a href="/tags.html">归档索引</a>
         <a href="/rss.xml">RSS</a>
         <a href="https://github.com/gosleeper" target="_blank" rel="noopener">GitHub</a>
@@ -98,7 +99,7 @@
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"/></svg>
     <span class="dock-tooltip">首页</span>
   </a>
-  <a class="dock-item " href="/#writing" aria-label="文章">
+  <a class="dock-item " href="/writing.html" aria-label="文章">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
     <span class="dock-tooltip">文章</span>
   </a>
@@ -135,6 +136,7 @@
     </div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>window.ATELIER_PROJECTS=[{"name":"Song Psyche · 曲解","tech":"AI · NLP · Web 体验","year":"2025","desc":"从歌单与歌词情绪切入的听歌品味分析小产品，把自然语言处理做成普通人打开就能玩的网页体验。","url":"https://gosleeper.github.io/song-psyche/"},{"name":"InfiniteChat","tech":"Java · Docker · 实时通信","year":"2025","desc":"围绕消息投递、联系人关系、动态流与实时会话拆分的后端通信系统实验。","url":"https://github.com/gosleeper/InfiniteChat-ai"},{"name":"Traffic Forecast","tech":"数据工程 · 时空预测","year":"2026","desc":"面向干线高速公路的交通流与事故影响范围、时长预测系统，专注可验证的特征链路与工程落地。","url":"https://github.com/gosleeper"},{"name":"AI Tool Radar","tech":"Next.js · SQLite · 个人工具","year":"2026","desc":"根据个人偏好检索、打分并归档 GitHub 新兴 AI 工具的每日发现雷达。","url":"https://github.com/gosleeper"}];</script>
   <script src="/assets/js/atelier.js" defer></script>
 </body>
 </html>
