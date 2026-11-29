@@ -1516,6 +1516,102 @@
     };
   }
 
+  function createHitokotoBuffer() {
+    const ENDPOINT = 'https://v1.hitokoto.cn/?c=d&c=h&c=i&c=k&max_length=24&encode=json';
+    const CACHE_KEY = 'craft_hitokoto_cache';
+    const TTL_MS = 30 * 60 * 1000;
+    const TARGET_SIZE = 4;
+    const seen = new Set(QUOTES.map(q => q.text));
+    const queue = [];
+    let inFlight = false;
+    let lastFetchTs = 0;
+
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+      if (cached && Array.isArray(cached.items) && Date.now() - (cached.ts || 0) < TTL_MS) {
+        cached.items.forEach(item => {
+          if (item && item.text && !seen.has(item.text)) {
+            seen.add(item.text);
+            queue.push(item);
+          }
+        });
+      }
+    } catch (_) {}
+
+    function persistCache() {
+      try {
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items: queue }));
+      } catch (_) {}
+    }
+
+    function formatSource(data) {
+      const from = String(data.from || '').trim();
+      const who = String(data.from_who || '').trim();
+      if (from && who && from.length + who.length <= 14) return `${who}《${from}》`;
+      if (from) return `《${from}》`;
+      if (who) return who;
+      return '一言';
+    }
+
+    async function fetchOne() {
+      if (inFlight || queue.length >= TARGET_SIZE) return;
+      const now = Date.now();
+      if (now - lastFetchTs < 1400) return;
+      inFlight = true;
+      lastFetchTs = now;
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
+      try {
+        const res = await fetch(ENDPOINT, { signal: ctrl?.signal, mode: 'cors' });
+        if (res.ok) {
+          const data = await res.json();
+          const text = String(data?.hitokoto || '').replace(/\s+/g, ' ').trim();
+          if (text.length >= 6 && text.length <= 24 && !/https?:\/\//i.test(text) && !seen.has(text)) {
+            seen.add(text);
+            queue.push({ type: 'lit', text, source: formatSource(data) });
+            persistCache();
+          }
+        }
+      } catch (_) {
+        // Silent offline / rate-limit fallback to local quote pool
+      } finally {
+        if (timer) clearTimeout(timer);
+        inFlight = false;
+      }
+      if (queue.length < TARGET_SIZE) {
+        setTimeout(() => { fetchOne(); }, 1500);
+      }
+    }
+
+    return {
+      warmup() {
+        if (queue.length < TARGET_SIZE) {
+          setTimeout(() => { fetchOne(); }, 900);
+        }
+      },
+      take() {
+        const item = queue.shift() || null;
+        if (item) persistCache();
+        if (queue.length < 2) fetchOne();
+        return item;
+      }
+    };
+  }
+
+  function createBlendedDeck(localPool, hitokotoBuf) {
+    const localNext = createQuoteDeck(localPool);
+    return function nextBlended() {
+      if (hitokotoBuf && Math.random() < 0.35) {
+        const online = hitokotoBuf.take();
+        if (online) return online;
+      }
+      return localNext();
+    };
+  }
+
+  const hitokotoBuf = (pageType === 'home' || pageType === 'post') ? createHitokotoBuffer() : null;
+  if (hitokotoBuf) hitokotoBuf.warmup();
+
   function stampFor(q) {
     if (q.stamp) return q.stamp;
     if (q.type === 'hidden') return '藏';
@@ -1882,7 +1978,7 @@
   const mascotBtn = document.getElementById('mascotBtn');
   const mascotCount = document.getElementById('mascotCount');
   if (mascotTile && mascotSlip && mascotBtn && mascotCount) {
-    const nextMain = createQuoteDeck(QUOTES);
+    const nextMain = createBlendedDeck(QUOTES, hitokotoBuf);
     const nextHidden = createQuoteDeck(HIDDEN_QUOTES);
     let currentQuote = nextMain();
     pushSlipQuote(mascotSlip, currentQuote);
@@ -1945,7 +2041,7 @@
   const postMascotBtn = document.getElementById('postMascotBtn');
   const postMascotBubble = document.getElementById('postMascotBubble');
   if (postMascot && postMascotBtn && postMascotBubble) {
-    const nextPostMain = createQuoteDeck(QUOTES);
+    const nextPostMain = createBlendedDeck(QUOTES, hitokotoBuf);
     const nextPostHidden = createQuoteDeck(HIDDEN_QUOTES);
     const pmText = document.getElementById('postMascotText');
     const pmSrc = document.getElementById('postMascotSrc');
