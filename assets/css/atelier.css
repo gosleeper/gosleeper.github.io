@@ -1794,10 +1794,14 @@ html.is-unlocking .lock-screen {
   justify-content: center;
   padding: 32px 20px;
   background: radial-gradient(circle at 50% 45%, var(--bg) 0%, var(--lock-veil) 48%, transparent 88%);
-  opacity: 1;
-  transform: translateY(0) scale(1);
+  opacity: var(--lock-pull-opacity, 1);
+  transform: translateY(var(--lock-pull-y, 0px)) scale(var(--lock-pull-scale, 1));
   filter: blur(0);
   transition: opacity 0.56s var(--ease-out), transform 0.62s var(--ease-out), filter 0.52s ease;
+}
+
+html.has-lock.is-pulling .lock-screen {
+  transition: opacity 0.14s ease-out, transform 0.14s ease-out;
 }
 
 html.is-unlocking .lock-screen {

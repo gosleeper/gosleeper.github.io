@@ -1390,11 +1390,31 @@
   const isLocked = () => Boolean(lockScreen) && document.documentElement.classList.contains('has-lock');
   let lockUnlocking = false;
   let unlockDoneTs = 0;
+  let relockDoneTs = 0;
+
+  function setLockPull(ratio) {
+    if (!lockScreen) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const p = Math.max(0, Math.min(1, ratio));
+    if (p <= 0 || reduced) {
+      document.documentElement.classList.remove('is-pulling');
+      lockScreen.style.removeProperty('--lock-pull-y');
+      lockScreen.style.removeProperty('--lock-pull-scale');
+      lockScreen.style.removeProperty('--lock-pull-opacity');
+      return;
+    }
+    const damped = 1 - Math.pow(1 - p, 2);
+    document.documentElement.classList.add('is-pulling');
+    lockScreen.style.setProperty('--lock-pull-y', `${(-damped * 26).toFixed(1)}px`);
+    lockScreen.style.setProperty('--lock-pull-scale', (1 - damped * 0.014).toFixed(4));
+    lockScreen.style.setProperty('--lock-pull-opacity', (1 - damped * 0.16).toFixed(3));
+  }
 
   function unlockBlog(afterUnlock) {
     if (!isLocked() || lockUnlocking) return;
     lockUnlocking = true;
     unlockDoneTs = performance.now();
+    setLockPull(0);
     try {
       sessionStorage.setItem('craft_unlocked', '1');
     } catch (_) {}
@@ -1427,6 +1447,8 @@
       window.location.href = '/?lock';
       return;
     }
+    relockDoneTs = performance.now();
+    setLockPull(0);
     if (state.cmdOpen) closeCmd();
     window.scrollTo({ top: 0, behavior: 'auto' });
     document.documentElement.classList.remove('is-unlocking');
@@ -1476,8 +1498,10 @@
     document.getElementById('relockBtn')?.addEventListener('click', () => engageLockScreen());
 
     let wheelAccum = 0;
+    let downWheelTicks = 0;
     let wheelTimer = null;
     let upWheelAccum = 0;
+    let upWheelTicks = 0;
     let upWheelTimer = null;
     let lastNonTopTs = 0;
     window.addEventListener('scroll', () => {
@@ -1486,30 +1510,51 @@
 
     window.addEventListener('wheel', e => {
       if (isLocked()) {
-        if (e.deltaY <= 0) return;
-        wheelAccum += e.deltaY;
-        clearTimeout(wheelTimer);
-        wheelTimer = setTimeout(() => { wheelAccum = 0; }, 350);
-        if (wheelAccum >= 42) {
+        if (e.deltaY <= 0) {
           wheelAccum = 0;
+          downWheelTicks = 0;
           clearTimeout(wheelTimer);
+          setLockPull(0);
+          return;
+        }
+        if (performance.now() - relockDoneTs < 360) return;
+        wheelAccum += e.deltaY;
+        downWheelTicks += 1;
+        setLockPull(wheelAccum / 260);
+        clearTimeout(wheelTimer);
+        wheelTimer = setTimeout(() => {
+          wheelAccum = 0;
+          downWheelTicks = 0;
+          setLockPull(0);
+        }, 480);
+        if (wheelAccum >= 260 && downWheelTicks >= 2) {
+          wheelAccum = 0;
+          downWheelTicks = 0;
+          clearTimeout(wheelTimer);
+          setLockPull(0);
           unlockBlog();
         }
         return;
       }
       if (e.deltaY > 0) {
         upWheelAccum = 0;
+        upWheelTicks = 0;
         return;
       }
       if (lockUnlocking || state.cmdOpen || window.scrollY > 1 || e.deltaY >= 0) return;
       if (e.target?.closest?.('.cmd-modal')) return;
       const now = performance.now();
-      if (now - lastNonTopTs < 240 || now - unlockDoneTs < 400) return;
+      if (now - lastNonTopTs < 450 || now - unlockDoneTs < 600) return;
       upWheelAccum += -e.deltaY;
+      upWheelTicks += 1;
       clearTimeout(upWheelTimer);
-      upWheelTimer = setTimeout(() => { upWheelAccum = 0; }, 400);
-      if (upWheelAccum >= 75) {
+      upWheelTimer = setTimeout(() => {
         upWheelAccum = 0;
+        upWheelTicks = 0;
+      }, 550);
+      if (upWheelAccum >= 380 && upWheelTicks >= 3) {
+        upWheelAccum = 0;
+        upWheelTicks = 0;
         clearTimeout(upWheelTimer);
         engageLockScreen();
       }
@@ -1520,14 +1565,20 @@
       if (!isLocked() || e.touches.length !== 1) return;
       lockTouchY = e.touches[0].clientY;
     }, { passive: true });
+    lockScreen.addEventListener('touchmove', e => {
+      if (!isLocked() || lockTouchY === null || e.touches.length !== 1) return;
+      const dy = lockTouchY - e.touches[0].clientY;
+      setLockPull(dy > 0 ? dy / 110 : 0);
+    }, { passive: true });
     lockScreen.addEventListener('touchend', e => {
+      setLockPull(0);
       if (!isLocked() || lockTouchY === null || !e.changedTouches.length) {
         lockTouchY = null;
         return;
       }
       const dy = lockTouchY - e.changedTouches[0].clientY;
       lockTouchY = null;
-      if (dy > 48) unlockBlog();
+      if (dy > 95) unlockBlog();
     }, { passive: true });
 
     let topPullStartY = null;
@@ -1549,7 +1600,7 @@
       }
       const dy = e.changedTouches[0].clientY - topPullStartY;
       topPullStartY = null;
-      if (dy > 70 && performance.now() - lastNonTopTs >= 240 && performance.now() - unlockDoneTs >= 400) {
+      if (dy > 130 && performance.now() - lastNonTopTs >= 450 && performance.now() - unlockDoneTs >= 600) {
         engageLockScreen();
       }
     }, { passive: true });
