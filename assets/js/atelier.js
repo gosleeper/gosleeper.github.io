@@ -139,6 +139,27 @@
     } catch (_) {}
   }
 
+  function playMascotBoing(special = false) {
+    if (!state.sound) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(special ? 420 : 340, now);
+      osc.frequency.exponentialRampToValueAtTime(special ? 860 : 660, now + 0.095);
+      osc.frequency.exponentialRampToValueAtTime(special ? 640 : 480, now + 0.19);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.042, now + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.23);
+      osc.connect(g).connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.24);
+    } catch (_) {}
+  }
+
   function showToast(msg) {
     if (!toastEl) return;
     toastEl.textContent = msg;
@@ -1235,7 +1256,7 @@
 
     if (e.target === document.body || e.target === document.documentElement) {
       plantBranchAt(e.clientX, e.clientY);
-    } else if (!e.target.closest('button, a, input, textarea, summary, .dock, .cmd-modal, .note-card, .writing-row, .outline-popover, .discussion-section')) {
+    } else if (!e.target.closest('button, a, input, textarea, summary, .dock, .cmd-modal, .note-card, .writing-row, .outline-popover, .discussion-section, .mascot-tile, .post-mascot')) {
       triggerPaperClick(e.clientX, e.clientY);
     }
   });
@@ -1457,64 +1478,446 @@
     renderStack();
   }
 
-  const keycapBtn = document.getElementById('keycapBtn');
-  const keycapCount = document.getElementById('keycapCount');
-  const sparkLayer = document.getElementById('sparkLayer');
-  if (keycapBtn && keycapCount) {
-    keycapCount.textContent = String(state.clicks);
-    const ks = { v: -2, vel: 0 };
-    let kTarget = -2, kRaf = null;
+  // ========================================
+  // 6B. LIVING MONOCHROME MASCOT & QUOTES (HOME + POSTS)
+  // ========================================
+  const QUOTES = [
+    { type: 'lit', text: '世间所有的相遇，都是久别重逢。', source: '《一代宗师》' },
+    { type: 'lit', text: '念念不忘，必有回响。', source: '《一代宗师》' },
+    { type: 'lit', text: '如果我多一张船票，你会跟我走吗？', source: '《花样年华》' },
+    { type: 'lit', text: '人如果没有梦想，那跟咸鱼有什么区别。', source: '《少林足球》' },
+    { type: 'lit', text: '希望是件好东西，也许是最好的东西。', source: '《肖申克的救赎》' },
+    { type: 'lit', text: '凡是过去，皆为序章。', source: '莎士比亚《暴风雨》' },
+    { type: 'lit', text: '满地都是六便士，他却抬头看见了月亮。', source: '《月亮与六便士》' },
+    { type: 'lit', text: '且将新火试新茶，诗酒趁年华。', source: '苏轼《望江南》' },
+    { type: 'lit', text: '人生如逆旅，我亦是行人。', source: '苏轼《临江仙》' },
+    { type: 'lit', text: '慢品人间烟火色，闲观万事岁月长。', source: '句读' },
+    { type: 'lit', text: '万物皆有裂痕，那是光照进来的地方。', source: '莱昂纳德·科恩' },
+    { type: 'lit', text: '我们终此一生，就是要摆脱别人的期待。', source: '《无声告白》' },
+    { type: 'self', text: 'Stackleaks：既像堆栈泄露，又像漏水了。', source: '《闲的无聊》' },
+    { type: 'self', text: '久坐其实是在和自己的脊柱骨骼对抗。', source: '《椅子上生活的健康问题》' },
+    { type: 'self', text: '买把人体工学椅，感受人体工学上的挽救。', source: '《椅子上生活的健康问题》' },
+    { type: 'self', text: '从陌生到熟悉，总有种说不清的卡顿感。', source: '《耀祖语录》' },
+    { type: 'self', text: '《南海十三郎》看第一遍就彻底着迷了。', source: '《我的影视log》' },
+    { type: 'self', text: '代码能跑的时候，千万别顺手去重构它。', source: '冷幽默' },
+    { type: 'self', text: '先跑通，再优雅；跑不通，就先去喝口水。', source: '冷幽默' },
+    { type: 'self', text: '重启解决 80% 问题，睡一觉解决剩下的。', source: '冷幽默' }
+  ];
 
-    function animateKeycap() {
-      const going = stepSpring(ks, kTarget, 520, 22);
-      keycapBtn.style.transform = `translateY(${ks.v.toFixed(2)}px)`;
-      const shadowDepth = Math.max(0, 4 - (ks.v + 2));
-      keycapBtn.style.boxShadow = `0 0 0 1px var(--ring-strong), 0 ${shadowDepth.toFixed(1)}px 0 var(--ink-4), 0 ${(shadowDepth + 3).toFixed(1)}px 12px rgba(20,20,19,0.12)`;
-      if (going) kRaf = requestAnimationFrame(animateKeycap);
-      else kRaf = null;
-    }
+  const HIDDEN_QUOTES = [
+    { type: 'hidden', text: '你长按了半秒——送你一阵刚好吹过的晚风。', source: '隐藏彩蛋' },
+    { type: 'hidden', text: '蓄力成功：愿今天写的代码一遍过，没有隐形 Bug。', source: '隐藏彩蛋' },
+    { type: 'hidden', text: '雪山白凤凰，世人看热闹，你偏爱看门道。', source: '致《南海十三郎》' },
+    { type: 'hidden', text: '把慢下来的这半秒，留给窗外和自己。', source: '珍藏签' },
+    { type: 'hidden', text: '天线满格：此时此刻，你正在自己的节奏里。', source: '珍藏签' }
+  ];
 
-    function emitSparks(count) {
-      if (!sparkLayer) return;
-      for (let i = 0; i < count; i++) {
-        const dot = document.createElement('span');
-        dot.className = 'spark-dot';
-        dot.style.background = i % 2 === 0 ? 'var(--accent)' : 'var(--ink)';
-        sparkLayer.appendChild(dot);
-        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4 - 0.2);
-        const dist = 28 + Math.random() * 24;
-        const tx = Math.cos(angle) * dist;
-        const ty = Math.sin(angle) * dist;
-        dot.animate([
-          { transform: 'translate(-50%, -50%) scale(1)', opacity: 0.9 },
-          { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0)`, opacity: 0 }
-        ], { duration: 480, easing: 'cubic-bezier(0.22,1,0.36,1)' }).onfinish = () => dot.remove();
+  function createQuoteDeck(pool) {
+    let bag = [];
+    let last = null;
+    return function nextQuote() {
+      if (!bag.length) {
+        bag = pool.slice();
+        for (let i = bag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+        if (last && bag[bag.length - 1] === last && bag.length > 1) {
+          bag.unshift(bag.pop());
+        }
       }
+      last = bag.pop();
+      return last;
+    };
+  }
+
+  function stampFor(q) {
+    if (q.type === 'hidden') return '藏';
+    return q.type === 'self' ? '记' : '句';
+  }
+
+  function isBeijingLateNight() {
+    try {
+      const hh = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Shanghai', hour: 'numeric', hour12: false }).format(new Date()));
+      return hh >= 0 && hh < 6;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function pulseMarginBranches(el, strong = false) {
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    burstClickBlossoms(cx, cy);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) {
+      if (shockwaves.length >= 4) shockwaves.shift();
+      shockwaves.push({
+        x: cx,
+        y: cy,
+        radius: 16,
+        maxRadius: Math.hypot(viewW, viewH) * (strong ? 0.82 : 0.62),
+        speed: strong ? 720 : 580,
+        alpha: strong ? 0.34 : 0.22
+      });
+    }
+    ensureBotanicalLoop();
+  }
+
+  function emitTileRipple(tileEl, x = '50%', y = '72%') {
+    if (!tileEl) return;
+    const ring = document.createElement('span');
+    ring.className = 'mascot-ripple';
+    ring.style.left = x;
+    ring.style.top = y;
+    ring.style.width = '18px';
+    ring.style.height = '18px';
+    tileEl.appendChild(ring);
+    ring.animate([
+      { transform: 'translate(-50%, -50%) scale(0.4)', opacity: 0.45 },
+      { transform: 'translate(-50%, -50%) scale(15)', opacity: 0 }
+    ], { duration: 760, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => ring.remove();
+  }
+
+  function pushSlipQuote(winEl, q) {
+    const viewport = winEl.querySelector('.slip-viewport');
+    const textEl = winEl.querySelector('.slip-text');
+    const srcEl = winEl.querySelector('.slip-src');
+    const sealEl = winEl.querySelector('.slip-seal');
+    if (textEl && textEl.textContent && viewport) {
+      const ghost = document.createElement('p');
+      ghost.className = 'slip-ghost';
+      ghost.textContent = textEl.textContent;
+      viewport.appendChild(ghost);
+      ghost.animate([
+        { transform: 'translateY(-50%)', opacity: 0.95 },
+        { transform: 'translateY(calc(-50% - 18px))', opacity: 0 }
+      ], { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => ghost.remove();
+    }
+    if (textEl) {
+      textEl.textContent = q.text;
+      textEl.animate([
+        { transform: 'translateY(16px)', opacity: 0 },
+        { transform: 'translateY(0)', opacity: 1 }
+      ], { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    }
+    if (srcEl) srcEl.textContent = `—— ${q.source}`;
+    if (sealEl) {
+      sealEl.textContent = stampFor(q);
+      sealEl.classList.toggle('is-hidden-egg', q.type === 'hidden');
+      sealEl.animate([
+        { transform: 'scale(1.4) rotate(-14deg)' },
+        { transform: 'scale(1) rotate(0deg)' }
+      ], { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    }
+  }
+
+  const MASCOT_EXPR = {
+    calm: '<g class="m-eyes"><circle cx="38" cy="40" r="2.3" fill="currentColor"/><circle cx="62" cy="40" r="2.3" fill="currentColor"/></g><path d="M41 51 Q50 56 59 51" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+    happy: '<path d="M34 40 Q38 35 42 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M58 40 Q62 35 66 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M39 50 Q50 58 61 50" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+    curious: '<g class="m-eyes"><circle cx="38" cy="40" r="2.8" fill="currentColor"/><circle cx="62" cy="39.5" r="2.2" fill="currentColor"/></g><circle cx="50" cy="52" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/>',
+    star: '<path d="M38 35 L39.5 39 L43.5 40 L39.5 41 L38 45 L36.5 41 L32.5 40 L36.5 39 Z" fill="currentColor"/><path d="M62 35 L63.5 39 L67.5 40 L63.5 41 L62 45 L60.5 41 L56.5 40 L60.5 39 Z" fill="currentColor"/><path d="M40 50 Q50 57 60 50" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+    dizzy: '<path d="M35 37 L41 43 M41 37 L35 43" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M59 37 L65 43 M65 37 L59 43" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M41 53 Q45.5 49 50 53 T59 53" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>',
+    sleepy: '<path d="M34 40.5 Q38 43 42 40.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M58 40.5 Q62 43 66 40.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M45 52 Q50 50.5 55 52" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>',
+    charge: '<path d="M34 38 L42 41 L34 43" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 38 L58 41 L66 43" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 52 L56 52" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>'
+  };
+  const MASCOT_COMBO = ['calm', 'happy', 'curious', 'star'];
+
+  function createLivingMascot(svgEl) {
+    const ant = svgEl.querySelector('.m-antenna');
+    const face = svgEl.querySelector('.m-face');
+    const waves = Array.from(svgEl.querySelectorAll('.m-wave'));
+    const ang = { v: 0, vel: 0 };
+    let eyeX = 0, eyeY = 0;
+    let sleeping = isBeijingLateNight();
+    let curExpr = sleeping ? 'sleepy' : 'calm';
+    let combo = 0;
+    let lastPoke = 0;
+    let resetTimer = null;
+
+    function setExpr(name) {
+      curExpr = name;
+      face.innerHTML = MASCOT_EXPR[name];
+      svgEl.classList.toggle('is-sleeping', name === 'sleepy');
+    }
+    setExpr(curExpr);
+
+    function emitWaves(big = false) {
+      waves.forEach((w, idx) => {
+        w.animate?.([
+          { opacity: 0.85, transform: 'scale(0.8)' },
+          { opacity: 0, transform: `scale(${big ? 1.55 : 1.28})` }
+        ], { duration: big ? 480 : 340, delay: idx * 75, easing: 'cubic-bezier(0.22,1,0.36,1)' });
+      });
     }
 
-    keycapBtn.addEventListener('pointerdown', () => {
-      playTick(1650, 0.075);
-      kTarget = 2;
-      if (!kRaf) kRaf = requestAnimationFrame(animateKeycap);
-    });
-    const releaseKey = (commit) => {
-      kTarget = -2;
-      if (!kRaf) kRaf = requestAnimationFrame(animateKeycap);
-      if (commit) {
-        playTick(1120, 0.045);
-        state.clicks += 1;
-        localStorage.setItem('craft_clicks', String(state.clicks));
-        keycapCount.textContent = String(state.clicks);
-        if (state.clicks % 5 === 0) emitSparks(state.clicks % 10 === 0 ? 10 : 6);
+    function tickLoop() {
+      const rect = svgEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const hasPtr = mouseX > -9000;
+      const dx = hasPtr ? mouseX - cx : 0;
+      const dy = hasPtr ? mouseY - cy : 0;
+      const near = hasPtr && Math.hypot(dx, dy) < 170 ? Math.max(-6, Math.min(6, dx * 0.035)) : 0;
+      const breeze = Math.sin(performance.now() * 0.0022) * 2.2 + near;
+      stepSpring(ang, breeze, 250, 11);
+      if (ant) ant.style.transform = `rotate(${ang.v.toFixed(2)}deg)`;
+
+      const eyes = face.querySelector('.m-eyes');
+      if (eyes) {
+        const tx = hasPtr ? Math.max(-2.6, Math.min(2.6, dx * 0.012)) : 0;
+        const ty = hasPtr ? Math.max(-1.8, Math.min(1.8, dy * 0.01)) : 0;
+        eyeX += (tx - eyeX) * 0.16;
+        eyeY += (ty - eyeY) * 0.16;
+        eyes.setAttribute('transform', `translate(${eyeX.toFixed(2)}, ${eyeY.toFixed(2)})`);
+      }
+      requestAnimationFrame(tickLoop);
+    }
+    requestAnimationFrame(tickLoop);
+
+    setInterval(() => {
+      if (!sleeping && curExpr === 'calm' && !svgEl.classList.contains('is-charging')) {
+        face.innerHTML = MASCOT_EXPR.sleepy;
+        setTimeout(() => {
+          if (curExpr === 'calm' && !svgEl.classList.contains('is-charging')) {
+            face.innerHTML = MASCOT_EXPR.calm;
+          }
+        }, 135);
+      }
+    }, 4300);
+
+    return {
+      isSleeping: () => sleeping,
+      wakeUp() {
+        sleeping = false;
+        setExpr('curious');
+        ang.vel += 280;
+        emitWaves(false);
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => setExpr('calm'), 2200);
+      },
+      setCharging(on) {
+        svgEl.classList.toggle('is-charging', on);
+        if (on) {
+          face.innerHTML = MASCOT_EXPR.charge;
+          emitWaves(true);
+        } else {
+          setExpr(curExpr === 'sleepy' ? 'calm' : curExpr);
+        }
+      },
+      react({ milestone = false, hiddenEgg = false } = {}) {
+        sleeping = false;
+        const now = performance.now();
+        combo = now - lastPoke < 1200 ? combo + 1 : 1;
+        lastPoke = now;
+        svgEl.animate?.([
+          { transform: 'scale(1, 1)' },
+          { transform: 'scale(1.1, 0.86)', offset: 0.22 },
+          { transform: 'scale(0.94, 1.07)', offset: 0.56 },
+          { transform: 'scale(1, 1)' }
+        ], { duration: 360, easing: 'cubic-bezier(0.22,1,0.36,1)' });
+        ang.vel += (Math.random() < 0.5 ? -1 : 1) * (hiddenEgg || milestone ? 420 : 290);
+        emitWaves(hiddenEgg || milestone);
+        clearTimeout(resetTimer);
+        if (hiddenEgg || milestone) {
+          setExpr('star');
+          resetTimer = setTimeout(() => setExpr('calm'), 2200);
+        } else if (combo >= 8) {
+          setExpr('dizzy');
+          combo = 0;
+          resetTimer = setTimeout(() => setExpr('calm'), 1800);
+          return true;
+        } else {
+          setExpr(MASCOT_COMBO[Math.min(combo, MASCOT_COMBO.length - 1)]);
+          resetTimer = setTimeout(() => setExpr('calm'), 1600);
+        }
+        return false;
+      },
+      flashStar() {
+        sleeping = false;
+        setExpr('star');
+        ang.vel += 180;
+        emitWaves(false);
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => setExpr('calm'), 1100);
       }
     };
-    keycapBtn.addEventListener('pointerup', () => releaseKey(true));
-    keycapBtn.addEventListener('pointerleave', () => { if (kTarget === 2) releaseKey(false); });
-    keycapBtn.addEventListener('keydown', e => {
+  }
+
+  function wirePressAndHold(targetEl, { onShortTap, onHoldStart, onLongRelease, onCancel }) {
+    let down = false;
+    let holdFired = false;
+    let holdTimer = null;
+    let prepTimer = null;
+
+    const cleanup = () => {
+      clearTimeout(holdTimer);
+      clearTimeout(prepTimer);
+    };
+
+    targetEl.addEventListener('pointerdown', e => {
+      if (e.button && e.button !== 0) return;
+      down = true;
+      holdFired = false;
+      prepTimer = setTimeout(() => {
+        if (down) onHoldStart?.();
+      }, 150);
+      holdTimer = setTimeout(() => {
+        holdFired = true;
+      }, 480);
+    });
+
+    const release = commit => {
+      if (!down) return;
+      down = false;
+      cleanup();
+      if (!commit) { onCancel?.(); return; }
+      if (holdFired) onLongRelease?.();
+      else onShortTap?.();
+    };
+
+    targetEl.addEventListener('pointerup', () => release(true));
+    targetEl.addEventListener('pointerleave', () => { if (down) release(false); });
+    targetEl.addEventListener('pointercancel', () => release(false));
+    targetEl.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        releaseKey(true);
+        onShortTap?.();
       }
+    });
+  }
+
+  function bumpGlobalClicks() {
+    state.clicks += 1;
+    localStorage.setItem('craft_clicks', String(state.clicks));
+    const el = document.getElementById('mascotCount');
+    if (el) el.textContent = String(state.clicks);
+    return state.clicks;
+  }
+
+  // Home Tile 3 (Scheme 2 Pro)
+  const mascotTile = document.getElementById('mascotTile');
+  const mascotSlip = document.getElementById('mascotSlip');
+  const mascotBtn = document.getElementById('mascotBtn');
+  const mascotCount = document.getElementById('mascotCount');
+  if (mascotTile && mascotSlip && mascotBtn && mascotCount) {
+    const nextMain = createQuoteDeck(QUOTES);
+    const nextHidden = createQuoteDeck(HIDDEN_QUOTES);
+    let currentQuote = nextMain();
+    pushSlipQuote(mascotSlip, currentQuote);
+    mascotCount.textContent = String(state.clicks);
+
+    const homeMascot = createLivingMascot(mascotBtn.querySelector('.mascot-svg'));
+
+    mascotSlip.addEventListener('click', () => {
+      playTick(1350);
+      navigator.clipboard?.writeText(`${currentQuote.text} —— ${currentQuote.source}`);
+      homeMascot.flashStar();
+      showToast('已复制这句话');
+    });
+
+    function triggerHome(isLong) {
+      const cnt = bumpGlobalClicks();
+      if (homeMascot.isSleeping() && !isLong) {
+        homeMascot.wakeUp();
+        currentQuote = { type: 'self', text: '嗯？这么晚还没睡呀，我刚打个盹…', source: '@gosleeper' };
+        pushSlipQuote(mascotSlip, currentQuote);
+        playMascotBoing(false);
+        pulseMarginBranches(mascotBtn, false);
+        return;
+      }
+      const milestone = cnt % 10 === 0 && !isLong;
+      const dizzy = homeMascot.react({ milestone, hiddenEgg: isLong });
+      if (isLong) currentQuote = nextHidden();
+      else if (dizzy) currentQuote = { type: 'self', text: '别连戳啦，头顶天线都要打结了…', source: '@gosleeper' };
+      else if (milestone) currentQuote = { type: 'self', text: `第 ${cnt} 次按下！此时信号满格。`, source: '@gosleeper' };
+      else currentQuote = nextMain();
+
+      pushSlipQuote(mascotSlip, currentQuote);
+      emitTileRipple(mascotTile, '50%', '72%');
+      pulseMarginBranches(mascotBtn, isLong || milestone);
+      playMascotBoing(isLong || milestone);
+    }
+
+    wirePressAndHold(mascotBtn, {
+      onHoldStart: () => homeMascot.setCharging(true),
+      onShortTap: () => { homeMascot.setCharging(false); triggerHome(false); },
+      onLongRelease: () => { homeMascot.setCharging(false); triggerHome(true); },
+      onCancel: () => homeMascot.setCharging(false)
+    });
+  }
+
+  // Article Companion Mascot (all post pages)
+  const postMascot = document.getElementById('postMascot');
+  const postMascotBtn = document.getElementById('postMascotBtn');
+  const postMascotBubble = document.getElementById('postMascotBubble');
+  if (postMascot && postMascotBtn && postMascotBubble) {
+    const nextPostMain = createQuoteDeck(QUOTES);
+    const nextPostHidden = createQuoteDeck(HIDDEN_QUOTES);
+    const pmText = document.getElementById('postMascotText');
+    const pmSrc = document.getElementById('postMascotSrc');
+    const pmSeal = document.getElementById('postMascotSeal');
+    const postMascotCtrl = createLivingMascot(postMascotBtn.querySelector('.mascot-svg'));
+    let curPostQuote = nextPostMain();
+    let hideBubbleTimer = null;
+
+    function showPostBubble(q) {
+      curPostQuote = q;
+      if (pmText) pmText.textContent = q.text;
+      if (pmSrc) pmSrc.textContent = `—— ${q.source}`;
+      if (pmSeal) {
+        pmSeal.textContent = stampFor(q);
+        pmSeal.classList.toggle('is-hidden-egg', q.type === 'hidden');
+      }
+      postMascotBubble.hidden = false;
+      requestAnimationFrame(() => postMascotBubble.classList.add('open'));
+      clearTimeout(hideBubbleTimer);
+      hideBubbleTimer = setTimeout(() => {
+        postMascotBubble.classList.remove('open');
+        setTimeout(() => {
+          if (!postMascotBubble.classList.contains('open')) postMascotBubble.hidden = true;
+        }, 260);
+      }, 4600);
+    }
+
+    postMascotBubble.addEventListener('mouseenter', () => clearTimeout(hideBubbleTimer));
+    postMascotBubble.addEventListener('click', () => {
+      playTick(1350);
+      navigator.clipboard?.writeText(`${curPostQuote.text} —— ${curPostQuote.source}`);
+      postMascotCtrl.flashStar();
+      showToast('已复制这句话');
+    });
+
+    function triggerPost(isLong) {
+      const cnt = bumpGlobalClicks();
+      if (postMascotCtrl.isSleeping() && !isLong) {
+        postMascotCtrl.wakeUp();
+        showPostBubble({ type: 'self', text: '嗯？这么晚还没睡呀，我陪你继续看…', source: '@gosleeper' });
+        playMascotBoing(false);
+        pulseMarginBranches(postMascotBtn, false);
+        return;
+      }
+      const milestone = cnt % 10 === 0 && !isLong;
+      const dizzy = postMascotCtrl.react({ milestone, hiddenEgg: isLong });
+      const q = isLong
+        ? nextPostHidden()
+        : dizzy
+          ? { type: 'self', text: '别连戳啦，先专心看文章吧…', source: '@gosleeper' }
+          : milestone
+            ? { type: 'self', text: `第 ${cnt} 次互动！读完别忘了留个赞。`, source: '@gosleeper' }
+            : nextPostMain();
+      showPostBubble(q);
+      pulseMarginBranches(postMascotBtn, isLong || milestone);
+      playMascotBoing(isLong || milestone);
+    }
+
+    wirePressAndHold(postMascotBtn, {
+      onHoldStart: () => postMascotCtrl.setCharging(true),
+      onShortTap: () => { postMascotCtrl.setCharging(false); triggerPost(false); },
+      onLongRelease: () => { postMascotCtrl.setCharging(false); triggerPost(true); },
+      onCancel: () => postMascotCtrl.setCharging(false)
     });
   }
 
