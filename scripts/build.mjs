@@ -1,10 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 
 const { marked } = createRequire(import.meta.url)('marked');
 const root = path.resolve('.');
 const out = path.join(root, 'docs');
+const fileHash = rel => crypto.createHash('sha256').update(fs.readFileSync(path.join(root, rel))).digest('hex').slice(0, 8);
+const cssVer = fileHash('assets/css/atelier.css');
+const jsVer = fileHash('assets/js/atelier.js');
 const siteUrl = 'https://gosleeper.github.io';
 const email = 'kekun4txzs@163.com';
 const GISCUS_CONFIG = {
@@ -130,7 +134,7 @@ const ICONS = {
   layers: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 4.5-9 4.5-9-4.5L12 2z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 17.5 9 4.5 9-4.5"/></svg>'
 };
 
-const renderMascotSvg = (extraClass = '') => `<svg class="mascot-svg ${extraClass}" viewBox="0 0 100 72" aria-hidden="true">
+const renderMascotSvg = (extraClass = '', w = 86, h = 66) => `<svg class="mascot-svg ${extraClass}" width="${w}" height="${h}" viewBox="0 0 100 72" aria-hidden="true">
   <g class="m-body-group">
     <g class="m-antenna" style="transform-origin:63px 20px">
       <path d="M63 20 L74 4" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
@@ -212,7 +216,7 @@ const renderShell = ({ pageType, title, description, canonical = '/', postId = '
   <link rel="icon" href="/assets/img/wang-yaozu-icon.png?v=2">
   <link rel="alternate" type="application/rss+xml" title="王耀祖 — gosleeper RSS" href="/rss.xml">
   <title>${esc(title)}</title>
-  <link rel="stylesheet" href="/assets/css/atelier.css">
+  <link rel="stylesheet" href="/assets/css/atelier.css?v=${cssVer}">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"王耀祖","alternateName":"gosleeper","url":"${siteUrl}","email":"mailto:${email}","sameAs":["https://github.com/gosleeper"]}</script>${extraHead}
 </head>
 <body data-page="${esc(pageType)}"${postId ? ` data-post-id="${esc(postId)}"` : ''}>
@@ -246,7 +250,7 @@ const renderShell = ({ pageType, title, description, canonical = '/', postId = '
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>window.ATELIER_PROJECTS=${safeProjectsJson};${pageType === 'home' || pageType === 'post' ? `window.ATELIER_QUOTES=${safeQuotesJson};` : ''}</script>
-  <script src="/assets/js/atelier.js" defer></script>
+  <script src="/assets/js/atelier.js?v=${jsVer}" defer></script>
 </body>
 </html>`;
 
@@ -430,7 +434,7 @@ posts.forEach((post, index) => {
           <p class="pm-text" id="postMascotText"></p>
           <div class="pm-foot"><span class="pm-src" id="postMascotSrc"></span><span class="slip-seal" id="postMascotSeal">句</span></div>
         </button>
-        <button type="button" class="post-mascot-btn" id="postMascotBtn" aria-label="戳一下天线小人抽一句">${renderMascotSvg('post-mascot-svg')}</button>
+        <button type="button" class="post-mascot-btn" id="postMascotBtn" aria-label="戳一下天线小人抽一句">${renderMascotSvg('post-mascot-svg', 58, 46)}</button>
       </aside>
       <section class="discussion-section" id="comments" aria-label="点赞与评论">
         <div class="discussion-head">
