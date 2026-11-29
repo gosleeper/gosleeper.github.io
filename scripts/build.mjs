@@ -263,7 +263,7 @@ for (const legacy of [
 }
 
 // 1. Home page
-const shortNotesData = posts.filter(p => p.isShort).map(({ id, title, rawTag, date, plainText, url }) => ({ id, title, rawTag, date, plainText, url }));
+const shortNotesData = posts.map(({ id, title, rawTag, date, excerpt, url }) => ({ id, title, rawTag, date, plainText: excerpt, url }));
 const safeShortJson = JSON.stringify(shortNotesData).replace(/</g, '\\u003c');
 const categories = ['全部', '生活杂记', 'C / C++', 'Python', '影视记录'];
 
@@ -272,7 +272,7 @@ const homeBody = `
   <section class="bento" aria-label="交互工作台">
     <div class="tile">
       <div class="tile-head">
-        <span class="tile-label">${ICONS.layers} 随手记</span>
+        <span class="tile-label">${ICONS.layers} 最近文章</span>
         <span class="tile-hint" id="stackCounter">1 / ${shortNotesData.length}</span>
       </div>
       <div class="stack-stage" id="stackStage"></div>
