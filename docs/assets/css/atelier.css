@@ -2041,7 +2041,7 @@ html.is-relocking .lock-screen {
   box-shadow: 0 14px 32px -10px rgba(20, 20, 19, 0.42);
 }
 .lock-enter:hover svg {
-  transform: translateX(3px);
+  transform: translateY(3px);
 }
 .lock-enter:active {
   transform: scale(0.97);
