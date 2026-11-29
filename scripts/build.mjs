@@ -204,6 +204,10 @@ const renderDock = active => `<div class="dock-wrap"><nav class="dock" id="dock"
     <svg id="themeIconSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
     <span class="dock-tooltip" id="themeTip">深色模式</span>
   </button>
+  <button type="button" class="dock-item" id="dockLock" aria-label="回到锁屏">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    <span class="dock-tooltip">回到锁屏</span>
+  </button>
 </nav></div>`;
 
 const renderLockScreen = () => `<section class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-label="王耀祖个人封面锁屏" aria-hidden="false">
@@ -252,7 +256,7 @@ const renderShell = ({ pageType, title, description, canonical = '/', postId = '
   <link rel="icon" href="/assets/img/wang-yaozu-icon.png?v=2">
   <link rel="alternate" type="application/rss+xml" title="王耀祖 — gosleeper RSS" href="/rss.xml">
   <title>${esc(title)}</title>
-  <script>(function(){try{if(localStorage.getItem('craft_theme')==='dark')document.documentElement.dataset.theme='dark';${pageType === 'home' ? "if(new URLSearchParams(location.search).has('lock'))sessionStorage.removeItem('craft_unlocked');if(!location.hash&&sessionStorage.getItem('craft_unlocked')!=='1')document.documentElement.classList.add('has-lock');" : ''}}catch(_){}})();</script>
+  <script>(function(){try{if(localStorage.getItem('craft_theme')==='dark')document.documentElement.dataset.theme='dark';${pageType === 'home' ? "var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(new URLSearchParams(location.search).has('lock')||(nav&&nav.type==='reload'))sessionStorage.removeItem('craft_unlocked');if(!location.hash&&sessionStorage.getItem('craft_unlocked')!=='1')document.documentElement.classList.add('has-lock');" : ''}}catch(_){}})();</script>
   <link rel="stylesheet" href="/assets/css/atelier.css?v=${cssVer}">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"王耀祖","alternateName":"gosleeper","url":"${siteUrl}","email":"mailto:${email}","sameAs":["https://github.com/gosleeper"]}</script>${extraHead}
 </head>

@@ -1415,17 +1415,39 @@
     }, reduced ? 20 : 680);
   }
 
+  let relockTimer = null;
   function engageLockScreen() {
-    if (!lockScreen) return;
     try {
       sessionStorage.removeItem('craft_unlocked');
     } catch (_) {}
+    if (!lockScreen) {
+      window.location.href = '/?lock';
+      return;
+    }
     if (state.cmdOpen) closeCmd();
     window.scrollTo({ top: 0, behavior: 'auto' });
     document.documentElement.classList.remove('is-unlocking');
-    document.documentElement.classList.add('has-lock');
+    document.documentElement.classList.add('has-lock', 'is-relocking');
+    clearTimeout(relockTimer);
+    relockTimer = setTimeout(() => {
+      document.documentElement.classList.remove('is-relocking');
+    }, 380);
     lockScreen.setAttribute('aria-hidden', 'false');
     playTick(980);
+  }
+
+  document.getElementById('dockLock')?.addEventListener('click', () => engageLockScreen());
+
+  if (pageType === 'home' && lockScreen) {
+    const homeIdentity = document.querySelector('header .identity');
+    if (homeIdentity) {
+      homeIdentity.setAttribute('title', '点击回到锁屏封面');
+      homeIdentity.addEventListener('click', e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        engageLockScreen();
+      });
+    }
   }
 
   if (lockScreen) {
@@ -2520,7 +2542,7 @@
   function buildCmdItems(q, postsList) {
     const query = q.trim().toLowerCase();
     const actions = [
-      ...(pageType === 'home' && lockScreen ? [{ group: '快捷操作', title: '回到锁屏封面', right: 'LOCK', icon: ICONS.spark, run: () => engageLockScreen() }] : []),
+      { group: '快捷操作', title: '回到锁屏封面', right: 'LOCK', icon: ICONS.spark, run: () => engageLockScreen() },
       ...(pageType === 'post' && document.getElementById('comments') ? [{ group: '快捷操作', title: '跳到点赞与评论区', right: 'COMMENTS', icon: ICONS.doc, run: () => document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth' }) }] : []),
       { group: '快捷操作', title: '下一季 · 重画枝丫 (R)', right: 'SEASON', icon: ICONS.branch, run: () => advanceSeason(true) },
       { group: '快捷操作', title: '清空页边枝丫', right: 'CLEAR', icon: ICONS.spark, run: () => clearBranches() },
