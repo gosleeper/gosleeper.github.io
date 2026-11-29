@@ -1251,7 +1251,7 @@
   function getGiscusTheme(t) {
     const mode = t === 'dark' ? 'dark' : 'light';
     if (window.location.hostname === 'gosleeper.github.io') {
-      return `https://gosleeper.github.io/assets/css/giscus-${mode}.css?v=1`;
+      return `https://gosleeper.github.io/assets/css/giscus-${mode}.css?v=2`;
     }
     return mode === 'dark' ? 'noborder_dark' : 'noborder_light';
   }
@@ -1657,7 +1657,6 @@
 
   function initGiscus() {
     const mount = document.getElementById('giscusMount');
-    const statsEl = document.getElementById('giscusStats');
     if (!mount) return;
 
     const attrMap = {
@@ -1693,17 +1692,6 @@
       if (!syncedOnce) {
         syncedOnce = true;
         syncGiscusTheme(document.documentElement.dataset.theme || 'light');
-      }
-      const d = event.data.giscus.discussion;
-      if (d && statsEl) {
-        const reactions = Number(d.reactionCount || 0);
-        const comments = Number(d.totalCommentCount || 0) + Number(d.totalReplyCount || 0);
-        if (reactions > 0 || comments > 0) {
-          statsEl.textContent = `${reactions} 赞 · ${comments} 评论`;
-          statsEl.hidden = false;
-        } else {
-          statsEl.hidden = true;
-        }
       }
     });
   }
