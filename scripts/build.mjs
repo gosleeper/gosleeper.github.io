@@ -200,7 +200,6 @@ const renderTopHeader = () => `<header>
         <span id="seasonLabel">春 · 早樱</span>
       </button>
       <button type="button" class="cmd-trigger" id="openCmdTop"><span data-zh="搜索" data-en="Search">搜索</span><kbd id="cmdKbdHint">⌘K</kbd></button>
-      <button type="button" class="lang-trigger" data-lang-toggle aria-label="Switch language">EN</button>
     </div>
   </div>
   <p class="hero-bio" data-zh-html="写<strong>后端、AI 与交通数据工程</strong>，也随手做一些自己想长期用的小工具。这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。" data-en-html="Building <strong>backend systems, AI workflows, and traffic data engineering</strong>, alongside small tools I actually want to keep using. No grand manifestos here — just real bugs debugged, midnight half-thoughts, and loud reactions after a great film.">写<strong>后端、AI 与交通数据工程</strong>，也随手做一些自己想长期用的小工具。这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。</p>
@@ -493,7 +492,6 @@ posts.forEach((post, index) => {
       <div class="reader-tools">
         ${post.toc.length >= 2 ? `<button type="button" class="mini-tool" id="outlineBtn">${ICONS.list} <span data-zh="目录" data-en="Outline">目录</span></button>` : ''}
         <button type="button" class="mini-tool" id="proseFontBtn">无衬线</button>
-        <button type="button" class="mini-tool" data-lang-toggle aria-label="Switch language">EN</button>
         <div class="ring-wrap" title="阅读进度">
           <svg class="ring-svg" width="20" height="20" viewBox="0 0 20 20">
             <circle class="ring-track" cx="10" cy="10" r="8" stroke-width="2"/>
