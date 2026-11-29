@@ -1483,36 +1483,19 @@
   // ========================================
   // 6B. LIVING MONOCHROME MASCOT & QUOTES (HOME + POSTS)
   // ========================================
-  const QUOTES = [
-    { type: 'lit', text: '世间所有的相遇，都是久别重逢。', source: '《一代宗师》' },
-    { type: 'lit', text: '念念不忘，必有回响。', source: '《一代宗师》' },
-    { type: 'lit', text: '如果我多一张船票，你会跟我走吗？', source: '《花样年华》' },
-    { type: 'lit', text: '人如果没有梦想，那跟咸鱼有什么区别。', source: '《少林足球》' },
-    { type: 'lit', text: '希望是件好东西，也许是最好的东西。', source: '《肖申克的救赎》' },
-    { type: 'lit', text: '凡是过去，皆为序章。', source: '莎士比亚《暴风雨》' },
-    { type: 'lit', text: '满地都是六便士，他却抬头看见了月亮。', source: '《月亮与六便士》' },
-    { type: 'lit', text: '且将新火试新茶，诗酒趁年华。', source: '苏轼《望江南》' },
-    { type: 'lit', text: '人生如逆旅，我亦是行人。', source: '苏轼《临江仙》' },
-    { type: 'lit', text: '慢品人间烟火色，闲观万事岁月长。', source: '句读' },
-    { type: 'lit', text: '万物皆有裂痕，那是光照进来的地方。', source: '莱昂纳德·科恩' },
-    { type: 'lit', text: '我们终此一生，就是要摆脱别人的期待。', source: '《无声告白》' },
-    { type: 'self', text: 'Stackleaks：既像堆栈泄露，又像漏水了。', source: '《闲的无聊》' },
-    { type: 'self', text: '久坐其实是在和自己的脊柱骨骼对抗。', source: '《椅子上生活的健康问题》' },
-    { type: 'self', text: '买把人体工学椅，感受人体工学上的挽救。', source: '《椅子上生活的健康问题》' },
-    { type: 'self', text: '从陌生到熟悉，总有种说不清的卡顿感。', source: '《耀祖语录》' },
-    { type: 'self', text: '《南海十三郎》看第一遍就彻底着迷了。', source: '《我的影视log》' },
-    { type: 'self', text: '代码能跑的时候，千万别顺手去重构它。', source: '冷幽默' },
-    { type: 'self', text: '先跑通，再优雅；跑不通，就先去喝口水。', source: '冷幽默' },
-    { type: 'self', text: '重启解决 80% 问题，睡一觉解决剩下的。', source: '冷幽默' }
-  ];
+  const quoteBundle = window.ATELIER_QUOTES || {};
+  const QUOTES = Array.isArray(quoteBundle.quotes) && quoteBundle.quotes.length
+    ? quoteBundle.quotes
+    : [{ type: 'lit', text: '世间所有的相遇，都是久别重逢。', source: '《一代宗师》' }];
 
-  const HIDDEN_QUOTES = [
-    { type: 'hidden', text: '你长按了半秒——送你一阵刚好吹过的晚风。', source: '隐藏彩蛋' },
-    { type: 'hidden', text: '蓄力成功：愿今天写的代码一遍过，没有隐形 Bug。', source: '隐藏彩蛋' },
-    { type: 'hidden', text: '雪山白凤凰，世人看热闹，你偏爱看门道。', source: '致《南海十三郎》' },
-    { type: 'hidden', text: '把慢下来的这半秒，留给窗外和自己。', source: '珍藏签' },
-    { type: 'hidden', text: '天线满格：此时此刻，你正在自己的节奏里。', source: '珍藏签' }
-  ];
+  const HIDDEN_QUOTES = Array.isArray(quoteBundle.hidden) && quoteBundle.hidden.length
+    ? quoteBundle.hidden
+    : [{ type: 'hidden', text: '把慢下来的这半秒，留给窗外和自己。', source: '珍藏签' }];
+
+  const MILESTONE_QUOTES = Array.isArray(quoteBundle.milestones) && quoteBundle.milestones.length
+    ? quoteBundle.milestones
+    : [{ type: 'milestone', text: '第 {n} 下了，手指头还好吗？', source: '@gosleeper' }];
+  const nextMilestoneDeck = createQuoteDeck(MILESTONE_QUOTES);
 
   function createQuoteDeck(pool) {
     let bag = [];
@@ -1534,7 +1517,9 @@
   }
 
   function stampFor(q) {
+    if (q.stamp) return q.stamp;
     if (q.type === 'hidden') return '藏';
+    if (q.type === 'milestone') return '拾';
     return q.type === 'self' ? '记' : '句';
   }
 
@@ -1608,7 +1593,7 @@
     if (srcEl) srcEl.textContent = `—— ${q.source}`;
     if (sealEl) {
       sealEl.textContent = stampFor(q);
-      sealEl.classList.toggle('is-hidden-egg', q.type === 'hidden');
+      sealEl.classList.toggle('is-hidden-egg', q.type === 'hidden' || Boolean(q.highlightSeal));
       sealEl.animate([
         { transform: 'scale(1.4) rotate(-14deg)' },
         { transform: 'scale(1) rotate(0deg)' }
@@ -1744,8 +1729,100 @@
         emitWaves(false);
         clearTimeout(resetTimer);
         resetTimer = setTimeout(() => setExpr('calm'), 1100);
+      },
+      somersault() {
+        sleeping = false;
+        setExpr('star');
+        ang.vel += 520;
+        emitWaves(true);
+        svgEl.animate?.([
+          { transform: 'translateY(0) rotate(0deg) scale(1, 1)' },
+          { transform: 'translateY(-16px) rotate(190deg) scale(0.95, 1.05)', offset: 0.42 },
+          { transform: 'translateY(-4px) rotate(360deg) scale(1, 1)', offset: 0.78 },
+          { transform: 'translateY(0) rotate(360deg) scale(1.12, 0.88)', offset: 0.89 },
+          { transform: 'translateY(0) rotate(360deg) scale(1, 1)' }
+        ], { duration: 640, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => setExpr('calm'), 2200);
+      },
+      headTilt() {
+        sleeping = false;
+        setExpr('happy');
+        ang.vel -= 380;
+        emitWaves(true);
+        svgEl.animate?.([
+          { transform: 'rotate(0deg)' },
+          { transform: 'rotate(-13deg)', offset: 0.25 },
+          { transform: 'rotate(11deg)', offset: 0.56 },
+          { transform: 'rotate(-6deg)', offset: 0.8 },
+          { transform: 'rotate(0deg)' }
+        ], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => setExpr('calm'), 2000);
       }
     };
+  }
+
+  function runMilestoneSurprise({ cnt, mascotCtrl, anchorEl, tileEl, allowPageFx, nextMain, nextHidden }) {
+    const mode = Math.floor(cnt / 10) % 5;
+    if (tileEl) emitTileRipple(tileEl, '50%', '72%');
+
+    if (mode === 0) {
+      mascotCtrl.somersault();
+      playChime(true);
+      pulseMarginBranches(anchorEl, true);
+      showToast(`第 ${cnt} 下 · 给你翻了个跟头`);
+      return { ...nextMain(), stamp: '拾', highlightSeal: true };
+    }
+    if (mode === 1) {
+      if (allowPageFx) {
+        mascotCtrl.headTilt();
+        advanceSeason(true);
+        showToast(`第 ${cnt} 下 · 吹来下一季的风`);
+      } else {
+        mascotCtrl.somersault();
+        playChime(true);
+        pulseMarginBranches(anchorEl, true);
+      }
+      return { ...nextMain(), stamp: '季', highlightSeal: true };
+    }
+    if (mode === 2) {
+      mascotCtrl.react({ milestone: true });
+      const rect = anchorEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      [0, 120, 240].forEach((d, idx) => {
+        setTimeout(() => {
+          burstClickBlossoms(cx + (idx - 1) * 46, cy - idx * 14);
+          ensureBotanicalLoop();
+        }, d);
+      });
+      playChime(true);
+      showToast(`第 ${cnt} 下 · 掉出一张珍藏签`);
+      return nextHidden();
+    }
+    if (mode === 3) {
+      mascotCtrl.headTilt();
+      playMascotBoing(true);
+      pulseMarginBranches(anchorEl, false);
+      const raw = nextMilestoneDeck();
+      return { ...raw, text: raw.text.replace(/\{n\}/g, String(cnt)), stamp: '拾', highlightSeal: true };
+    }
+
+    if (allowPageFx && viewW >= 900) {
+      mascotCtrl.react({ milestone: true });
+      const onLeft = Math.random() < 0.5;
+      const bounds = getReadingBounds();
+      const tx = onLeft ? Math.max(24, bounds.left * 0.45) : Math.min(viewW - 24, bounds.right + (viewW - bounds.right) * 0.55);
+      const ty = viewH * (0.25 + Math.random() * 0.45);
+      plantBranchAt(tx, ty);
+      showToast(`第 ${cnt} 下 · 页边悄悄长了一枝`);
+    } else {
+      mascotCtrl.somersault();
+      playChime(true);
+      pulseMarginBranches(anchorEl, true);
+    }
+    return { ...nextMain(), stamp: '枝', highlightSeal: true };
   }
 
   function wirePressAndHold(targetEl, { onShortTap, onHoldStart, onLongRelease, onCancel }) {
@@ -1831,16 +1908,28 @@
         return;
       }
       const milestone = cnt % 10 === 0 && !isLong;
-      const dizzy = homeMascot.react({ milestone, hiddenEgg: isLong });
+      if (milestone) {
+        currentQuote = runMilestoneSurprise({
+          cnt,
+          mascotCtrl: homeMascot,
+          anchorEl: mascotBtn,
+          tileEl: mascotTile,
+          allowPageFx: true,
+          nextMain,
+          nextHidden
+        });
+        pushSlipQuote(mascotSlip, currentQuote);
+        return;
+      }
+      const dizzy = homeMascot.react({ milestone: false, hiddenEgg: isLong });
       if (isLong) currentQuote = nextHidden();
       else if (dizzy) currentQuote = { type: 'self', text: '别连戳啦，头顶天线都要打结了…', source: '@gosleeper' };
-      else if (milestone) currentQuote = { type: 'self', text: `第 ${cnt} 次按下！此时信号满格。`, source: '@gosleeper' };
       else currentQuote = nextMain();
 
       pushSlipQuote(mascotSlip, currentQuote);
       emitTileRipple(mascotTile, '50%', '72%');
-      pulseMarginBranches(mascotBtn, isLong || milestone);
-      playMascotBoing(isLong || milestone);
+      pulseMarginBranches(mascotBtn, isLong);
+      playMascotBoing(isLong);
     }
 
     wirePressAndHold(mascotBtn, {
@@ -1871,7 +1960,7 @@
       if (pmSrc) pmSrc.textContent = `—— ${q.source}`;
       if (pmSeal) {
         pmSeal.textContent = stampFor(q);
-        pmSeal.classList.toggle('is-hidden-egg', q.type === 'hidden');
+        pmSeal.classList.toggle('is-hidden-egg', q.type === 'hidden' || Boolean(q.highlightSeal));
       }
       postMascotBubble.hidden = false;
       requestAnimationFrame(() => postMascotBubble.classList.add('open'));
@@ -1902,17 +1991,28 @@
         return;
       }
       const milestone = cnt % 10 === 0 && !isLong;
-      const dizzy = postMascotCtrl.react({ milestone, hiddenEgg: isLong });
+      if (milestone) {
+        const q = runMilestoneSurprise({
+          cnt,
+          mascotCtrl: postMascotCtrl,
+          anchorEl: postMascotBtn,
+          tileEl: null,
+          allowPageFx: false,
+          nextMain: nextPostMain,
+          nextHidden: nextPostHidden
+        });
+        showPostBubble(q);
+        return;
+      }
+      const dizzy = postMascotCtrl.react({ milestone: false, hiddenEgg: isLong });
       const q = isLong
         ? nextPostHidden()
         : dizzy
           ? { type: 'self', text: '别连戳啦，先专心看文章吧…', source: '@gosleeper' }
-          : milestone
-            ? { type: 'self', text: `第 ${cnt} 次互动！读完别忘了留个赞。`, source: '@gosleeper' }
-            : nextPostMain();
+          : nextPostMain();
       showPostBubble(q);
-      pulseMarginBranches(postMascotBtn, isLong || milestone);
-      playMascotBoing(isLong || milestone);
+      pulseMarginBranches(postMascotBtn, isLong);
+      playMascotBoing(isLong);
     }
 
     wirePressAndHold(postMascotBtn, {

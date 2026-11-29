@@ -118,6 +118,8 @@ const posts = fs.readdirSync(path.join(root, '_posts')).filter(file => file.ends
 
 const projects = JSON.parse(fs.readFileSync(path.join(root, '_data/projects.json'), 'utf8'));
 const safeProjectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
+const quotesData = JSON.parse(fs.readFileSync(path.join(root, '_data/quotes.json'), 'utf8'));
+const safeQuotesJson = JSON.stringify(quotesData).replace(/</g, '\\u003c');
 
 const ICONS = {
   arrowUpRight: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>',
@@ -243,7 +245,7 @@ const renderShell = ({ pageType, title, description, canonical = '/', postId = '
     </div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script>window.ATELIER_PROJECTS=${safeProjectsJson};</script>
+  <script>window.ATELIER_PROJECTS=${safeProjectsJson};${pageType === 'home' || pageType === 'post' ? `window.ATELIER_QUOTES=${safeQuotesJson};` : ''}</script>
   <script src="/assets/js/atelier.js" defer></script>
 </body>
 </html>`;
@@ -288,7 +290,7 @@ const homeBody = `
     </div>
     <div class="tile mascot-tile" id="mascotTile">
       <div class="tile-head">
-        <span class="tile-label">天线信号</span>
+        <span class="tile-label">句读</span>
         <span class="tile-hint" id="mascotCount">0</span>
       </div>
       <div class="mascot-stage">
