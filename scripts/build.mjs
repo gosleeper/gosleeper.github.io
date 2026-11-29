@@ -116,12 +116,8 @@ const posts = fs.readdirSync(path.join(root, '_posts')).filter(file => file.ends
   };
 }).sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'zh-CN'));
 
-const projects = [
-  { name: 'Song Psyche · 曲解', tech: 'AI · NLP · Web 体验', year: '2025', desc: '从歌单与歌词情绪切入的听歌品味分析小产品，把自然语言处理做成普通人打开就能玩的网页体验。', url: 'https://gosleeper.github.io/song-psyche/' },
-  { name: 'InfiniteChat', tech: 'Java · Docker · 实时通信', year: '2025', desc: '围绕消息投递、联系人关系、动态流与实时会话拆分的后端通信系统实验。', url: 'https://github.com/gosleeper/InfiniteChat-ai' },
-  { name: 'Traffic Forecast', tech: '数据工程 · 时空预测', year: '2026', desc: '面向干线高速公路的交通流与事故影响范围、时长预测系统，专注可验证的特征链路与工程落地。', url: 'https://github.com/gosleeper' },
-  { name: 'AI Tool Radar', tech: 'Next.js · SQLite · 个人工具', year: '2026', desc: '根据个人偏好检索、打分并归档 GitHub 新兴 AI 工具的每日发现雷达。', url: 'https://github.com/gosleeper' }
-];
+const projects = JSON.parse(fs.readFileSync(path.join(root, '_data/projects.json'), 'utf8'));
+const safeProjectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
 
 const ICONS = {
   arrowUpRight: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>',
@@ -164,7 +160,7 @@ const renderTopHeader = () => `<header>
         </svg>
         <span id="seasonLabel">春 · 早樱</span>
       </button>
-      <button type="button" class="cmd-trigger" id="openCmdTop"><span>搜索 / 指令</span><kbd>⌘K</kbd></button>
+      <button type="button" class="cmd-trigger" id="openCmdTop"><span>搜索</span><kbd id="cmdKbdHint">⌘K</kbd></button>
     </div>
   </div>
   <p class="hero-bio">写<strong>后端、AI 与交通数据工程</strong>，也随手做一些自己想长期用的小工具。这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。</p>
@@ -247,6 +243,7 @@ const renderShell = ({ pageType, title, description, canonical = '/', postId = '
     </div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>window.ATELIER_PROJECTS=${safeProjectsJson};</script>
   <script src="/assets/js/atelier.js" defer></script>
 </body>
 </html>`;
@@ -302,9 +299,8 @@ const homeBody = `
             <span class="slip-seal" id="mascotSeal">句</span>
           </div>
         </button>
-        <button type="button" class="mascot-btn" id="mascotBtn" aria-label="轻戳换句，长按蓄力彩蛋">
+        <button type="button" class="mascot-btn" id="mascotBtn" aria-label="戳一下天线小人换一句">
           ${renderMascotSvg('home-mascot-svg')}
-          <span class="mascot-tip">轻戳换句 · 长按 0.5s 隐藏签</span>
         </button>
       </div>
     </div>
@@ -361,8 +357,8 @@ const totalChars = posts.reduce((sum, p) => sum + p.charCount, 0);
 const writingBody = `
   ${renderTopHeader()}
   <div class="page-header">
-    <h2>全部文章与笔记</h2>
-    <p>共 ${posts.length} 篇、累计 ${totalChars.toLocaleString('zh-CN')} 字。按时间倒序排列，支持分类筛选与磁吸浏览。</p>
+    <h2>文章</h2>
+    <p>${posts.length} 篇 · ${totalChars.toLocaleString('zh-CN')} 字</p>
   </div>
   <section id="writing" aria-label="全部文章列表">
     <div class="section-top">
@@ -479,8 +475,8 @@ const groups = posts.reduce((acc, post) => { (acc[post.rawTag] ??= []).push(post
 const tagsBody = `
   ${renderTopHeader()}
   <div class="page-header">
-    <h2>文章归档与索引</h2>
-    <p>自 2022 年底以来留存的全部 ${posts.length} 篇笔记、代码片段与生活随想。</p>
+    <h2>归档</h2>
+    <p>${Object.keys(groups).length} 个标签 · ${posts.length} 篇</p>
   </div>
   ${Object.entries(groups).map(([tag, list]) => `
     <section class="archive-group">

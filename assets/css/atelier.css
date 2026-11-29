@@ -390,7 +390,7 @@ button, input { font-family: inherit; }
 }
 .note-card-foot {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   margin-top: 8px;
 }
@@ -603,10 +603,6 @@ button, input { font-family: inherit; }
   height: 66px;
 }
 .mascot-btn:hover .mascot-svg { transform: scale(1.03); }
-.mascot-tip {
-  font-size: 10.5px;
-  color: var(--ink-3);
-}
 .m-wave {
   opacity: 0;
   transform-box: fill-box;

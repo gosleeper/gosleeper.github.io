@@ -36,7 +36,7 @@
         </svg>
         <span id="seasonLabel">春 · 早樱</span>
       </button>
-      <button type="button" class="cmd-trigger" id="openCmdTop"><span>搜索 / 指令</span><kbd>⌘K</kbd></button>
+      <button type="button" class="cmd-trigger" id="openCmdTop"><span>搜索</span><kbd id="cmdKbdHint">⌘K</kbd></button>
     </div>
   </div>
   <p class="hero-bio">写<strong>后端、AI 与交通数据工程</strong>，也随手做一些自己想长期用的小工具。这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。</p>
@@ -71,7 +71,7 @@
             <span class="slip-seal" id="mascotSeal">句</span>
           </div>
         </button>
-        <button type="button" class="mascot-btn" id="mascotBtn" aria-label="轻戳换句，长按蓄力彩蛋">
+        <button type="button" class="mascot-btn" id="mascotBtn" aria-label="戳一下天线小人换一句">
           <svg class="mascot-svg home-mascot-svg" viewBox="0 0 100 72" aria-hidden="true">
   <g class="m-body-group">
     <g class="m-antenna" style="transform-origin:63px 20px">
@@ -86,7 +86,6 @@
   <text class="m-sleep-z z1" x="80" y="20">z</text>
   <text class="m-sleep-z z2" x="87" y="13">z</text>
 </svg>
-          <span class="mascot-tip">轻戳换句 · 长按 0.5s 隐藏签</span>
         </button>
       </div>
     </div>
@@ -267,6 +266,7 @@
     </div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>window.ATELIER_PROJECTS=[{"name":"Song Psyche · 曲解","tech":"AI · NLP · Web 体验","year":"2025","desc":"从歌单与歌词情绪切入的听歌品味分析小产品，把自然语言处理做成普通人打开就能玩的网页体验。","url":"https://gosleeper.github.io/song-psyche/"},{"name":"InfiniteChat","tech":"Java · Docker · 实时通信","year":"2025","desc":"围绕消息投递、联系人关系、动态流与实时会话拆分的后端通信系统实验。","url":"https://github.com/gosleeper/InfiniteChat-ai"},{"name":"Traffic Forecast","tech":"数据工程 · 时空预测","year":"2026","desc":"面向干线高速公路的交通流与事故影响范围、时长预测系统，专注可验证的特征链路与工程落地。","url":"https://github.com/gosleeper"},{"name":"AI Tool Radar","tech":"Next.js · SQLite · 个人工具","year":"2026","desc":"根据个人偏好检索、打分并归档 GitHub 新兴 AI 工具的每日发现雷达。","url":"https://github.com/gosleeper"}];</script>
   <script src="/assets/js/atelier.js" defer></script>
 </body>
 </html>

@@ -15,12 +15,13 @@
   const themeTip = document.getElementById('themeTip');
 
   const EMAIL = 'kekun4txzs@163.com';
-  const PROJECTS = [
-    { name: 'Song Psyche · 曲解', tech: 'AI · NLP · Web 体验', year: '2025', desc: '从歌单与歌词情绪切入的听歌品味分析小产品，把自然语言处理做成普通人打开就能玩的网页体验。', url: 'https://gosleeper.github.io/song-psyche/' },
-    { name: 'InfiniteChat', tech: 'Java · Docker · 实时通信', year: '2025', desc: '围绕消息投递、联系人关系、动态流与实时会话拆分的后端通信系统实验。', url: 'https://github.com/gosleeper/InfiniteChat-ai' },
-    { name: 'Traffic Forecast', tech: '数据工程 · 时空预测', year: '2026', desc: '面向干线高速公路的交通流与事故影响范围、时长预测系统，专注可验证的特征链路与工程落地。', url: 'https://github.com/gosleeper' },
-    { name: 'AI Tool Radar', tech: 'Next.js · SQLite · 个人工具', year: '2026', desc: '根据个人偏好检索、打分并归档 GitHub 新兴 AI 工具的每日发现雷达。', url: 'https://github.com/gosleeper' }
-  ];
+  const PROJECTS = Array.isArray(window.ATELIER_PROJECTS) ? window.ATELIER_PROJECTS : [];
+  const isApplePlatform = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+  const shortcutLabel = isApplePlatform ? '⌘K' : 'Ctrl K';
+  const cmdKbdHint = document.getElementById('cmdKbdHint');
+  if (cmdKbdHint) cmdKbdHint.textContent = shortcutLabel;
+  const dockCmdTip = document.querySelector('#dockCmd .dock-tooltip');
+  if (dockCmdTip) dockCmdTip.textContent = `命令盘 ${shortcutLabel}`;
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1377,10 +1378,12 @@
   const stackCounter = document.getElementById('stackCounter');
   if (stackStage && stackCounter && shortNotes.length) {
     const shortMap = Object.fromEntries(shortNotes.map(p => [p.id, p]));
+    const initialOrder = shortNotes.map(p => p.id);
 
     function renderStack() {
       const total = state.stackOrder.length;
-      stackCounter.textContent = `1 / ${total}`;
+      const curNum = Math.max(1, initialOrder.indexOf(state.stackOrder[0]) + 1);
+      stackCounter.textContent = `${curNum} / ${total}`;
       const ordered = [...state.stackOrder].reverse();
       stackStage.innerHTML = ordered.map((id, revIdx) => {
         const pos = ordered.length - 1 - revIdx;
@@ -1400,7 +1403,6 @@
               <p class="note-card-text">${esc(p.plainText)}</p>
             </div>
             <div class="note-card-foot">
-              <span style="font-size:11px;color:var(--ink-3)">拽走换下一张</span>
               <a class="note-open-btn" href="${esc(p.url)}" data-read-card="${esc(p.id)}">看全文 ${ICONS.arrowUpRight}</a>
             </div>
           </div>
