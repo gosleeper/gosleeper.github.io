@@ -1519,9 +1519,20 @@
   function createHitokotoBuffer() {
     const ENDPOINT = 'https://v1.hitokoto.cn/?c=d&c=h&c=i&c=k&max_length=24&encode=json';
     const CACHE_KEY = 'craft_hitokoto_cache';
+    const SEEN_KEY = 'craft_hitokoto_seen';
     const TTL_MS = 30 * 60 * 1000;
-    const TARGET_SIZE = 4;
-    const seen = new Set(QUOTES.map(q => q.text));
+    const TARGET_SIZE = 6;
+    const MAX_SEEN = 200;
+
+    let seenHistory = [];
+    try {
+      const savedSeen = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
+      if (Array.isArray(savedSeen)) {
+        seenHistory = savedSeen.filter(t => typeof t === 'string' && t.length > 0).slice(-MAX_SEEN);
+      }
+    } catch (_) {}
+
+    const seen = new Set([...QUOTES.map(q => q.text), ...seenHistory]);
     const queue = [];
     let inFlight = false;
     let lastFetchTs = 0;
@@ -1544,6 +1555,18 @@
       } catch (_) {}
     }
 
+    function recordSeen(text) {
+      if (!text) return;
+      seen.add(text);
+      if (seenHistory[seenHistory.length - 1] !== text) {
+        seenHistory.push(text);
+        if (seenHistory.length > MAX_SEEN) seenHistory = seenHistory.slice(-MAX_SEEN);
+        try {
+          localStorage.setItem(SEEN_KEY, JSON.stringify(seenHistory));
+        } catch (_) {}
+      }
+    }
+
     function formatSource(data) {
       const from = String(data.from || '').trim();
       const who = String(data.from_who || '').trim();
@@ -1556,7 +1579,7 @@
     async function fetchOne() {
       if (inFlight || queue.length >= TARGET_SIZE) return;
       const now = Date.now();
-      if (now - lastFetchTs < 1400) return;
+      if (now - lastFetchTs < 1200) return;
       inFlight = true;
       lastFetchTs = now;
       const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -1579,20 +1602,23 @@
         inFlight = false;
       }
       if (queue.length < TARGET_SIZE) {
-        setTimeout(() => { fetchOne(); }, 1500);
+        setTimeout(() => { fetchOne(); }, 1200);
       }
     }
 
     return {
       warmup() {
         if (queue.length < TARGET_SIZE) {
-          setTimeout(() => { fetchOne(); }, 900);
+          setTimeout(() => { fetchOne(); }, 800);
         }
       },
       take() {
         const item = queue.shift() || null;
-        if (item) persistCache();
-        if (queue.length < 2) fetchOne();
+        if (item) {
+          recordSeen(item.text);
+          persistCache();
+        }
+        if (queue.length < 3) fetchOne();
         return item;
       }
     };
@@ -1601,7 +1627,7 @@
   function createBlendedDeck(localPool, hitokotoBuf) {
     const localNext = createQuoteDeck(localPool);
     return function nextBlended() {
-      if (hitokotoBuf && Math.random() < 0.35) {
+      if (hitokotoBuf && Math.random() < 0.5) {
         const online = hitokotoBuf.take();
         if (online) return online;
       }
