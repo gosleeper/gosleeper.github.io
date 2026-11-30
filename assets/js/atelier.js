@@ -1659,6 +1659,35 @@
     const shortMap = Object.fromEntries(shortNotes.map(p => [p.id, p]));
     const initialOrder = shortNotes.map(p => p.id);
 
+    if (shortNotes.length > 1 && stackCounter.parentElement && !stackCounter.parentElement.querySelector('.stack-nav-btn')) {
+      const wrap = document.createElement('div');
+      wrap.className = 'stack-head-right';
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'stack-nav-btn';
+      prevBtn.setAttribute('aria-label', isEn() ? 'Previous post' : '上一篇');
+      prevBtn.textContent = '‹';
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'stack-nav-btn';
+      nextBtn.setAttribute('aria-label', isEn() ? 'Next post' : '下一篇');
+      nextBtn.textContent = '›';
+      stackCounter.parentElement.replaceChild(wrap, stackCounter);
+      wrap.append(prevBtn, stackCounter, nextBtn);
+      prevBtn.addEventListener('click', () => {
+        playTick(840, 0.055);
+        const last = state.stackOrder.pop();
+        state.stackOrder.unshift(last);
+        renderStack();
+      });
+      nextBtn.addEventListener('click', () => {
+        playTick(920, 0.055);
+        const first = state.stackOrder.shift();
+        state.stackOrder.push(first);
+        renderStack();
+      });
+    }
+
     function renderStack() {
       const total = state.stackOrder.length;
       const curNum = Math.max(1, initialOrder.indexOf(state.stackOrder[0]) + 1);
@@ -2310,6 +2339,40 @@
   const mascotBtn = document.getElementById('mascotBtn');
   const mascotCount = document.getElementById('mascotCount');
   if (mascotTile && mascotSlip && mascotBtn && mascotCount) {
+    const introHint = document.createElement('div');
+    introHint.className = 'mascot-intro-hint';
+    introHint.setAttribute('aria-hidden', 'true');
+    introHint.textContent = isEn() ? 'Tap mascot · Click to copy' : '戳小人换句 · 点纸条复制';
+    mascotTile.appendChild(introHint);
+    let introShown = false;
+    let introTimer = null;
+    const hideIntroHint = () => {
+      if (introTimer) { clearTimeout(introTimer); introTimer = null; }
+      introHint.classList.remove('is-visible');
+    };
+    const showIntroHintOnce = () => {
+      if (introShown || document.documentElement.classList.contains('has-lock')) return;
+      introShown = true;
+      introHint.textContent = isEn() ? 'Tap mascot · Click to copy' : '戳小人换句 · 点纸条复制';
+      setTimeout(() => {
+        introHint.classList.add('is-visible');
+        introTimer = setTimeout(hideIntroHint, 4500);
+      }, 650);
+    };
+    if (!document.documentElement.classList.contains('has-lock')) {
+      showIntroHintOnce();
+    } else {
+      const lockObs = new MutationObserver(() => {
+        if (!document.documentElement.classList.contains('has-lock')) {
+          lockObs.disconnect();
+          showIntroHintOnce();
+        }
+      });
+      lockObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    }
+    mascotBtn.addEventListener('pointerdown', hideIntroHint, { once: true });
+    mascotSlip.addEventListener('pointerdown', hideIntroHint, { once: true });
+
     const nextMainZh = createBlendedDeck(QUOTES, hitokotoBuf);
     const nextHiddenZh = createQuoteDeck(HIDDEN_QUOTES);
     const nextMainEn = createQuoteDeck(QUOTES_EN);

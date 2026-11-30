@@ -4,8 +4,8 @@
   --surface-2: #F3F2EC;
   --ink: #141413;
   --ink-2: #595853;
-  --ink-3: #8F8E88;
-  --ink-4: #BAB9B2;
+  --ink-3: #6E6D68;
+  --ink-4: #8A8982;
   --ring: rgba(20, 20, 19, 0.068);
   --ring-strong: rgba(20, 20, 19, 0.13);
   --accent: #D95B6E;
@@ -35,8 +35,8 @@ html[data-theme="dark"] {
   --surface-2: #1E1E1C;
   --ink: #F2F1EC;
   --ink-2: #A3A29B;
-  --ink-3: #6F6E67;
-  --ink-4: #4A4944;
+  --ink-3: #8A8982;
+  --ink-4: #6D6C66;
   --ring: rgba(255, 255, 255, 0.08);
   --ring-strong: rgba(255, 255, 255, 0.16);
   --season-wash: rgba(232, 116, 138, 0.085);
@@ -283,7 +283,7 @@ html:not([data-lang="en"]) [data-i18n-block="en"] { display: none !important; }
   font-size: 15.5px;
   line-height: 1.78;
   letter-spacing: -0.005em;
-  max-width: 62ch;
+  text-wrap: pretty;
 }
 .hero-bio strong {
   color: var(--ink);
@@ -295,7 +295,7 @@ html:not([data-lang="en"]) [data-i18n-block="en"] { display: none !important; }
    ======================================== */
 .bento {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr 1fr;
+  grid-template-columns: 1.18fr 0.9fr 0.92fr;
   gap: 14px;
   margin-bottom: 44px;
 }
@@ -306,7 +306,7 @@ html:not([data-lang="en"]) [data-i18n-block="en"] { display: none !important; }
   border-radius: 16px;
   padding: 16px;
   box-shadow: var(--card-shadow);
-  min-height: 214px;
+  min-height: 228px;
   display: flex;
   flex-direction: column;
   transition: box-shadow 0.25s ease;
@@ -339,6 +339,34 @@ html:not([data-lang="en"]) [data-i18n-block="en"] { display: none !important; }
   font-size: 10.5px;
   color: var(--ink-4);
   font-variant-numeric: tabular-nums;
+}
+.stack-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.stack-nav-btn {
+  appearance: none;
+  border: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-3);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1;
+  transition: background-color 0.16s, color 0.16s, transform 0.14s var(--ease-out);
+}
+.stack-nav-btn:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.stack-nav-btn:active {
+  transform: scale(0.9);
 }
 
 /* Tile 1: Draggable Spring Card Stack */
@@ -461,19 +489,43 @@ html:not([data-lang="en"]) [data-i18n-block="en"] { display: none !important; }
   flex-shrink: 0;
 }
 .mini-proj-arrow {
-  opacity: 0;
-  transform: translate(-3px, 2px);
-  transition: opacity 0.18s ease, transform 0.22s var(--ease-out);
-  color: var(--ink);
+  opacity: 0.32;
+  transform: translate(0, 0);
+  transition: opacity 0.18s ease, transform 0.22s var(--ease-out), color 0.18s ease;
+  color: var(--ink-2);
 }
 .mini-proj-item:hover .mini-proj-arrow {
   opacity: 1;
-  transform: translate(0, 0);
+  transform: translate(1.5px, -1.5px);
+  color: var(--ink);
 }
 
 /* Tile 3: Living Monochrome Mascot (Scheme 2 Pro) */
 .mascot-tile {
   overflow: hidden;
+}
+.mascot-intro-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%) translateY(6px);
+  z-index: 4;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--glass-strong);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 0 0 1px var(--ring), 0 4px 12px -4px rgba(20, 20, 19, 0.12);
+  font-size: 10.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.36s ease, transform 0.36s var(--ease-out);
+}
+.mascot-intro-hint.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 .mascot-tile .tile-head {
   position: relative;
@@ -1271,14 +1323,7 @@ html:not([data-lang="en"]) [data-i18n-block="en"] { display: none !important; }
   color: var(--ink);
   word-break: break-word;
 }
-html[data-prose="serif"] .lang-fallback-note {
-  margin: 10px 0 0;
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--ink-3);
-}
-
-.prose {
+html[data-prose="serif"] .prose {
   font-family: var(--serif);
   font-size: 17px;
   line-height: 1.98;
@@ -1605,8 +1650,8 @@ html[data-prose="serif"] .lang-fallback-note {
   display: flex;
   align-items: flex-end;
   gap: 6px;
-  padding: 8px 10px;
-  height: 58px;
+  padding: 8px 10px 11px;
+  height: 60px;
   border-radius: 999px;
   background: var(--glass-strong);
   backdrop-filter: blur(22px) saturate(180%);
@@ -1652,7 +1697,7 @@ html[data-prose="serif"] .lang-fallback-note {
 .dock-item.is-current::after {
   content: "";
   position: absolute;
-  bottom: -5px;
+  bottom: -7px;
   left: 50%;
   width: 4px;
   height: 4px;
