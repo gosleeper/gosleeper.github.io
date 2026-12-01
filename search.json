@@ -1,5 +1,20 @@
 [
   {
+    "title": "a",
+    "titleEn": "",
+    "url": "/2026/12/01/折腾记录-a.html",
+    "date": "2026-12-01",
+    "tag": "折腾记录",
+    "category": "生活杂记",
+    "categoryEn": "Life & Notes",
+    "excerpt": "测试发布 交互演示 Demo 在这里放入交互对照组件。",
+    "excerptEn": "",
+    "charCount": 27,
+    "readMin": 1,
+    "isShort": true,
+    "format": "md"
+  },
+  {
     "title": "从不知道怎么选到一点点磨出来：我的个人博客改版手记",
     "titleEn": "From Not Knowing What to Pick to Refining Every Detail: Redesigning My Personal Blog",
     "url": "/2026/11/29/折腾记录-从不知道怎么选到一点点磨出来.html",
