@@ -151,6 +151,7 @@ const posts = fs.readdirSync(path.join(root, '_posts')).filter(file => /\.(md|ht
 
 const projects = JSON.parse(fs.readFileSync(path.join(root, '_data/projects.json'), 'utf8'));
 const safeProjectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
+const games = JSON.parse(fs.readFileSync(path.join(root, '_data/games.json'), 'utf8'));
 const quotesData = JSON.parse(fs.readFileSync(path.join(root, '_data/quotes.json'), 'utf8'));
 const safeQuotesJson = JSON.stringify(quotesData).replace(/</g, '\\u003c');
 const shortNotesData = posts.map(({ id, title, titleEn, rawTag, category, categoryEn, date, excerpt, excerptEn, url }) => ({
@@ -185,7 +186,7 @@ const renderMascotSvg = (extraClass = '', w = 86, h = 66) => `<svg class="mascot
 const renderTopHeader = () => `<header>
   <div class="hero-head">
     <a class="identity" href="/">
-      <div class="avatar-ring"><img src="/assets/img/wang-yaozu-id.png?v=2" alt="王耀祖"></div>
+      <div class="avatar-ring"><img src="/assets/img/wang-yaozu-id.png?v=3" alt="王耀祖"></div>
       <div>
         <div class="name-line"><h1 data-zh="王耀祖" data-en="Wang Yaozu">王耀祖</h1><span class="handle">@gosleeper</span></div>
         <div class="live-pill"><span class="pulse-dot"></span><span id="liveStatusText">北京 · 仍在构建与写作</span></div>
@@ -253,7 +254,7 @@ const renderLockScreen = () => `<section class="lock-screen" id="lockScreen" rol
   </div>
   <div class="lock-card">
     <button type="button" class="lock-avatar-btn" id="lockAvatarBtn" aria-label="戳一下头像">
-      <span class="lock-avatar-frame"><img src="/assets/img/wang-yaozu-id.png?v=2" alt="王耀祖"></span>
+      <span class="lock-avatar-frame"><img src="/assets/img/wang-yaozu-id.png?v=3" alt="王耀祖"></span>
     </button>
     <div class="lock-name" data-zh="王耀祖" data-en="Wang Yaozu">王耀祖</div>
     <div class="lock-meta-line">
@@ -351,8 +352,42 @@ const categories = [
   { key: '生活杂记', zh: '生活杂记', en: 'Life & Notes' },
   { key: 'C / C++', zh: 'C / C++', en: 'C / C++' },
   { key: 'Python', zh: 'Python', en: 'Python' },
-  { key: '影视记录', zh: '影视记录', en: 'Film Notes' }
+  { key: '影视记录', zh: '影视记录', en: 'Film Notes' },
+  { key: '游戏', zh: '游戏', en: 'Games' }
 ];
+
+const renderGamesPanel = () => `<div class="games-panel" id="gamesPanel" hidden>
+  <div class="game-cards">
+    ${games.map(g => `<article class="game-card">
+      <div class="game-card-head">
+        <div>
+          <h3><span data-zh="${esc(g.name)}" data-en="${esc(g.nameEn || g.name)}">${esc(g.name)}</span></h3>
+          <div class="game-sub" data-zh="${esc(g.subtitle)}" data-en="${esc(g.subtitleEn || g.subtitle)}">${esc(g.subtitle)}</div>
+        </div>
+        <span class="proj-card-year">${esc(g.year)}</span>
+      </div>
+      <div class="game-meta-box">
+        <div class="game-meta-top">
+          <span class="game-model-badge" data-zh="${esc(g.modelBadge)}" data-en="${esc(g.modelBadgeEn || g.modelBadge)}">${esc(g.modelBadge)}</span>
+          <span class="game-date">${esc(g.date)}</span>
+        </div>
+        <div class="game-prompt-row">
+          <span class="game-prompt-label" data-zh="提示词" data-en="Prompt">提示词</span>
+          <code class="game-prompt-code">${esc(g.prompt)}</code>
+          <button type="button" class="game-copy-prompt" data-copy-prompt="${esc(g.prompt)}" data-zh="复制" data-en="Copy">复制</button>
+        </div>
+      </div>
+      <p class="game-desc" data-zh="${esc(g.desc)}" data-en="${esc(g.descEn || g.desc)}">${esc(g.desc)}</p>
+      <div class="game-specs">
+        <code data-zh="${esc(g.tech)}" data-en="${esc(g.techEn || g.tech)}">${esc(g.tech)}</code>
+        <div class="game-controls" data-zh="${esc(g.controls)}" data-en="${esc(g.controlsEn || g.controls)}">${esc(g.controls)}</div>
+      </div>
+      <div class="game-card-foot">
+        <a class="game-play-btn" href="${esc(g.url)}" target="_blank" rel="noopener"><span data-zh="开始游玩" data-en="Play Now">开始游玩</span> ${ICONS.arrowUpRight}</a>
+      </div>
+    </article>`).join('')}
+  </div>
+</div>`;
 
 const homeBody = `
   ${renderTopHeader()}
@@ -414,6 +449,7 @@ const homeBody = `
         </div>
       </a>`).join('')}
     </div>
+    ${renderGamesPanel()}
   </section>
 
   <section class="projects-section" id="projects" aria-label="独立项目">
@@ -470,6 +506,7 @@ const writingBody = `
         </div>
       </a>`).join('')}
     </div>
+    ${renderGamesPanel()}
   </section>
 `;
 writeBoth('writing.html', renderShell({
@@ -615,6 +652,7 @@ const copyDirRecursive = (srcDir, destDir) => {
   }
 };
 copyDirRecursive(path.join(root, 'assets/img'), path.join(out, 'assets/img'));
+copyDirRecursive(path.join(root, 'games'), path.join(out, 'games'));
 for (const asset of ['assets/css/atelier.css', 'assets/css/giscus-light.css', 'assets/css/giscus-dark.css', 'assets/js/atelier.js', 'favicon.ico']) {
   const dest = path.join(out, asset);
   fs.mkdirSync(path.dirname(dest), { recursive: true });

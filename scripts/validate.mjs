@@ -123,11 +123,36 @@ for (const mirror of ['index.html', 'writing.html', 'tags.html', '404.html', 'rs
   }
 }
 
+let gamesCount = 0;
+const gamesJsonPath = path.join(root, '_data', 'games.json');
+if (fs.existsSync(gamesJsonPath)) {
+  try {
+    const games = JSON.parse(fs.readFileSync(gamesJsonPath, 'utf8'));
+    if (Array.isArray(games)) {
+      gamesCount = games.length;
+      for (const game of games) {
+        if (!game?.url) continue;
+        const cleanUrl = String(game.url).split('#')[0].split('?')[0];
+        if (!cleanUrl.startsWith('/')) continue;
+        let rel = cleanUrl.replace(/^\//, '');
+        if (rel.endsWith('/') || !rel) rel += 'index.html';
+        const targetOut = path.join(outDir, rel);
+        if (!fs.existsSync(targetOut)) {
+          errors.push(`Game "${game.name || game.id || 'unknown'}" points to missing build artifact: docs/${rel}`);
+        }
+      }
+    }
+  } catch (err) {
+    errors.push(`Invalid _data/games.json: ${err.message}`);
+  }
+}
+
 const summary = {
   repo: root,
   posts: postFiles.length,
   mdPosts,
   htmlPosts,
+  games: gamesCount,
   htmlPages: htmlFiles.length,
   errors,
   warnings

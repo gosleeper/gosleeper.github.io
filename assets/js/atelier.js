@@ -2131,6 +2131,54 @@
       }
     }, 4300);
 
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReducedMotion) {
+      let mischiefStep = 0;
+      const scheduleMischief = () => {
+        setTimeout(() => {
+          const canPlay = !sleeping && curExpr === 'calm' && !svgEl.classList.contains('is-charging') && !document.documentElement.classList.contains('has-lock');
+          if (canPlay) {
+            const action = mischiefStep % 3;
+            mischiefStep += 1;
+            if (action === 0) {
+              svgEl.animate?.([
+                { transform: 'translateY(0) scale(1, 1)' },
+                { transform: 'translateY(-6px) scale(0.97, 1.04)', offset: 0.42 },
+                { transform: 'translateY(0) scale(1.05, 0.95)', offset: 0.78 },
+                { transform: 'translateY(0) scale(1, 1)' }
+              ], { duration: 460, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+              ang.vel += (Math.random() < 0.5 ? -1 : 1) * 240;
+              emitWaves(false);
+            } else if (action === 1) {
+              const dir = Math.random() < 0.5 ? -7 : 7;
+              svgEl.animate?.([
+                { transform: 'rotate(0deg) translateY(0)' },
+                { transform: `rotate(${dir}deg) translateY(-2px)`, offset: 0.45 },
+                { transform: 'rotate(0deg) translateY(0)' }
+              ], { duration: 780, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+              face.innerHTML = MASCOT_EXPR.curious;
+              setTimeout(() => {
+                if (!sleeping && curExpr === 'calm' && !svgEl.classList.contains('is-charging')) {
+                  face.innerHTML = MASCOT_EXPR.calm;
+                }
+              }, 750);
+            } else {
+              ang.vel += 300;
+              emitWaves(false);
+              face.innerHTML = MASCOT_EXPR.happy;
+              setTimeout(() => {
+                if (!sleeping && curExpr === 'calm' && !svgEl.classList.contains('is-charging')) {
+                  face.innerHTML = MASCOT_EXPR.calm;
+                }
+              }, 650);
+            }
+          }
+          scheduleMischief();
+        }, 5500 + Math.floor(Math.random() * 3000));
+      };
+      scheduleMischief();
+    }
+
     return {
       isSleeping: () => sleeping,
       wakeUp() {
@@ -2339,40 +2387,6 @@
   const mascotBtn = document.getElementById('mascotBtn');
   const mascotCount = document.getElementById('mascotCount');
   if (mascotTile && mascotSlip && mascotBtn && mascotCount) {
-    const introHint = document.createElement('div');
-    introHint.className = 'mascot-intro-hint';
-    introHint.setAttribute('aria-hidden', 'true');
-    introHint.textContent = isEn() ? 'Tap mascot · Click to copy' : '戳小人换句 · 点纸条复制';
-    mascotTile.appendChild(introHint);
-    let introShown = false;
-    let introTimer = null;
-    const hideIntroHint = () => {
-      if (introTimer) { clearTimeout(introTimer); introTimer = null; }
-      introHint.classList.remove('is-visible');
-    };
-    const showIntroHintOnce = () => {
-      if (introShown || document.documentElement.classList.contains('has-lock')) return;
-      introShown = true;
-      introHint.textContent = isEn() ? 'Tap mascot · Click to copy' : '戳小人换句 · 点纸条复制';
-      setTimeout(() => {
-        introHint.classList.add('is-visible');
-        introTimer = setTimeout(hideIntroHint, 4500);
-      }, 650);
-    };
-    if (!document.documentElement.classList.contains('has-lock')) {
-      showIntroHintOnce();
-    } else {
-      const lockObs = new MutationObserver(() => {
-        if (!document.documentElement.classList.contains('has-lock')) {
-          lockObs.disconnect();
-          showIntroHintOnce();
-        }
-      });
-      lockObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    }
-    mascotBtn.addEventListener('pointerdown', hideIntroHint, { once: true });
-    mascotSlip.addEventListener('pointerdown', hideIntroHint, { once: true });
-
     const nextMainZh = createBlendedDeck(QUOTES, hitokotoBuf);
     const nextHiddenZh = createQuoteDeck(HIDDEN_QUOTES);
     const nextMainEn = createQuoteDeck(QUOTES_EN);
@@ -2581,30 +2595,52 @@
     });
 
     if (catTabs && catGlider) {
+      const gamesPanel = document.getElementById('gamesPanel');
       const syncGlider = (btn) => {
         if (!btn) return;
         catGlider.style.width = btn.offsetWidth + 'px';
-        catGlider.style.transform = `translateX(${btn.offsetLeft}px)`;
+        catGlider.style.height = btn.offsetHeight + 'px';
+        catGlider.style.transform = `translate3d(${btn.offsetLeft}px, ${btn.offsetTop}px, 0)`;
       };
-      resyncCatGlider = () => syncGlider(catTabs.querySelector('.cat-tab.active'));
-      resyncCatGlider();
-      catTabs.querySelectorAll('.cat-tab').forEach(btn => {
-        btn.addEventListener('click', () => {
-          playTick(1350);
-          const cat = btn.dataset.cat;
-          catTabs.querySelectorAll('.cat-tab').forEach(b => b.classList.toggle('active', b === btn));
-          syncGlider(btn);
+      const activateCat = (cat, withSound = false) => {
+        const targetBtn = catTabs.querySelector(`.cat-tab[data-cat="${cat}"]`) || catTabs.querySelector('.cat-tab[data-cat="全部"]');
+        if (!targetBtn) return;
+        const activeCat = targetBtn.dataset.cat;
+        if (withSound) playTick(1350);
+        catTabs.querySelectorAll('.cat-tab').forEach(b => b.classList.toggle('active', b === targetBtn));
+        syncGlider(targetBtn);
+        if (activeCat === '游戏' && gamesPanel) {
+          writingList.hidden = true;
+          gamesPanel.hidden = false;
+          if (writingCountEl) writingCountEl.textContent = String(gamesPanel.querySelectorAll('.game-card').length);
+        } else {
+          writingList.hidden = false;
+          if (gamesPanel) gamesPanel.hidden = true;
           let shown = 0;
           rows.forEach(row => {
-            const match = cat === '全部' || row.dataset.category === cat;
+            const match = activeCat === '全部' || row.dataset.category === activeCat;
             row.hidden = !match;
             if (match) shown++;
           });
           if (writingCountEl) writingCountEl.textContent = String(shown);
-          to = 0;
-          ensureRaf();
-        });
+        }
+        to = 0;
+        ensureRaf();
+      };
+      resyncCatGlider = () => syncGlider(catTabs.querySelector('.cat-tab.active'));
+      resyncCatGlider();
+      catTabs.querySelectorAll('.cat-tab').forEach(btn => {
+        btn.addEventListener('click', () => activateCat(btn.dataset.cat, true));
       });
+      const applyHashTab = () => {
+        if (location.hash === '#games' || new URLSearchParams(location.search).get('tab') === 'games') {
+          activateCat('游戏', false);
+          document.getElementById('writing')?.scrollIntoView({ behavior: 'auto' });
+        }
+      };
+      applyHashTab();
+      window.addEventListener('hashchange', applyHashTab);
+      window.addEventListener('resize', () => resyncCatGlider?.());
     }
   }
 
@@ -2751,6 +2787,9 @@
   // 8. BOTTOM DOCK MAGNIFICATION
   // ========================================
   if (dock) {
+    dock.querySelectorAll('a.dock-item').forEach(link => {
+      link.addEventListener('pointerdown', () => playTick(1180));
+    });
     const dockItems = Array.from(dock.querySelectorAll('.dock-item'));
     const finePointer = window.matchMedia('(pointer: fine)').matches;
     if (finePointer) {
@@ -3052,6 +3091,16 @@
 
   document.querySelectorAll('[data-lang-toggle]').forEach(btn => {
     btn.addEventListener('click', toggleLang);
+  });
+
+  document.querySelectorAll('.game-copy-prompt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const prompt = btn.dataset.copyPrompt || '';
+      if (!prompt) return;
+      navigator.clipboard?.writeText(prompt);
+      playTick(1350);
+      showToast(isEn() ? 'Prompt copied' : '已复制提示词');
+    });
   });
 
   if (state.lang === 'en') {

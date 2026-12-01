@@ -10,6 +10,8 @@
 | :--- | :--- | :--- |
 | `_posts/*.md` / `_posts/*.html` | 博客文章源文件（双格式） | **唯一文章编辑入口** |
 | `_data/projects.json` | 首页与全站「正在折腾 / 独立项目」数据 | 按 JSON 结构增删改 |
+| `_data/games.json` | 「写作与笔记 / 游戏」Tab 列表与模型/Prompt 元数据 | 按 JSON 结构增删改 |
+| `games/<slug>/index.html` | 单文件 HTML 小游戏静态资源目录 | 构建时自动复制至 `docs/games/` |
 | `_data/quotes.json` | 「句读」小组件本地语录库（`lit`/`self`/`hidden`/`milestones`） | 按 JSON 结构增删改 |
 | `assets/` | 主题样式 `css/atelier.css`、脚本 `js/atelier.js`、Giscus 样式、图片 `img/` | `assets/img/` 下图片会随构建自动递归复制到 `docs/assets/img/` |
 | `scripts/build.mjs` | 原生 Node 静态构建脚本 | 编译 `.md`/`.html` 文章、目录、RSS、`search.json` 及 `?v=<hash>` 指纹 |

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "minecraft-web",
+    "name": "Minecraft Web",
+    "nameEn": "Minecraft Web",
+    "subtitle": "单文件 WebGL 体素世界",
+    "subtitleEn": "Single-File WebGL Voxel Sandbox",
+    "model": "4neonhigh",
+    "modelBadge": "使用最强的 4neonhigh 生成",
+    "modelBadgeEn": "Built with 4neonhigh",
+    "prompt": "编写一个单html文件的网页版Minecraft",
+    "promptEn": "编写一个单html文件的网页版Minecraft",
+    "year": "2026",
+    "date": "2026-12-01",
+    "tech": "WebGL · 单文件 HTML · 47 种方块 · 创造/生存双模式",
+    "techEn": "WebGL · Single-File HTML · 47 Blocks · Creative & Survival",
+    "desc": "完全封装在单个 HTML 文件中的 3D 体素沙盒：无限程序化地形与六大生物群系、动态昼夜与火把光照、水体与岩浆、TNT 连锁爆破以及本地存档。",
+    "descEn": "A full 3D voxel sandbox packed into one standalone HTML file: infinite procedural terrain across 6 biomes, dynamic sky & torch lighting, water & lava, chain-reaction TNT, and local saves.",
+    "controls": "WASD 移动 · Space 跳跃/双击飞行 · 左/右键 破坏/放置 · E 背包 · F3 调试",
+    "controlsEn": "WASD Move · Space Jump/Fly · L/R Click Break/Place · E Inventory · F3 Debug",
+    "url": "/games/minecraft/"
+  }
+]
