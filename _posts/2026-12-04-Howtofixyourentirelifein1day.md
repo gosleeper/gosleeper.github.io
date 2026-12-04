@@ -5,6 +5,10 @@ date: 2026-12-04
 author: 王耀祖
 tags: 我的杂记
 ---
+<figure>
+  <img src="/assets/img/posts/2026-12/1796383927994-m596.png" alt="1796383927994.png">
+  <figcaption></figcaption>
+</figure>
 > 简介：
 《How to fix your entire life in 1 day》（《如何用一天时间彻底重塑你的人生》）是全网阅读量超1.7亿、被硅谷高知圈疯传的爆文。作者丹·科伊（Dan Koe，@thedankoe）六年反复试错后，总结出这个"真的有效"的人生重启方案，核心是跳出"靠自律硬撑"的误区，从身份重塑、系统搭建入手实现长效改变。
 原文地址：https://x.com/thedankoe/status/2010751592346030461
