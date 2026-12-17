@@ -15,7 +15,10 @@
   const themeTip = document.getElementById('themeTip');
 
   const EMAIL = 'kekun4txzs@163.com';
-  const PROJECTS = Array.isArray(window.ATELIER_PROJECTS) ? window.ATELIER_PROJECTS : [];
+  let PROJECTS = Array.isArray(window.ATELIER_PROJECTS) ? window.ATELIER_PROJECTS : [];
+  const PROJECTS_CONFIG = window.ATELIER_PROJECTS_CONFIG || { githubUser: 'gosleeper', maxBento: 4, maxVisible: 4, excludeRepos: ['gosleeper', 'gosleeper.github.io'] };
+  const PROJECTS_OVERRIDES = window.ATELIER_PROJECTS_OVERRIDES || {};
+  let SITE_PULSE = window.ATELIER_SITE_PULSE || null;
   const isApplePlatform = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
   const shortcutLabel = isApplePlatform ? '⌘K' : 'Ctrl K';
   const cmdKbdHint = document.getElementById('cmdKbdHint');
@@ -1380,7 +1383,21 @@
     const hh = bj.getHours();
     const mm = String(bj.getMinutes()).padStart(2, '0');
     const hhStr = String(hh).padStart(2, '0');
-    if (isEn()) {
+    const en = isEn();
+
+    const top = PROJECTS[0] || (SITE_PULSE && SITE_PULSE.activeProject) || null;
+    const topTs = top && top.pushedAt ? Date.parse(top.pushedAt) : NaN;
+    if (top && Number.isFinite(topTs) && (Date.now() - topTs) <= 14 * 86400000) {
+      const rawName = en ? (top.shortNameEn || top.nameEn || top.name) : (top.shortName || top.name);
+      const shortName = String(rawName || '').split(/\s*[·—-]\s*/)[0].trim() || rawName;
+      const ver = top.latestRelease ? ` ${top.latestRelease}` : '';
+      const rel = formatRelActivity(top, en);
+      return en
+        ? `Beijing ${hhStr}:${mm} · Building ${shortName}${ver} (${rel})`
+        : `北京 ${hhStr}:${mm} · 正在迭代 ${shortName}${ver}（${rel}）`;
+    }
+
+    if (en) {
       let mood = 'still writing or daydreaming';
       if (hh >= 0 && hh < 6) mood = 'late night, probably just closed the editor';
       else if (hh < 9) mood = 'just woke up, hunting for coffee';
@@ -1398,6 +1415,18 @@
     else if (hh < 18) mood = '下午，写项目或者记点笔记';
     else if (hh < 22) mood = '傍晚散步、看剧或折腾小工具';
     return `北京 ${hhStr}:${mm} · ${mood}`;
+  }
+
+  function syncLockStatsPill() {
+    const pill = document.getElementById('lockStatsPill');
+    if (!pill) return;
+    const en = isEn();
+    const noteCount = shortNotes.length;
+    const projCount = PROJECTS.length;
+    const stars = PROJECTS.reduce((sum, p) => sum + (Number(p.stars) || 0), 0);
+    pill.textContent = en
+      ? `${noteCount} Notes · ${projCount} Open-Source Repos${stars > 0 ? ` · ★ ${stars}` : ''}`
+      : `${noteCount} 篇笔记 · ${projCount} 个开源项目${stars > 0 ? ` · ★ ${stars}` : ''}`;
   }
 
   function getBeijingLockClock() {
@@ -1420,6 +1449,7 @@
     if (liveStatusEl) liveStatusEl.textContent = statusText;
     if (lockStatusEl) lockStatusEl.textContent = statusText;
     if (lockClockEl) lockClockEl.textContent = getBeijingLockClock();
+    syncLockStatsPill();
   }
   if (liveStatusEl || lockStatusEl || lockClockEl) {
     syncBeijingStatus();
@@ -2645,6 +2675,191 @@
   }
 
   // ========================================
+  // 6C. DYNAMIC PROJECT HEAT & LIVE GITHUB HYDRATION
+  // ========================================
+  function computeProjectHeat(p, nowMs = Date.now()) {
+    const ref = p.pushedAt || (p.year ? `${p.year}-01-01T00:00:00Z` : '');
+    const ts = ref ? Date.parse(ref) : NaN;
+    const daysAgo = Number.isFinite(ts) ? Math.max(0, (nowMs - ts) / 86400000) : 365;
+    const recency = 100 * Math.exp(-daysAgo / 35);
+    const community = Math.min(35, (Number(p.stars) || 0) * 8 + (Number(p.forks) || 0) * 5);
+    const releaseBonus = p.latestRelease ? 12 : 0;
+    const boost = Number(p.heatBoost) || 0;
+    return Math.round((recency + community + releaseBonus + boost) * 10) / 10;
+  }
+
+  function formatRelActivity(p, en) {
+    const ts = p.pushedAt ? Date.parse(p.pushedAt) : NaN;
+    if (!Number.isFinite(ts)) return String(p.year || '');
+    const days = Math.max(0, Math.floor((Date.now() - ts) / 86400000));
+    if (days <= 1) return en ? 'Active today' : '今日活跃';
+    if (days < 30) return en ? `${days}d ago` : `${days} 天前`;
+    const months = Math.floor(days / 30);
+    if (months < 12) return en ? `${months}mo ago` : `${months} 个月前`;
+    return String(p.year || `${Math.floor(months / 12)}y ago`);
+  }
+
+  function renderDynamicProjects() {
+    const miniProjList = document.getElementById('miniProjList');
+    const projCards = document.getElementById('projCards');
+    const projectsCount = document.getElementById('projectsCount');
+    const bentoProjHint = document.getElementById('bentoProjHint');
+    if (!miniProjList && !projCards) return;
+
+    const en = isEn();
+    const maxVisible = Math.max(1, Number(PROJECTS_CONFIG.maxVisible) || 4);
+    const maxBento = Math.max(1, Number(PROJECTS_CONFIG.maxBento) || 4);
+    const nowMs = Date.now();
+    const sorted = PROJECTS
+      .map(p => ({ ...p, heatScore: computeProjectHeat(p, nowMs) }))
+      .sort((a, b) => (b.heatScore - a.heatScore) || String(b.pushedAt || '').localeCompare(String(a.pushedAt || '')))
+      .slice(0, maxVisible);
+    PROJECTS = sorted;
+
+    if (projectsCount) projectsCount.textContent = String(sorted.length);
+    if (bentoProjHint) {
+      bentoProjHint.textContent = en ? `${sorted.length} · by activity` : `${sorted.length} 个项目 · 按热度`;
+    }
+
+    if (miniProjList) {
+      miniProjList.innerHTML = sorted.slice(0, maxBento).map((p, idx) => {
+        const name = en ? (p.nameEn || p.name) : p.name;
+        const badge = p.latestRelease || formatRelActivity(p, en);
+        return `<a class="mini-proj-item ${idx === 0 ? 'is-hot' : ''}" href="${esc(p.url)}" target="_blank" rel="noopener"><span class="mini-proj-name">${idx === 0 ? '<span class="pulse-dot" aria-hidden="true"></span>' : ''}<span>${esc(name)}</span></span><span class="mini-proj-right">${idx === 0 ? `<span class="mini-proj-badge">${esc(badge)}</span>` : `<span>${esc(badge)}</span>`}<span class="mini-proj-arrow">${ICONS.arrowUpRight}</span></span></a>`;
+      }).join('');
+    }
+
+    if (projCards) {
+      projCards.innerHTML = sorted.map((p, idx) => {
+        const name = en ? (p.nameEn || p.name) : p.name;
+        const desc = en ? (p.descEn || p.desc) : p.desc;
+        const tech = en ? (p.techEn || p.tech) : p.tech;
+        const act = formatRelActivity(p, en);
+        if (idx === 0) {
+          const starsHtml = Number(p.stars) > 0 ? `<span class="proj-stat-text">★ ${Number(p.stars)}</span>` : '';
+          const dlLabel = en ? `Download ${p.latestRelease || 'Latest'}` : `下载 ${p.latestRelease || '最新版'}`;
+          const repoLabel = 'GitHub';
+          return `<article class="proj-card proj-card-featured">
+            <div class="proj-featured-kicker">
+              <span class="proj-hot-pill"><span class="pulse-dot" aria-hidden="true"></span><span>${en ? 'Active Build' : '主力迭代'}</span></span>
+              ${p.latestRelease ? `<span class="proj-ver-pill">${esc(p.latestRelease)}</span>` : ''}
+              <span class="proj-stat-text">${esc(act)}</span>
+              ${starsHtml}
+            </div>
+            <div class="proj-card-top"><h3><a class="proj-featured-title-link" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(name)}</a></h3><span class="proj-card-year">${esc(p.year || '')}</span></div>
+            <p>${esc(desc)}</p>
+            <div class="proj-featured-foot">
+              <code>${esc(tech)}</code>
+              <div class="proj-featured-actions">
+                ${p.releaseUrl ? `<a class="proj-cta-primary" href="${esc(p.releaseUrl)}" target="_blank" rel="noopener"><span>${esc(dlLabel)}</span> ${ICONS.arrowUpRight}</a>` : ''}
+                <a class="proj-cta-ghost" href="${esc(p.url)}" target="_blank" rel="noopener"><span>${esc(repoLabel)}</span> ${ICONS.arrowUpRight}</a>
+              </div>
+            </div>
+          </article>`;
+        }
+        const metaParts = [
+          p.latestRelease ? esc(p.latestRelease) : '',
+          Number(p.stars) > 0 ? `★ ${Number(p.stars)}` : ''
+        ].filter(Boolean);
+        return `<a class="proj-card" href="${esc(p.url)}" target="_blank" rel="noopener">
+          <div class="proj-card-top"><h3>${esc(name)}</h3><span class="proj-card-year">${esc(act)} ${ICONS.arrowUpRight}</span></div>
+          <p>${esc(desc)}</p>
+          <div class="proj-card-foot"><code>${esc(tech)}</code>${metaParts.length ? `<span class="proj-card-meta">${metaParts.join(' · ')}</span>` : ''}</div>
+        </a>`;
+      }).join('');
+    }
+  }
+
+  function applyGitHubReposSnapshot(repos) {
+    if (!Array.isArray(repos)) return;
+    const excludes = new Set((PROJECTS_CONFIG.excludeRepos || ['gosleeper', 'gosleeper.github.io']).map(r => String(r).toLowerCase()));
+    const active = repos.filter(r =>
+      r && !r.private && !r.fork && !r.archived &&
+      !excludes.has(String(r.name || '').toLowerCase()) &&
+      !excludes.has(String(r.full_name || '').toLowerCase())
+    );
+    if (!active.length) return;
+
+    const prevMap = new Map();
+    PROJECTS.forEach(item => {
+      if (item.repo) prevMap.set(String(item.repo).toLowerCase(), item);
+    });
+
+    const rebuilt = active.map(r => {
+      const fullLower = String(r.full_name || '').toLowerCase();
+      const prev = prevMap.get(fullLower) || {};
+      const ov = PROJECTS_OVERRIDES[fullLower] || {};
+      const pushedYear = r.pushed_at ? String(new Date(r.pushed_at).getUTCFullYear()) : '';
+      const topics = Array.isArray(r.topics) ? r.topics.slice(0, 2) : [];
+      const defaultTech = [r.language, ...topics, '开源项目'].filter(Boolean).join(' · ') || 'Open Source';
+      const defaultTechEn = [r.language, ...topics, 'Open Source'].filter(Boolean).join(' · ') || 'Open Source';
+      const webHome = r.homepage && !/^https?:\/\/github\.com\//i.test(r.homepage) ? r.homepage : '';
+      return {
+        repo: r.full_name,
+        name: ov.name || prev.name || r.name,
+        nameEn: ov.nameEn || ov.name || prev.nameEn || prev.name || r.name,
+        tech: ov.tech || prev.tech || defaultTech,
+        techEn: ov.techEn || ov.tech || prev.techEn || prev.tech || defaultTechEn,
+        language: r.language || prev.language || '',
+        year: pushedYear || prev.year || String(new Date().getFullYear()),
+        pushedAt: r.pushed_at || prev.pushedAt || '',
+        stars: Number(r.stargazers_count) || 0,
+        forks: Number(r.forks_count) || 0,
+        ...(prev.latestRelease ? { latestRelease: prev.latestRelease, releaseUrl: prev.releaseUrl } : {}),
+        desc: ov.desc || prev.desc || r.description || `${r.name} 开源项目。`,
+        descEn: ov.descEn || prev.descEn || r.description || `Open-source project ${r.name}.`,
+        url: ov.url || webHome || r.html_url,
+        repoUrl: r.html_url,
+        ...(ov.heatBoost ? { heatBoost: Number(ov.heatBoost) } : {})
+      };
+    });
+
+    PROJECTS = rebuilt;
+    SITE_PULSE = {
+      ...(SITE_PULSE || {}),
+      publicRepos: rebuilt.length,
+      totalStars: rebuilt.reduce((s, p) => s + (Number(p.stars) || 0), 0),
+      activeProject: rebuilt[0] || null
+    };
+    renderDynamicProjects();
+    syncBeijingStatus();
+  }
+
+  async function hydrateProjectsFromGitHub() {
+    if (!document.getElementById('miniProjList') && !document.getElementById('projCards')) return;
+    const CACHE_KEY = 'craft_gh_projects_v1';
+    const TTL_MS = 30 * 60 * 1000;
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (cached && Array.isArray(cached.repos) && Date.now() - (cached.ts || 0) < TTL_MS) {
+        applyGitHubReposSnapshot(cached.repos);
+        return;
+      }
+    } catch (_) {}
+
+    const user = PROJECTS_CONFIG.githubUser || 'gosleeper';
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 6000) : null;
+    try {
+      const res = await fetch(`https://api.github.com/users/${encodeURIComponent(user)}/repos?sort=pushed&direction=desc&per_page=30&type=owner`, {
+        headers: { 'Accept': 'application/vnd.github+json' },
+        ...(controller ? { signal: controller.signal } : {})
+      });
+      if (!res.ok) return;
+      const repos = await res.json();
+      if (!Array.isArray(repos)) return;
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), repos }));
+      } catch (_) {}
+      applyGitHubReposSnapshot(repos);
+    } catch (_) {
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+  hydrateProjectsFromGitHub();
+
+  // ========================================
   // 7. ARTICLE READER INTERACTIONS
   // ========================================
   const savedProse = localStorage.getItem('craft_prose') === 'serif' ? 'serif' : 'sans';
@@ -3075,6 +3290,7 @@
     }
     if (soundTip) soundTip.textContent = state.sound ? (en ? 'Sound: On' : '音效：开') : (en ? 'Sound: Off' : '音效：关');
     if (typeof rerenderStack === 'function') rerenderStack();
+    if (typeof renderDynamicProjects === 'function') renderDynamicProjects();
     if (typeof refreshHomeSlipLang === 'function' && announce) refreshHomeSlipLang();
     if (typeof resyncCatGlider === 'function') requestAnimationFrame(resyncCatGlider);
     syncProseBtnLabel();

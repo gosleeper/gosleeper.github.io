@@ -97,7 +97,10 @@ excerptEn: 'Optional English excerpt for cards and command palette'
 
 ## 4. 维护首页项目与句读语录
 
-- **修改「正在折腾 / 独立项目」**：直接编辑 `_data/projects.json`，每条包含 `name`、`tech`、`year`、`desc`、`url`，保存后执行构建即可同步更新首页卡片与命令盘索引。
+- **动态项目与热度排序**：首页「正在折腾」与「独立项目与折腾」已接入自动化机制，按最近 GitHub 推送时间、Stars/Forks 与 Release 热度动态排序：
+  - 规则配置见 `_data/projects-config.json`（控制 `githubUser`、首页展示上限 `maxBento` / `maxVisible`，默认均为 `4` 及过滤仓库列表 `excludeRepos`）；
+  - 手动条目或自定义双语/演示地址保留在 `_data/projects.json`，运行 `npm run sync:projects` 可立即拉取 GitHub 活跃项目更新；
+  - 仓库已配置每日定时 GitHub Action（`.github/workflows/sync-projects.yml`）自动同步并重建，同时前端也会按 30 分钟缓存温和拉取 GitHub 最新活跃度做无感热更新。
 - **补充「句读」语录**：直接编辑 `_data/quotes.json`（保留 `lit`、`self`、`hidden`、`milestones` 四类字段），每条保持简短自然（10–30 字左右为佳）。
 
 ---

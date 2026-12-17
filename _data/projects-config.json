@@ -1,0 +1,9 @@
+{
+  "githubUser": "gosleeper",
+  "maxBento": 4,
+  "maxVisible": 4,
+  "excludeRepos": [
+    "gosleeper",
+    "gosleeper.github.io"
+  ]
+}

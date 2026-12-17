@@ -1,0 +1,59 @@
+{
+  "gosleeper/floating-note": {
+    "name": "FloatNote · 悬浮便签",
+    "nameEn": "FloatNote",
+    "tech": "Tauri 2 · Rust · TypeScript · 桌面应用",
+    "techEn": "Tauri 2 · Rust · TypeScript · Desktop",
+    "desc": "常驻桌面的透明悬浮记事本，专为多 Agent 并行工作打造：顶部实时显示 Agent 状态 HUD，底部内置离线 Anki 卡片复习，支持本地 Git 历史与 Markdown 贴图。",
+    "descEn": "An always-on-top transparent desktop sticky note built for multi-agent workflows, featuring a live Agent status HUD, offline Anki review cards, Markdown image paste, and local Git history."
+  },
+  "gosleeper/agent-skills": {
+    "name": "Agent Skills · 技能集",
+    "nameEn": "Agent Skills",
+    "tech": "Agent · Skills · 工作流",
+    "techEn": "Agent · Skills · Workflows",
+    "desc": "沉淀日常开发与协作可复用的 Agent Skills 仓库，把高频命令、发布流程和经验固化成一键调用的能力单元。",
+    "descEn": "Reusable Agent skills for coding and workflow automation, turning repeatable operations into structured capabilities."
+  },
+  "gosleeper/github-blog-manager": {
+    "name": "GitHub Blog Manager",
+    "nameEn": "GitHub Blog Manager",
+    "tech": "Node.js · CLI · 自动化",
+    "techEn": "Node.js · CLI · Automation",
+    "desc": "零第三方依赖的 GitHub 主页与 Pages 博客管理 CLI 与 Skill，覆盖敏感信息检查、静态构建验收与安全发布流程。",
+    "descEn": "Zero-dependency Node.js CLI and skill for managing GitHub profiles and Pages blogs end to end with build checks and safe publishing."
+  },
+  "gosleeper/song-psyche": {
+    "name": "Song Psyche · 曲解",
+    "nameEn": "Song Psyche",
+    "tech": "AI · NLP · Web 体验",
+    "techEn": "AI · NLP · Web Experience",
+    "desc": "从歌单与歌词情绪切入的听歌品味分析小产品，把自然语言处理做成普通人打开就能玩的网页体验。",
+    "descEn": "A music-taste analyzer built around playlists and lyric sentiment, turning NLP into a playful web experience anyone can try.",
+    "url": "https://gosleeper.github.io/song-psyche/"
+  },
+  "gosleeper/infinitechat-ai": {
+    "name": "InfiniteChat",
+    "nameEn": "InfiniteChat",
+    "tech": "Java · Spring Boot · 实时通信",
+    "techEn": "Java · Spring Boot · Realtime Messaging",
+    "desc": "围绕消息投递、联系人关系、动态流与实时会话拆分的后端通信系统实验。",
+    "descEn": "A backend messaging system experiment exploring delivery pipelines, contacts, activity feeds, and realtime sessions."
+  },
+  "gosleeper/medical-system": {
+    "name": "Medical System · 医疗后端",
+    "nameEn": "Medical System",
+    "tech": "Java · Spring Boot · MyBatis",
+    "techEn": "Java · Spring Boot · MyBatis",
+    "desc": "模块化 Spring Boot 全栈医疗管理平台后端服务，聚焦权限、就诊流程与业务数据分层。",
+    "descEn": "Modular Spring Boot backend service for a full-stack medical management platform."
+  },
+  "gosleeper/medical-management-system": {
+    "name": "Medical Admin · 管理前端",
+    "nameEn": "Medical Admin",
+    "tech": "Vue · Element UI",
+    "techEn": "Vue · Element UI",
+    "desc": "配套医疗管理系统的 Vue 管理端界面，提供科室、排班、患者与诊疗数据的可视化操作。",
+    "descEn": "Vue administration interface built for the full-stack medical management platform."
+  }
+}

@@ -149,8 +149,71 @@ const posts = fs.readdirSync(path.join(root, '_posts')).filter(file => /\.(md|ht
   };
 }).sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'zh-CN'));
 
-const projects = JSON.parse(fs.readFileSync(path.join(root, '_data/projects.json'), 'utf8'));
+const projectsConfigPath = path.join(root, '_data/projects-config.json');
+const projectsConfig = fs.existsSync(projectsConfigPath)
+  ? JSON.parse(fs.readFileSync(projectsConfigPath, 'utf8'))
+  : { githubUser: 'gosleeper', maxBento: 4, maxVisible: 4, excludeRepos: ['gosleeper', 'gosleeper.github.io'] };
+const safeProjectsConfigJson = JSON.stringify(projectsConfig).replace(/</g, '\\u003c');
+
+const projectsOverridesPath = path.join(root, '_data/projects-overrides.json');
+const projectsOverrides = fs.existsSync(projectsOverridesPath)
+  ? JSON.parse(fs.readFileSync(projectsOverridesPath, 'utf8'))
+  : {};
+const safeProjectsOverridesJson = JSON.stringify(projectsOverrides).replace(/</g, '\\u003c');
+
+const computeHeatScore = (p, nowMs = Date.now()) => {
+  const ref = p.pushedAt || (p.year ? `${p.year}-01-01T00:00:00Z` : '');
+  const ts = ref ? Date.parse(ref) : NaN;
+  const daysAgo = Number.isFinite(ts) ? Math.max(0, (nowMs - ts) / 86400000) : 365;
+  const recency = 100 * Math.exp(-daysAgo / 35);
+  const community = Math.min(35, (Number(p.stars) || 0) * 8 + (Number(p.forks) || 0) * 5);
+  const releaseBonus = p.latestRelease ? 12 : 0;
+  const boost = Number(p.heatBoost) || 0;
+  return Math.round((recency + community + releaseBonus + boost) * 10) / 10;
+};
+
+const formatActivity = (pushedAt, year) => {
+  const ts = pushedAt ? Date.parse(pushedAt) : NaN;
+  if (!Number.isFinite(ts)) return { zh: year || '', en: year || '' };
+  const days = Math.max(0, Math.floor((Date.now() - ts) / 86400000));
+  if (days <= 1) return { zh: '今日活跃', en: 'Active today' };
+  if (days < 30) return { zh: `${days} 天前`, en: `${days}d ago` };
+  const months = Math.floor(days / 30);
+  if (months < 12) return { zh: `${months} 个月前`, en: `${months}mo ago` };
+  return { zh: year || `${Math.floor(months / 12)}y ago`, en: year || `${Math.floor(months / 12)}y ago` };
+};
+
+const rawProjects = JSON.parse(fs.readFileSync(path.join(root, '_data/projects.json'), 'utf8'));
+const buildNowMs = Date.now();
+const maxVisibleProjects = Math.max(1, Number(projectsConfig.maxVisible) || 4);
+const maxBentoProjects = Math.max(1, Number(projectsConfig.maxBento) || 4);
+const projects = rawProjects
+  .map(p => ({ ...p, heatScore: computeHeatScore(p, buildNowMs) }))
+  .sort((a, b) => (b.heatScore - a.heatScore) || String(b.pushedAt || '').localeCompare(String(a.pushedAt || '')))
+  .slice(0, maxVisibleProjects);
+const totalProjectStars = projects.reduce((sum, p) => sum + (Number(p.stars) || 0), 0);
 const safeProjectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
+
+const sitePulsePath = path.join(root, '_data/site-pulse.json');
+const sitePulse = fs.existsSync(sitePulsePath)
+  ? JSON.parse(fs.readFileSync(sitePulsePath, 'utf8'))
+  : {
+      syncedAt: new Date(buildNowMs).toISOString(),
+      githubUser: projectsConfig.githubUser || 'gosleeper',
+      publicRepos: projects.length,
+      totalStars: totalProjectStars,
+      activeProject: projects[0] ? {
+        name: projects[0].name,
+        nameEn: projects[0].nameEn || projects[0].name,
+        shortName: String(projects[0].name || '').split(/\s*[·—-]\s*/)[0].trim() || projects[0].name,
+        shortNameEn: String(projects[0].nameEn || projects[0].name || '').split(/\s*[·—-]\s*/)[0].trim() || projects[0].nameEn || projects[0].name,
+        repo: projects[0].repo || '',
+        url: projects[0].url,
+        pushedAt: projects[0].pushedAt || '',
+        latestRelease: projects[0].latestRelease || ''
+      } : null
+    };
+const safeSitePulseJson = JSON.stringify(sitePulse).replace(/</g, '\\u003c');
 const games = JSON.parse(fs.readFileSync(path.join(root, '_data/games.json'), 'utf8'));
 const quotesData = JSON.parse(fs.readFileSync(path.join(root, '_data/quotes.json'), 'utf8'));
 const safeQuotesJson = JSON.stringify(quotesData).replace(/</g, '\\u003c');
@@ -203,7 +266,7 @@ const renderTopHeader = () => `<header>
       <button type="button" class="cmd-trigger" id="openCmdTop"><span data-zh="搜索" data-en="Search">搜索</span><kbd id="cmdKbdHint">⌘K</kbd></button>
     </div>
   </div>
-  <p class="hero-bio" data-zh-html="写<strong>后端、AI 与交通数据工程</strong>，也随手做一些自己想长期用的小工具。这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。" data-en-html="Building <strong>backend systems, AI workflows, and traffic data engineering</strong>, alongside small tools I actually want to keep using. No grand manifestos here — just real bugs debugged, midnight half-thoughts, and loud reactions after a great film.">写<strong>后端、AI 与交通数据工程</strong>，也随手做一些自己想长期用的小工具。这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。</p>
+  <p class="hero-bio" data-zh-html="专注<strong>后端、Agent 与 AI 学习</strong>，也随手做一些自己想长期用的小工具。这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。" data-en-html="Focusing on <strong>backend engineering, AI Agents, and AI learning</strong>, alongside small tools I actually want to keep using. No grand manifestos here — just real bugs debugged, midnight half-thoughts, and loud reactions after a great film.">专注<strong>后端、Agent 与 AI 学习</strong>，也随手做一些自己想长期用的小工具。这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。</p>
 </header>`;
 
 const renderDock = active => `<div class="dock-wrap"><nav class="dock" id="dock" aria-label="站点导航">
@@ -262,11 +325,11 @@ const renderLockScreen = () => `<section class="lock-screen" id="lockScreen" rol
       <span class="lock-sep">·</span>
       <span class="lock-status"><span class="pulse-dot"></span><span id="lockStatusText">北京 · 仍在构建与写作</span></span>
     </div>
-    <p class="lock-bio" data-zh-html="写<strong>后端、AI 与交通数据工程</strong>，也随手做些自己想长期用的小工具。<br>这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。" data-en-html="Writing <strong>backend code, AI systems &amp; traffic data pipelines</strong>, plus tiny tools built to last.<br>No grand slogans — just real debugging stories, midnight thoughts, and film notes.">写<strong>后端、AI 与交通数据工程</strong>，也随手做些自己想长期用的小工具。<br>这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。</p>
+    <p class="lock-bio" data-zh-html="专注<strong>后端、Agent 与 AI 学习</strong>，也随手做些自己想长期用的小工具。<br>这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。" data-en-html="Focusing on <strong>backend engineering, AI Agents &amp; AI learning</strong>, plus tiny tools built to last.<br>No grand slogans — just real debugging stories, midnight thoughts, and film notes.">专注<strong>后端、Agent 与 AI 学习</strong>，也随手做些自己想长期用的小工具。<br>这里没有宏大叙事，只留真实踩过的坑、半夜的糊涂想法，和看完一部好片后的大呼小叫。</p>
     <div class="lock-pills">
-      <span data-zh="后端 &amp; AI 工程" data-en="Backend &amp; AI">后端 &amp; AI 工程</span>
-      <span data-zh="独立小工具" data-en="Indie Tools">独立小工具</span>
-      <span data-zh="${posts.length} 篇笔记 · ${projects.length} 个项目" data-en="${posts.length} Notes · ${projects.length} Projects">${posts.length} 篇笔记 · ${projects.length} 个项目</span>
+      <span data-zh="后端 &amp; Agent" data-en="Backend &amp; Agents">后端 &amp; Agent</span>
+      <span data-zh="AI 学习 &amp; 小工具" data-en="AI Learning &amp; Tools">AI 学习 &amp; 小工具</span>
+      <span id="lockStatsPill" data-zh="${posts.length} 篇笔记 · ${projects.length} 个开源项目${totalProjectStars > 0 ? ` · ★ ${totalProjectStars}` : ''}" data-en="${posts.length} Notes · ${projects.length} Open-Source Repos${totalProjectStars > 0 ? ` · ★ ${totalProjectStars}` : ''}">${posts.length} 篇笔记 · ${projects.length} 个开源项目${totalProjectStars > 0 ? ` · ★ ${totalProjectStars}` : ''}</span>
     </div>
     <button type="button" class="lock-enter" id="lockEnterBtn">
       <span data-zh="进入博客" data-en="Enter Blog">进入博客</span>
@@ -327,7 +390,7 @@ const renderShell = ({ pageType, title, description, canonical = '/', postId = '
     </div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script>window.ATELIER_PROJECTS=${safeProjectsJson};window.ATELIER_SHORT_NOTES=${safeShortJson};${pageType === 'home' || pageType === 'post' ? `window.ATELIER_QUOTES=${safeQuotesJson};` : ''}</script>
+  <script>window.ATELIER_PROJECTS=${safeProjectsJson};window.ATELIER_PROJECTS_CONFIG=${safeProjectsConfigJson};window.ATELIER_PROJECTS_OVERRIDES=${safeProjectsOverridesJson};window.ATELIER_SITE_PULSE=${safeSitePulseJson};window.ATELIER_SHORT_NOTES=${safeShortJson};${pageType === 'home' || pageType === 'post' ? `window.ATELIER_QUOTES=${safeQuotesJson};` : ''}</script>
   <script src="/assets/js/atelier.js?v=${jsVer}" defer></script>
 </body>
 </html>`;
@@ -402,10 +465,15 @@ const homeBody = `
     <div class="tile">
       <div class="tile-head">
         <span class="tile-label">${ICONS.spark} <span data-zh="正在折腾" data-en="Building">正在折腾</span></span>
-        <span class="tile-hint" data-zh="${projects.length} 个项目" data-en="${projects.length} projects">${projects.length} 个项目</span>
+        <span class="tile-hint" id="bentoProjHint" data-zh="${projects.length} 个项目 · 按热度" data-en="${projects.length} · by activity">${projects.length} 个项目 · 按热度</span>
       </div>
-      <div class="mini-proj-list">
-        ${projects.map(p => `<a class="mini-proj-item" href="${esc(p.url)}" target="_blank" rel="noopener"><span class="mini-proj-name" data-zh="${esc(p.name)}" data-en="${esc(p.nameEn || p.name)}">${esc(p.name)}</span><span class="mini-proj-right"><span>${esc(p.year)}</span><span class="mini-proj-arrow">${ICONS.arrowUpRight}</span></span></a>`).join('')}
+      <div class="mini-proj-list" id="miniProjList">
+        ${projects.slice(0, maxBentoProjects).map((p, idx) => {
+          const act = formatActivity(p.pushedAt, p.year);
+          const rightLabelZh = p.latestRelease || act.zh;
+          const rightLabelEn = p.latestRelease || act.en;
+          return `<a class="mini-proj-item ${idx === 0 ? 'is-hot' : ''}" href="${esc(p.url)}" target="_blank" rel="noopener"><span class="mini-proj-name">${idx === 0 ? '<span class="pulse-dot" aria-hidden="true"></span>' : ''}<span data-zh="${esc(p.name)}" data-en="${esc(p.nameEn || p.name)}">${esc(p.name)}</span></span><span class="mini-proj-right">${idx === 0 ? `<span class="mini-proj-badge" data-zh="${esc(rightLabelZh)}" data-en="${esc(rightLabelEn)}">${esc(rightLabelZh)}</span>` : `<span data-zh="${esc(rightLabelZh)}" data-en="${esc(rightLabelEn)}">${esc(rightLabelZh)}</span>`}<span class="mini-proj-arrow">${ICONS.arrowUpRight}</span></span></a>`;
+        }).join('')}
       </div>
     </div>
     <div class="tile mascot-tile" id="mascotTile">
@@ -454,14 +522,43 @@ const homeBody = `
 
   <section class="projects-section" id="projects" aria-label="独立项目">
     <div class="section-top">
-      <h2 class="section-title"><span data-zh="独立项目与折腾" data-en="Indie Projects &amp; Experiments">独立项目与折腾</span> <span class="section-count">${projects.length}</span></h2>
+      <h2 class="section-title"><span data-zh="独立项目与折腾" data-en="Indie Projects &amp; Experiments">独立项目与折腾</span> <span class="section-count" id="projectsCount">${projects.length}</span></h2>
+      <a class="section-more" href="https://github.com/${esc(projectsConfig.githubUser || 'gosleeper')}?tab=repositories" target="_blank" rel="noopener"><span data-zh="全部仓库" data-en="All repos">全部仓库</span> ${ICONS.arrowUpRight}</a>
     </div>
-    <div class="proj-cards">
-      ${projects.map(p => `<a class="proj-card" href="${esc(p.url)}" target="_blank" rel="noopener">
-        <div class="proj-card-top"><h3 data-zh="${esc(p.name)}" data-en="${esc(p.nameEn || p.name)}">${esc(p.name)}</h3><span class="proj-card-year">${esc(p.year)} ${ICONS.arrowUpRight}</span></div>
+    <div class="proj-cards" id="projCards">
+      ${projects.map((p, idx) => {
+        if (idx === 0) {
+          const act = formatActivity(p.pushedAt, p.year);
+          const starsHtml = Number(p.stars) > 0 ? `<span class="proj-stat-text">★ ${Number(p.stars)}</span>` : '';
+          return `<article class="proj-card proj-card-featured">
+        <div class="proj-featured-kicker">
+          <span class="proj-hot-pill"><span class="pulse-dot" aria-hidden="true"></span><span data-zh="主力迭代" data-en="Active Build">主力迭代</span></span>
+          ${p.latestRelease ? `<span class="proj-ver-pill">${esc(p.latestRelease)}</span>` : ''}
+          <span class="proj-stat-text" data-zh="${esc(act.zh)}" data-en="${esc(act.en)}">${esc(act.zh)}</span>
+          ${starsHtml}
+        </div>
+        <div class="proj-card-top"><h3><a class="proj-featured-title-link" href="${esc(p.url)}" target="_blank" rel="noopener" data-zh="${esc(p.name)}" data-en="${esc(p.nameEn || p.name)}">${esc(p.name)}</a></h3><span class="proj-card-year">${esc(p.year)}</span></div>
         <p data-zh="${esc(p.desc)}" data-en="${esc(p.descEn || p.desc)}">${esc(p.desc)}</p>
-        <code data-zh="${esc(p.tech)}" data-en="${esc(p.techEn || p.tech)}">${esc(p.tech)}</code>
-      </a>`).join('')}
+        <div class="proj-featured-foot">
+          <code data-zh="${esc(p.tech)}" data-en="${esc(p.techEn || p.tech)}">${esc(p.tech)}</code>
+          <div class="proj-featured-actions">
+            ${p.releaseUrl ? `<a class="proj-cta-primary" href="${esc(p.releaseUrl)}" target="_blank" rel="noopener"><span data-zh="下载 ${esc(p.latestRelease || '最新版')}" data-en="Download ${esc(p.latestRelease || 'Latest')}">下载 ${esc(p.latestRelease || '最新版')}</span> ${ICONS.arrowUpRight}</a>` : ''}
+            <a class="proj-cta-ghost" href="${esc(p.url)}" target="_blank" rel="noopener"><span>GitHub</span> ${ICONS.arrowUpRight}</a>
+          </div>
+        </div>
+      </article>`;
+        }
+        const act = formatActivity(p.pushedAt, p.year);
+        const metaParts = [
+          p.latestRelease ? esc(p.latestRelease) : '',
+          Number(p.stars) > 0 ? `★ ${Number(p.stars)}` : ''
+        ].filter(Boolean);
+        return `<a class="proj-card" href="${esc(p.url)}" target="_blank" rel="noopener">
+        <div class="proj-card-top"><h3 data-zh="${esc(p.name)}" data-en="${esc(p.nameEn || p.name)}">${esc(p.name)}</h3><span class="proj-card-year"><span data-zh="${esc(act.zh)}" data-en="${esc(act.en)}">${esc(act.zh)}</span> ${ICONS.arrowUpRight}</span></div>
+        <p data-zh="${esc(p.desc)}" data-en="${esc(p.descEn || p.desc)}">${esc(p.desc)}</p>
+        <div class="proj-card-foot"><code data-zh="${esc(p.tech)}" data-en="${esc(p.techEn || p.tech)}">${esc(p.tech)}</code>${metaParts.length ? `<span class="proj-card-meta">${metaParts.join(' · ')}</span>` : ''}</div>
+      </a>`;
+      }).join('')}
     </div>
   </section>
 `;
