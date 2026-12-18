@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-17T09:07:31.894Z",
+  "syncedAt": "2026-12-18T07:54:05.220Z",
   "githubUser": "gosleeper",
   "publicRepos": 7,
   "totalStars": 1,
@@ -11,7 +11,7 @@
     "shortNameEn": "FloatNote",
     "repo": "gosleeper/floating-note",
     "url": "https://github.com/gosleeper/floating-note",
-    "pushedAt": "2026-12-17T05:27:58Z",
-    "latestRelease": "v0.5.0"
+    "pushedAt": "2026-12-18T03:19:48Z",
+    "latestRelease": "v0.5.1"
   }
 }
