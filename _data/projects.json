@@ -16,7 +16,7 @@
     "descEn": "An always-on-top transparent desktop sticky note built for multi-agent workflows, featuring a live Agent status HUD, offline Anki review cards, Markdown image paste, and local Git history.",
     "url": "https://github.com/gosleeper/floating-note",
     "repoUrl": "https://github.com/gosleeper/floating-note",
-    "heatScore": 119.5
+    "heatScore": 116.7
   },
   {
     "repo": "gosleeper/agent-skills",
@@ -33,7 +33,7 @@
     "descEn": "Reusable Agent skills for coding and workflow automation, turning repeatable operations into structured capabilities.",
     "url": "https://github.com/gosleeper/agent-skills",
     "repoUrl": "https://github.com/gosleeper/agent-skills",
-    "heatScore": 10.4
+    "heatScore": 10.2
   },
   {
     "repo": "gosleeper/github-blog-manager",
@@ -67,7 +67,7 @@
     "descEn": "A music-taste analyzer built around playlists and lyric sentiment, turning NLP into a playful web experience anyone can try.",
     "url": "https://gosleeper.github.io/song-psyche/",
     "repoUrl": "https://github.com/gosleeper/song-psyche",
-    "heatScore": 2.7
+    "heatScore": 2.6
   },
   {
     "repo": "gosleeper/InfiniteChat-ai",
