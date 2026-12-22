@@ -16,7 +16,7 @@
     "descEn": "An always-on-top transparent desktop sticky note built for multi-agent workflows, featuring a live Agent status HUD, offline Anki review cards, Markdown image paste, and local Git history.",
     "url": "https://github.com/gosleeper/floating-note",
     "repoUrl": "https://github.com/gosleeper/floating-note",
-    "heatScore": 111.2
+    "heatScore": 108.6
   },
   {
     "repo": "gosleeper/agent-skills",
@@ -33,7 +33,7 @@
     "descEn": "Reusable Agent skills for coding and workflow automation, turning repeatable operations into structured capabilities.",
     "url": "https://github.com/gosleeper/agent-skills",
     "repoUrl": "https://github.com/gosleeper/agent-skills",
-    "heatScore": 9.6
+    "heatScore": 9.3
   },
   {
     "repo": "gosleeper/github-blog-manager",
@@ -50,7 +50,7 @@
     "descEn": "Zero-dependency Node.js CLI and skill for managing GitHub profiles and Pages blogs end to end with build checks and safe publishing.",
     "url": "https://github.com/gosleeper/github-blog-manager",
     "repoUrl": "https://github.com/gosleeper/github-blog-manager",
-    "heatScore": 2.5
+    "heatScore": 2.4
   },
   {
     "repo": "gosleeper/song-psyche",
