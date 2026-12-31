@@ -1,5 +1,24 @@
 [
   {
+    "repo": "gosleeper/LiteTrans",
+    "name": "LiteTrans",
+    "nameEn": "LiteTrans",
+    "tech": "C++ · cpp20 · lightweight · 开源项目",
+    "techEn": "C++ · cpp20 · lightweight · Open Source",
+    "language": "C++",
+    "year": "2026",
+    "pushedAt": "2026-12-31T08:34:41Z",
+    "stars": 1,
+    "forks": 0,
+    "latestRelease": "v1.0.0",
+    "releaseUrl": "https://github.com/gosleeper/LiteTrans/releases/tag/v1.0.0",
+    "desc": "Ultra-lightweight (~905 KB, <2 MB idle RAM) native Windows C++20/Win32 offline OCR & selection translator with MonoGlass v2 UI",
+    "descEn": "Ultra-lightweight (~905 KB, <2 MB idle RAM) native Windows C++20/Win32 offline OCR & selection translator with MonoGlass v2 UI",
+    "url": "https://github.com/gosleeper/LiteTrans",
+    "repoUrl": "https://github.com/gosleeper/LiteTrans",
+    "heatScore": 119.9
+  },
+  {
     "repo": "gosleeper/floating-note",
     "name": "FloatNote · 悬浮便签",
     "nameEn": "FloatNote",
@@ -16,7 +35,7 @@
     "descEn": "An always-on-top transparent desktop sticky note built for multi-agent workflows, featuring a live Agent status HUD, offline Anki review cards, Markdown image paste, and local Git history.",
     "url": "https://github.com/gosleeper/floating-note",
     "repoUrl": "https://github.com/gosleeper/floating-note",
-    "heatScore": 90.5
+    "heatScore": 88.5
   },
   {
     "repo": "gosleeper/agent-skills",
@@ -33,7 +52,7 @@
     "descEn": "Reusable Agent skills for coding and workflow automation, turning repeatable operations into structured capabilities.",
     "url": "https://github.com/gosleeper/agent-skills",
     "repoUrl": "https://github.com/gosleeper/agent-skills",
-    "heatScore": 7.4
+    "heatScore": 7.2
   },
   {
     "repo": "gosleeper/github-blog-manager",
@@ -67,7 +86,7 @@
     "descEn": "A music-taste analyzer built around playlists and lyric sentiment, turning NLP into a playful web experience anyone can try.",
     "url": "https://gosleeper.github.io/song-psyche/",
     "repoUrl": "https://github.com/gosleeper/song-psyche",
-    "heatScore": 1.9
+    "heatScore": 1.8
   },
   {
     "repo": "gosleeper/InfiniteChat-ai",
@@ -84,7 +103,7 @@
     "descEn": "A backend messaging system experiment exploring delivery pipelines, contacts, activity feeds, and realtime sessions.",
     "url": "https://github.com/gosleeper/InfiniteChat-ai",
     "repoUrl": "https://github.com/gosleeper/InfiniteChat-ai",
-    "heatScore": 1.9
+    "heatScore": 1.8
   },
   {
     "repo": "gosleeper/medical-system",
@@ -101,7 +120,7 @@
     "descEn": "Modular Spring Boot backend service for a full-stack medical management platform.",
     "url": "https://github.com/gosleeper/medical-system",
     "repoUrl": "https://github.com/gosleeper/medical-system",
-    "heatScore": 1.9
+    "heatScore": 1.8
   },
   {
     "repo": "gosleeper/medical-management-system",
@@ -118,6 +137,6 @@
     "descEn": "Vue administration interface built for the full-stack medical management platform.",
     "url": "https://github.com/gosleeper/medical-management-system",
     "repoUrl": "https://github.com/gosleeper/medical-management-system",
-    "heatScore": 1.9
+    "heatScore": 1.8
   }
 ]

@@ -1,17 +1,17 @@
 {
-  "syncedAt": "2026-12-30T09:06:48.032Z",
+  "syncedAt": "2026-12-31T09:05:18.315Z",
   "githubUser": "gosleeper",
-  "publicRepos": 7,
-  "totalStars": 1,
-  "recentActiveCount": 1,
+  "publicRepos": 8,
+  "totalStars": 2,
+  "recentActiveCount": 2,
   "activeProject": {
-    "name": "FloatNote · 悬浮便签",
-    "nameEn": "FloatNote",
-    "shortName": "FloatNote",
-    "shortNameEn": "FloatNote",
-    "repo": "gosleeper/floating-note",
-    "url": "https://github.com/gosleeper/floating-note",
-    "pushedAt": "2026-12-18T03:19:48Z",
-    "latestRelease": "v0.5.1"
+    "name": "LiteTrans",
+    "nameEn": "LiteTrans",
+    "shortName": "LiteTrans",
+    "shortNameEn": "LiteTrans",
+    "repo": "gosleeper/LiteTrans",
+    "url": "https://github.com/gosleeper/LiteTrans",
+    "pushedAt": "2026-12-31T08:34:41Z",
+    "latestRelease": "v1.0.0"
   }
 }
