@@ -16,7 +16,7 @@
     "descEn": "Ultra-lightweight (~905 KB, <2 MB idle RAM) native Windows C++20/Win32 offline OCR & selection translator with MonoGlass v2 UI",
     "url": "https://github.com/gosleeper/LiteTrans",
     "repoUrl": "https://github.com/gosleeper/LiteTrans",
-    "heatScore": 119.9
+    "heatScore": 117.1
   },
   {
     "repo": "gosleeper/floating-note",
@@ -35,7 +35,7 @@
     "descEn": "An always-on-top transparent desktop sticky note built for multi-agent workflows, featuring a live Agent status HUD, offline Anki review cards, Markdown image paste, and local Git history.",
     "url": "https://github.com/gosleeper/floating-note",
     "repoUrl": "https://github.com/gosleeper/floating-note",
-    "heatScore": 88.5
+    "heatScore": 86.5
   },
   {
     "repo": "gosleeper/agent-skills",
@@ -52,7 +52,7 @@
     "descEn": "Reusable Agent skills for coding and workflow automation, turning repeatable operations into structured capabilities.",
     "url": "https://github.com/gosleeper/agent-skills",
     "repoUrl": "https://github.com/gosleeper/agent-skills",
-    "heatScore": 7.2
+    "heatScore": 7
   },
   {
     "repo": "gosleeper/github-blog-manager",
@@ -69,7 +69,7 @@
     "descEn": "Zero-dependency Node.js CLI and skill for managing GitHub profiles and Pages blogs end to end with build checks and safe publishing.",
     "url": "https://github.com/gosleeper/github-blog-manager",
     "repoUrl": "https://github.com/gosleeper/github-blog-manager",
-    "heatScore": 1.9
+    "heatScore": 1.8
   },
   {
     "repo": "gosleeper/song-psyche",
